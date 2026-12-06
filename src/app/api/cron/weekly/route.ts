@@ -1,4 +1,5 @@
 import { getAdmin } from "@/lib/supabase/admin";
+import { catchUpClientMemory } from "@/lib/coach/memory";
 import { sendText, settingsButton, setupBotProfile, siteUrl, telegramConfigured } from "@/lib/telegram/api";
 import type { Profile } from "@/lib/types";
 
@@ -16,6 +17,13 @@ export async function GET(req: Request) {
   await setupBotProfile().catch(() => {});
 
   const db = getAdmin();
+
+  // 코칭 요약 반영이 실패했던 세션이 있으면 다시 시도 (사용자마다 최대 3개)
+  const { data: linked } = await db.from("profiles").select("id").not("telegram_chat_id", "is", null);
+  for (const u of linked ?? []) {
+    await catchUpClientMemory(db, u.id).catch((e) => console.error("memory catch-up failed", u.id, e));
+  }
+
   const { data } = await db
     .from("profiles")
     .select("*")

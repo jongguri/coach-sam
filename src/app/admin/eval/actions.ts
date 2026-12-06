@@ -16,3 +16,12 @@ export async function startEval(formData: FormData) {
     .upsert({ key: "eval_last", value: JSON.stringify({ ...report, ranAt: new Date().toISOString() }), updated_at: new Date().toISOString() });
   redirect("/admin/eval");
 }
+
+/** 운영자 본인 계정에서 코칭 요약에 아직 반영되지 않은 세션을 지금 반영합니다. */
+export async function catchUpMyMemory() {
+  const { user } = await getUser();
+  if (!(await isOwner(user))) redirect("/");
+  const { catchUpClientMemory } = await import("@/lib/coach/memory");
+  await catchUpClientMemory(getAdmin(), user!.id);
+  redirect("/summary");
+}

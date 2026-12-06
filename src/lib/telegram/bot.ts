@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdmin } from "@/lib/supabase/admin";
 import { applyWrap, EMPTY_WRAP, generateCoachReply, hasNewerUserMessage, proposeWrap, saveMessage } from "@/lib/coach/engine";
-import { updateClientMemory } from "@/lib/coach/memory";
+import { catchUpClientMemory } from "@/lib/coach/memory";
 import { COACH_STYLES, isCoachStyle, STYLE_KEYS } from "@/lib/coach/styles";
 import type { ActionItem, CoachingSession, Profile } from "@/lib/types";
 import { sendText, settingsButton, setupBotProfile, siteUrl, tg, typing } from "./api";
@@ -81,12 +81,8 @@ async function wrapSession(db: SupabaseClient, userId: string, session: Coaching
   }
   await applyWrap(db, userId, session.id, proposal);
   // 코칭 요약·사업 정보·목표를 대표 개입 없이 최신으로 갱신
-  let changes: string[] = [];
-  try {
-    changes = (await updateClientMemory(db, userId, session.id))?.changes ?? [];
-  } catch (e) {
-    console.error("client memory update failed", e);
-  }
+  // (이전에 반영이 실패한 세션이 있으면 그것부터 차례로 반영)
+  const changes = (await catchUpClientMemory(db, userId))?.changes ?? [];
   return { ...proposal, changes };
 }
 

@@ -7,7 +7,7 @@ import { getAdmin } from "@/lib/supabase/admin";
 import { isOwner } from "@/lib/owner";
 import { formatKst } from "@/components/ClientSummaryView";
 import { SCENARIOS, type ScenarioResult } from "@/lib/coach/eval";
-import { startEval } from "./actions";
+import { catchUpMyMemory, startEval } from "./actions";
 import { SubmitButton } from "./SubmitButton";
 
 export const maxDuration = 300;
@@ -53,6 +53,14 @@ async function EvalBody() {
             </select>
           </label>
           <SubmitButton />
+        </form>
+      </section>
+
+      <section className="card space-y-2">
+        <h2 className="text-lg font-bold">코칭 요약 다시 반영</h2>
+        <p className="text-sm text-sub">세션은 끝났는데 코칭 요약에 반영되지 않은 내 세션이 있으면 지금 반영해요. (매일 오전 10시에도 자동으로 다시 시도해요.)</p>
+        <form action={catchUpMyMemory}>
+          <button className="btn-ghost">지금 반영하기</button>
         </form>
       </section>
 
