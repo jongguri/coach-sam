@@ -65,6 +65,13 @@ export async function ensureWebhook() {
       { command: "help", description: "사용법" },
     ],
   });
+  await tg("setMyShortDescription", {
+    short_description: "창업가·대표를 위한 비즈니스 코치. 매출·마진·성장을 위한 주간 코칭.",
+  }).catch(() => {});
+  await tg("setMyDescription", {
+    description:
+      "Coach Sam은 대표님이 스스로 사업의 답을 찾도록 질문하는 비즈니스 코치예요. 웹에서 가입하고 설정의 \"텔레그램으로 코칭받기\"를 누르면 여기서 매주 코칭이 시작돼요.",
+  }).catch(() => {});
 }
 
 const LIMIT = 4000; // 텔레그램 메시지 최대 4096자
