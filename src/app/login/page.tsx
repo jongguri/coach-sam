@@ -4,43 +4,65 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+// One form for both sign-in and sign-up: we try to sign in first, and if no
+// account matches we create one with the same email and password.
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+
+  function enter() {
+    router.replace("/");
+    router.refresh();
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setMsg(null);
     const supabase = createClient();
-    if (mode === "signin") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMsg("이메일 또는 비밀번호를 확인해 주세요.");
-      else {
-        router.replace("/");
-        router.refresh();
+
+    try {
+      const signIn = await supabase.auth.signInWithPassword({ email, password });
+      if (!signIn.error) return enter();
+
+      if (signIn.error.code === "email_not_confirmed") {
+        setMsg("메일 인증이 아직이에요. 받은 메일의 링크를 눌러 주세요.");
+        return;
       }
-    } else {
-      const { data, error } = await supabase.auth.signUp({
+      if (signIn.error.code !== "invalid_credentials") {
+        setMsg("잠시 문제가 생겼어요. 조금 뒤에 다시 시도해 주세요.");
+        return;
+      }
+
+      // No match: either a new person or a wrong password. Try creating the account.
+      const signUp = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          data: { display_name: name || undefined },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
-      if (error) setMsg(error.message);
-      else if (data.session) {
-        router.replace("/");
-        router.refresh();
-      } else setMsg("확인 메일을 보냈어요. 메일의 링크를 누르면 바로 시작할 수 있어요.");
+
+      if (signUp.error) {
+        if (signUp.error.code === "user_already_exists") setMsg("비밀번호가 맞지 않아요. 다시 확인해 주세요.");
+        else if (signUp.error.code === "weak_password") setMsg("비밀번호를 조금 더 길고 복잡하게 만들어 주세요.");
+        else if (signUp.error.code === "over_email_send_rate_limit" || signUp.error.status === 429)
+          setMsg("요청이 많아요. 잠시 뒤에 다시 시도해 주세요.");
+        else setMsg("가입 중 문제가 생겼어요. 이메일 주소를 확인해 주세요.");
+        return;
+      }
+      // Supabase returns a user with no identities when the email is already taken
+      // (only when email confirmation is on); treat that as a wrong password too.
+      if (signUp.data.user && signUp.data.user.identities?.length === 0) {
+        setMsg("비밀번호가 맞지 않아요. 다시 확인해 주세요.");
+        return;
+      }
+      if (signUp.data.session) return enter();
+      setMsg("처음 오셨네요! 확인 메일을 보냈어요. 메일의 링크를 누르면 바로 시작할 수 있어요.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   return (
@@ -56,33 +78,34 @@ export default function LoginPage() {
           <p className="mt-3 text-sub">매주 한 번, 나를 위한 코칭 대화</p>
         </div>
         <form onSubmit={onSubmit} className="space-y-3">
-          {mode === "signup" && (
-            <input className="input" placeholder="어떻게 불러드릴까요? (이름)" value={name} onChange={(e) => setName(e.target.value)} />
-          )}
-          <input className="input" type="email" required placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input
+            className="input"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="이메일"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
           <input
             className="input"
             type="password"
             required
             minLength={6}
+            autoComplete="current-password"
             placeholder="비밀번호 (6자 이상)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           <button className="btn-primary w-full" disabled={loading}>
-            {loading ? "잠시만요..." : mode === "signin" ? "로그인" : "가입하고 시작하기"}
+            {loading ? "잠시만요..." : "시작하기"}
           </button>
         </form>
-        {msg && <p className="mt-4 text-sm text-sub">{msg}</p>}
-        <button
-          className="mt-6 w-full text-sm text-mute hover:text-sub"
-          onClick={() => {
-            setMode(mode === "signin" ? "signup" : "signin");
-            setMsg(null);
-          }}
-        >
-          {mode === "signin" ? "처음이신가요? 가입하기" : "이미 계정이 있어요. 로그인"}
-        </button>
+        {msg ? (
+          <p className="mt-4 text-sm text-sub">{msg}</p>
+        ) : (
+          <p className="mt-4 text-center text-sm text-mute">처음이시면 이 이메일로 바로 가입돼요.</p>
+        )}
       </div>
     </main>
   );
