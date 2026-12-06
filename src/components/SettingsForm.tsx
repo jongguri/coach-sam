@@ -34,7 +34,7 @@ export function SettingsForm({ profile, style, children }: { profile: Profile | 
       <section className="card space-y-3">
         <h2 className="text-lg font-bold">내 사업</h2>
         <p className="text-sm text-sub">코치가 대표님 사업을 알고 시작할수록 대화가 빨라져요. 아는 만큼만 적어도 괜찮아요.</p>
-        <Field label="호칭">
+        <Field label="코치가 부를 이름">
           <input name="display_name" defaultValue={v("display_name")} className="input" placeholder="이름 또는 별명" />
         </Field>
         <Field label="회사·브랜드 이름">
@@ -97,7 +97,10 @@ export function SettingsForm({ profile, style, children }: { profile: Profile | 
         <p className="text-sm text-sub">세션을 시작할 때, 그리고 세션 중에도 언제든 바꿀 수 있어요.</p>
         <StylePicker value={s} onChange={setS} />
       </section>
-      <Save />
+      {/* 저장 버튼은 화면 아래에 항상 떠 있어서, 어디까지 스크롤해도 바로 누를 수 있어요. */}
+      <div className="sticky bottom-0 z-10 -mx-5 border-t border-line bg-white/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
+        <Save />
+      </div>
     </form>
   );
 }
