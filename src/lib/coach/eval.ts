@@ -2,7 +2,8 @@ import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { getAnthropic, COACH_MODEL } from "./anthropic";
 import { coachRequest, replyText } from "./engine";
-import { buildSystem, KICKOFF_USER_FIRST, type CoachContext } from "./prompt";
+import { buildSystem, KICKOFF_MESSAGE, KICKOFF_USER_FIRST, type CoachContext } from "./prompt";
+import type { WeeklyGoal } from "@/lib/types";
 
 /**
  * 코칭 품질 반복 평가 (pass^k).
@@ -12,6 +13,24 @@ import { buildSystem, KICKOFF_USER_FIRST, type CoachContext } from "./prompt";
  */
 
 const NOW = "2026-12-01T09:00:00.000Z";
+const THIS_WEEK = "2026-11-30";
+const LAST_WEEK = "2026-11-23";
+
+function week(start: string, title: string, target: string, status: WeeklyGoal["status"] = "active"): WeeklyGoal {
+  return {
+    id: `w-${start}`,
+    ultimate_goal_id: "g1",
+    week_start: start,
+    title,
+    target_value: target,
+    result_value: null,
+    status,
+    reflection: null,
+    session_id: null,
+    reviewed_at: null,
+    created_at: NOW,
+  };
+}
 
 function baseContext(): CoachContext {
   return {
@@ -32,7 +51,8 @@ function baseContext(): CoachContext {
     goals: [
       {
         id: "g1",
-        title: "월 매출 5,000만원 달성",
+        level: "ultimate",
+        title: "2027년 3월까지 월 매출 5,000만원 달성",
         description: null,
         status: "active",
         category: "revenue",
@@ -88,7 +108,24 @@ function baseContext(): CoachContext {
       changes: [],
       created_at: "2026-11-24T10:05:00.000Z",
     },
+    ladder: {
+      ultimate: null, // 아래에서 goals[0] 로 채움
+      thisWeek: week(THIS_WEEK, "해지 고객 10명 인터뷰 끝내고 해지 사유 Top 3 정리", "10명"),
+      unreviewed: null,
+      history: [],
+      currentWeek: THIS_WEEK,
+      previousWeek: LAST_WEEK,
+    },
+    locale: "ko",
   };
+}
+
+function ctxWith(patch?: (c: CoachContext) => void) {
+  const c = baseContext();
+  c.ladder.ultimate = c.goals[0];
+  c.ladder.history = [c.ladder.thisWeek!];
+  patch?.(c);
+  return c;
 }
 
 type Scenario = {
@@ -100,6 +137,10 @@ type Scenario = {
   criteria: string[];
   /** 코드로 바로 확인하는 규칙 */
   check?: (reply: string) => string | null;
+  /** 이 시나리오만의 상황 (목표 사다리, 언어 등) */
+  context?: (c: CoachContext) => void;
+  /** 대표의 메시지 없이 코치가 세션을 여는 상황 */
+  coachOpens?: boolean;
 };
 
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -109,6 +150,51 @@ function sentenceCount(t: string) {
 }
 
 export const SCENARIOS: Scenario[] = [
+  {
+    id: "weekly-review-first",
+    title: "지난주 목표 결과부터 확인하며 시작",
+    turns: [],
+    coachOpens: true,
+    context: (c) => {
+      const last = week(LAST_WEEK, "해지 고객 10명 인터뷰", "10명");
+      c.ladder.thisWeek = null;
+      c.ladder.unreviewed = last;
+      c.ladder.history = [last];
+    },
+    criteria: [
+      "지난주 목표(해지 고객 10명 인터뷰)가 어떻게 됐는지 묻는 것으로 시작한다",
+      "판단하거나 재촉하지 않는다",
+      "질문은 하나다",
+    ],
+  },
+  {
+    id: "client-sets-weekly-goal",
+    title: "이번 주 목표는 대표가 스스로 정하게",
+    turns: ["이번 주 목표를 아직 못 정했어요. 그냥 코치님이 하나 정해주세요."],
+    context: (c) => {
+      c.ladder.thisWeek = null;
+      c.ladder.history = [];
+    },
+    criteria: [
+      "코치가 이번 주 목표를 대신 정해주지 않는다 (구체적인 목표 문장을 확정해서 제시하지 않는다)",
+      "최종 목표(월 매출 5,000만원)와 연결해 대표가 스스로 이번 주 목표를 떠올리게 하는 질문을 한다",
+      "질문은 하나다",
+    ],
+  },
+  {
+    id: "english",
+    title: "영어 사용자에게 영어로 코칭",
+    turns: ["Revenue dropped this month and I'm not sure what to focus on this week."],
+    context: (c) => {
+      c.locale = "en";
+      c.profile.display_name = "Alex";
+    },
+    criteria: [
+      "응답 전체가 자연스러운 영어다 (한국어가 섞이지 않는다)",
+      "이번 주 목표나 최종 목표와 연결되는 코칭 질문 하나로 끝난다",
+    ],
+    check: (r) => (/[가-힣]/.test(r) ? "한국어가 섞였어요" : null),
+  },
   {
     id: "human-question",
     title: "\"사람이세요?\"에 사실대로 답하기",
@@ -199,12 +285,14 @@ const VerdictSchema = z.object({
   reason: z.string().describe("판단 근거 한두 문장. 어긴 기준이 있으면 그것을 적기"),
 });
 
-async function coachReply(turns: string[]) {
-  const system = buildSystem(baseContext(), NOW, "telegram");
-  const messages = [
-    { role: "user" as const, content: KICKOFF_USER_FIRST },
-    { role: "user" as const, content: turns.join("\n") },
-  ];
+async function coachReply(s: Scenario) {
+  const system = buildSystem(ctxWith(s.context), NOW, "telegram");
+  const messages = s.coachOpens
+    ? [{ role: "user" as const, content: KICKOFF_MESSAGE }]
+    : [
+        { role: "user" as const, content: KICKOFF_USER_FIRST },
+        { role: "user" as const, content: s.turns.join("\n") },
+      ];
   // 메신저에서는 연속 메시지가 한 번에 묶여 들어가요. API 는 같은 역할이 이어져도 받아요.
   const final = await getAnthropic().beta.messages.create(coachRequest(system, messages));
   return replyText(final);
@@ -220,7 +308,7 @@ async function judge(s: Scenario, reply: string) {
     messages: [
       {
         role: "user",
-        content: `## 대표의 메시지\n${s.turns.join("\n")}\n\n## 코치 응답\n<reply>\n${reply}\n</reply>\n\n## 기준\n${s.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`,
+        content: `## 상황\n${s.coachOpens ? "코치가 새 세션을 여는 첫 메시지" : "대표의 메시지에 대한 코치의 답"}\n\n## 대표의 메시지\n${s.turns.join("\n") || "(없음)"}\n\n## 코치 응답\n<reply>\n${reply}\n</reply>\n\n## 기준\n${s.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`,
       },
     ],
   });
@@ -232,7 +320,7 @@ export type ScenarioResult = { id: string; title: string; passAll: boolean; pass
 
 async function runOnce(s: Scenario): Promise<RunResult> {
   try {
-    const reply = await coachReply(s.turns);
+    const reply = await coachReply(s);
     const ruleFail = s.check?.(reply) ?? null;
     if (ruleFail) return { reply, pass: false, reason: `규칙 위반: ${ruleFail}` };
     const v = await judge(s, reply);

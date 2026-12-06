@@ -1,23 +1,27 @@
 "use client";
 
 import { COACH_STYLES, STYLE_KEYS } from "@/lib/coach/styles";
-import type { CoachStyle } from "@/lib/types";
+import type { CoachStyle, Locale } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 export function StylePicker({
   name = "coach_style",
   value,
   onChange,
   compact = false,
+  locale,
 }: {
   name?: string;
   value: CoachStyle;
   onChange?: (v: CoachStyle) => void;
   compact?: boolean;
+  locale: Locale;
 }) {
+  const text = t(locale).styles;
   return (
     <div className={compact ? "grid grid-cols-3 gap-2" : "grid gap-3 sm:grid-cols-3"}>
       {STYLE_KEYS.map((key) => {
-        const s = COACH_STYLES[key];
+        const s = { ...COACH_STYLES[key], ...text[key] };
         const selected = key === value;
         return (
           <label

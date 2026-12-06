@@ -61,36 +61,42 @@ export async function ensureWebhook() {
 
 let profileSetUp = false;
 
-/** 모든 사용자에게 똑같이 보이는 Coach Sam의 이름·소개·사진. 바꾸면 다음 서버 시작 때 텔레그램에 반영돼요. */
+/**
+ * 모든 사용자에게 똑같이 보이는 Coach Sam의 이름·소개·사진. 바꾸면 다음 서버 시작 때 텔레그램에 반영돼요.
+ * 텔레그램 앱 언어가 한국어인 사람에게는 ko, 그 밖의 사람에게는 en(기본) 문구가 보여요.
+ */
 export const BOT_IDENTITY = {
   name: "Coach Sam",
-  shortDescription: "창업가·대표를 위한 AI 비즈니스 코치 Coach Sam. 매출·마진·성장을 매주 메신저로 함께 고민해요.",
-  description:
-    "안녕하세요, AI 비즈니스 코치 Coach Sam이에요.\n\n답을 알려주기보다 좋은 질문으로 대표님이 스스로 사업의 답을 찾도록 돕고, 매주 실행할 액션을 함께 정해요. 코칭이 끝날 때마다 대표님의 사업과 목표 요약을 웹에 자동으로 정리해 둬요.\n\n시작하려면 웹에서 가입하고 설정의 \"텔레그램으로 코칭받기\"를 눌러 주세요.",
+  ko: {
+    shortDescription: "창업가·대표를 위한 AI 비즈니스 코치 Coach Sam. 최종 사업 목표를 향해 매주 목표를 달성해요.",
+    description:
+      "안녕하세요, AI 비즈니스 코치 Coach Sam이에요.\n\n최종 사업 목표를 정하고, 매주 이번 주 목표를 달성하며 함께 나아가요. 답을 알려주기보다 좋은 질문으로 대표님이 스스로 답을 찾도록 돕고, 코칭이 끝날 때마다 목표와 코칭 요약을 웹에 자동으로 정리해요.\n\n시작하려면 웹에서 가입하고 \"텔레그램으로 코칭받기\"를 눌러 주세요.",
+  },
+  en: {
+    shortDescription: "Coach Sam, an AI business coach for founders. Hit a goal every week on the way to your ultimate business goal.",
+    description:
+      "Hi, I'm Coach Sam, an AI business coach.\n\nSet your ultimate business goal, then hit one goal every week on the way there. I help you find your own answers through good questions, and after every session I update your goals and coaching summary on the web.\n\nTo start, sign up on the web and tap \"Get coached on Telegram\".",
+  },
   /** 사진 파일(public/coach-sam-avatar.jpg)을 바꾸면 이 값도 올려 주세요. */
   photoVersion: "2026-12-06-bubble-growth",
 };
-
-const COMMANDS = [
-  { command: "new", description: "새 코칭 세션 시작" },
-  { command: "end", description: "세션 마무리하고 액션 저장" },
-  { command: "actions", description: "이번 주 내 액션 보기" },
-  { command: "style", description: "코치 스타일 바꾸기" },
-  { command: "settings", description: "사업 정보·목표 설정 (웹)" },
-  { command: "help", description: "사용법" },
-];
 
 /** 명령어·이름·소개·사진을 맞춥니다. 서버 인스턴스마다 한 번, 이미 같으면 건너뛰어요. */
 export async function setupBotProfile(): Promise<string[]> {
   if (profileSetUp) return [];
   profileSetUp = true;
-  const results = await Promise.allSettled([
-    tg("setMyCommands", { commands: COMMANDS }),
-    syncText("getMyName", "name", "setMyName", BOT_IDENTITY.name),
-    syncText("getMyShortDescription", "short_description", "setMyShortDescription", BOT_IDENTITY.shortDescription),
-    syncText("getMyDescription", "description", "setMyDescription", BOT_IDENTITY.description),
-    syncPhoto(),
-  ]);
+  const { TG } = await import("./texts");
+  const jobs: Promise<unknown>[] = [syncText("getMyName", "name", "setMyName", BOT_IDENTITY.name), syncPhoto()];
+  // 기본(언어 지정 없음) = 영어, 한국어 사용자 = 한국어
+  for (const [lang, code] of [["en", undefined], ["ko", "ko"]] as const) {
+    const id = BOT_IDENTITY[lang];
+    jobs.push(
+      tg("setMyCommands", { commands: TG[lang].commands, ...(code ? { language_code: code } : {}) }),
+      syncText("getMyShortDescription", "short_description", "setMyShortDescription", id.shortDescription, code),
+      syncText("getMyDescription", "description", "setMyDescription", id.description, code),
+    );
+  }
+  const results = await Promise.allSettled(jobs);
   const failed = results.filter((r) => r.status === "rejected");
   if (failed.length) {
     profileSetUp = false; // 다음 요청 때 다시 시도
@@ -100,10 +106,11 @@ export async function setupBotProfile(): Promise<string[]> {
 }
 
 /** 텔레그램은 이름 변경 횟수를 엄격히 제한해서, 현재 값과 다를 때만 바꿔요. */
-async function syncText(getter: string, field: string, setter: string, value: string) {
-  const current = await tg<Record<string, string>>(getter);
+async function syncText(getter: string, field: string, setter: string, value: string, languageCode?: string) {
+  const lang = languageCode ? { language_code: languageCode } : {};
+  const current = await tg<Record<string, string>>(getter, lang);
   if (current[field] === value) return;
-  await tg(setter, { [field]: value });
+  await tg(setter, { [field]: value, ...lang });
 }
 
 async function syncPhoto() {
@@ -124,11 +131,6 @@ async function syncPhoto() {
   if (!json.ok) throw new Error(`Telegram setMyProfilePhoto 실패: ${json.description ?? res.status}`);
 
   await db.from("bot_state").upsert({ key, value: BOT_IDENTITY.photoVersion, updated_at: new Date().toISOString() });
-}
-
-/** 웹 설정 페이지로 가는 버튼 (메시지 아래 붙는 링크 버튼) */
-export function settingsButton(label = "⚙️ 사업 정보·목표 설정") {
-  return { reply_markup: { inline_keyboard: [[{ text: label, url: `${siteUrl()}/settings` }]] } };
 }
 
 const LIMIT = 4000; // 텔레그램 메시지 최대 4096자

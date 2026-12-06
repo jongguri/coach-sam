@@ -3,24 +3,27 @@
 import { useRef, useState, useTransition } from "react";
 import { createGoal, updateGoalStatus } from "@/app/actions";
 import { GOAL_CATEGORIES } from "@/lib/coach/business";
-import type { Goal, GoalCategory } from "@/lib/types";
+import type { Goal, GoalCategory, Locale } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const CATS = Object.entries(GOAL_CATEGORIES) as [GoalCategory, (typeof GOAL_CATEGORIES)[GoalCategory]][];
 
-export function GoalList({ goals }: { goals: Goal[] }) {
-  const [open, setOpen] = useState(goals.length === 0);
+export function GoalList({ goals, locale }: { goals: Goal[]; locale: Locale }) {
+  const d = t(locale);
+  const m = d.milestone;
+  const [open, setOpen] = useState(false);
   const [cat, setCat] = useState<GoalCategory>("revenue");
   const [pending, start] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
-  const meta = GOAL_CATEGORIES[cat];
+  const meta = d.categories[cat];
 
   return (
     <div>
-      {goals.length === 0 && !open && <p className="text-sm text-mute">아직 목표가 없어요.</p>}
+      {goals.length === 0 && !open && <p className="text-sm text-mute">{m.empty}</p>}
       <ul className="space-y-2">
         {goals.map((g) => {
           const c = GOAL_CATEGORIES[g.category ?? "other"] ?? GOAL_CATEGORIES.other;
-          const nums = [g.current_value && `현재 ${g.current_value}`, g.target_value && `목표 ${g.target_value}`, g.deadline && `~${g.deadline}`].filter(Boolean);
+          const nums = [g.current_value && d.common.current(g.current_value), g.target_value && d.common.target(g.target_value), g.deadline && `~${g.deadline}`].filter(Boolean);
           return (
             <li key={g.id} className="flex items-start justify-between gap-3 rounded-2xl bg-soft px-4 py-3">
               <div>
@@ -38,10 +41,10 @@ export function GoalList({ goals }: { goals: Goal[] }) {
               </div>
               <div className="flex shrink-0 gap-2 text-xs">
                 <button disabled={pending} className="text-brand" onClick={() => start(() => updateGoalStatus(g.id, "achieved"))}>
-                  달성 🎉
+                  {m.achieved}
                 </button>
                 <button disabled={pending} className="text-mute" onClick={() => start(() => updateGoalStatus(g.id, "paused"))}>
-                  보류
+                  {m.pause}
                 </button>
               </div>
             </li>
@@ -59,6 +62,7 @@ export function GoalList({ goals }: { goals: Goal[] }) {
           className="mt-3 space-y-2"
         >
           <input type="hidden" name="category" value={cat} />
+          <input type="hidden" name="level" value="milestone" />
           <div className="flex flex-wrap gap-2">
             {CATS.map(([k, c]) => (
               <button
@@ -67,31 +71,31 @@ export function GoalList({ goals }: { goals: Goal[] }) {
                 onClick={() => setCat(k)}
                 className={`rounded-full px-3 py-1.5 text-sm ${cat === k ? "bg-brand text-white" : "bg-soft text-sub"}`}
               >
-                {c.emoji} {c.label}
+                {c.emoji} {d.categories[k].label}
               </button>
             ))}
           </div>
-          <input name="title" required className="input" placeholder={`이루고 싶은 사업 목표 (예: ${meta.example})`} />
+          <input name="title" required className="input" placeholder={m.titlePh(meta.example)} />
           <div className="grid gap-2 sm:grid-cols-2">
-            <input key={`m-${cat}`} name="metric" className="input" defaultValue={meta.metric} placeholder="확인할 지표 (예: 월 매출)" />
-            <input name="deadline" type="date" className="input" aria-label="기한" />
-            <input name="current_value" className="input" placeholder="지금 (예: 3천만원)" />
-            <input name="target_value" className="input" placeholder="목표 (예: 5천만원)" />
+            <input key={`m-${cat}`} name="metric" className="input" defaultValue={meta.metric} placeholder={m.metricPh} />
+            <input name="deadline" type="date" className="input" aria-label={d.goals.deadline} />
+            <input name="current_value" className="input" placeholder={m.currentPh} />
+            <input name="target_value" className="input" placeholder={m.targetPh} />
           </div>
-          <input name="description" className="input" placeholder="이 목표가 왜 중요한가요? (선택)" />
+          <input name="description" className="input" placeholder={m.whyPh} />
           <div className="flex gap-2">
-            <button className="btn-primary flex-1 py-2.5">목표 추가</button>
+            <button className="btn-primary flex-1 py-2.5">{m.addBtn}</button>
             {goals.length > 0 && (
               <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>
-                취소
+                {d.common.cancel}
               </button>
             )}
           </div>
-          <p className="text-xs text-mute">숫자가 아직 정확하지 않아도 괜찮아요. 코칭에서 함께 선명하게 만들어요.</p>
+          <p className="text-xs text-mute">{m.tip}</p>
         </form>
       ) : (
         <button className="mt-3 text-sm font-medium text-brand" onClick={() => setOpen(true)}>
-          + 목표 추가
+          {m.add}
         </button>
       )}
     </div>

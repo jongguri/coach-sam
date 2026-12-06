@@ -2,10 +2,12 @@
 
 import { useTransition } from "react";
 import { updateActionStatus } from "@/app/actions";
-import type { ActionItem } from "@/lib/types";
+import type { ActionItem, Locale } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
-export function ActionList({ items, emptyText }: { items: ActionItem[]; emptyText: string }) {
+export function ActionList({ items, emptyText, locale }: { items: ActionItem[]; emptyText: string; locale: Locale }) {
   const [pending, start] = useTransition();
+  const d = t(locale);
   if (items.length === 0) return <p className="text-sm text-mute">{emptyText}</p>;
   return (
     <ul className="divide-y divide-line">
@@ -15,7 +17,7 @@ export function ActionList({ items, emptyText }: { items: ActionItem[]; emptyTex
         return (
           <li key={a.id} className="flex items-start gap-3 py-3">
             <button
-              aria-label={done ? "완료 취소" : "완료로 표시"}
+              aria-label={done ? d.actions.undo : d.actions.markDone}
               disabled={pending}
               onClick={() => start(() => updateActionStatus(a.id, done ? "open" : "done"))}
               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm transition ${
@@ -27,8 +29,8 @@ export function ActionList({ items, emptyText }: { items: ActionItem[]; emptyTex
             <div className="flex-1">
               <p className={done || dropped ? "text-mute line-through" : ""}>{a.title}</p>
               <p className="mt-0.5 text-xs text-mute">
-                {a.due_date ? `기한 ${a.due_date}` : "기한 없음"}
-                {a.reflection ? ` · 회고: ${a.reflection}` : ""}
+                {a.due_date ? d.common.deadline(a.due_date) : d.common.noDeadline}
+                {a.reflection ? ` · ${d.common.reflection(a.reflection)}` : ""}
               </p>
             </div>
             {a.status === "open" && (
@@ -37,7 +39,7 @@ export function ActionList({ items, emptyText }: { items: ActionItem[]; emptyTex
                 onClick={() => start(() => updateActionStatus(a.id, "dropped"))}
                 className="text-xs text-mute hover:text-sub"
               >
-                내려놓기
+                {d.actions.drop}
               </button>
             )}
           </li>

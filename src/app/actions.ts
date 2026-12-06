@@ -5,6 +5,11 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { isCoachStyle } from "@/lib/coach/styles";
 import { isGoalCategory } from "@/lib/coach/business";
+import { cookies } from "next/headers";
+import { isLocale, LOCALE_COOKIE, t } from "@/lib/i18n";
+import { setUltimateGoal, setWeeklyGoal } from "@/lib/coach/engine";
+import { isWeeklyStatus } from "@/lib/goals";
+import type { Locale } from "@/lib/types";
 
 async function requireUser() {
   const { supabase, user } = await getUser();
@@ -36,9 +41,27 @@ export async function updateProfile(formData: FormData) {
     updated_at: new Date().toISOString(),
   };
   if (isCoachStyle(style)) update.coach_style = style;
+  const locale = formData.get("locale");
+  if (isLocale(locale)) {
+    update.locale = locale;
+    await rememberLocale(locale);
+  }
   await supabase.from("profiles").upsert({ id: user.id, ...update });
   revalidatePath("/", "layout");
   redirect("/?saved=1");
+}
+
+async function rememberLocale(locale: Locale) {
+  (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+}
+
+/** 로그인 화면에서 고른 언어를 기억해요. 새로 가입한 계정이면 프로필에도 저장해요. */
+export async function setLocalePreference(locale: string, isNewAccount = false) {
+  if (!isLocale(locale)) return;
+  await rememberLocale(locale);
+  if (!isNewAccount) return;
+  const { supabase, user } = await getUser();
+  if (user) await supabase.from("profiles").upsert({ id: user.id, locale, updated_at: new Date().toISOString() });
 }
 
 export async function setCoachStyle(style: string) {
@@ -63,7 +86,76 @@ export async function createGoal(formData: FormData) {
     current_value: text("current_value"),
     target_value: text("target_value"),
     deadline: text("deadline"),
+    level: "milestone",
   });
+  revalidatePath("/");
+}
+
+// ---------------- 목표 사다리 ----------------
+
+/** 첫 설정 및 목표 페이지: 최종 사업 목표와 이번 주 목표를 저장해요. */
+export async function saveGoalLadder(formData: FormData) {
+  const { supabase, user } = await requireUser();
+  const text = (k: string) => String(formData.get(k) ?? "").trim();
+  const opt = (k: string) => text(k) || null;
+  const ultimate = text("ultimate_title");
+  if (!ultimate) return;
+
+  // 첫 설정에서 받은 이름·사업 한 줄
+  const profilePatch: Record<string, unknown> = {};
+  if (text("display_name")) profilePatch.display_name = text("display_name");
+  if (text("industry")) profilePatch.industry = text("industry");
+  if (Object.keys(profilePatch).length) {
+    await supabase.from("profiles").upsert({ id: user.id, ...profilePatch, updated_at: new Date().toISOString() });
+  }
+
+  // 예전에 만든 목표로 미리 채웠다면, 새로 만들지 않고 그 목표를 최종 목표로 올려요.
+  const fromGoal = text("from_goal_id");
+  if (fromGoal) {
+    await supabase.from("goals").update({ level: "ultimate" }).eq("id", fromGoal).eq("user_id", user.id).eq("status", "active");
+  }
+  await setUltimateGoal(supabase, user.id, {
+    title: ultimate,
+    metric: opt("ultimate_metric"),
+    current_value: opt("ultimate_current"),
+    target_value: opt("ultimate_target"),
+    deadline: opt("ultimate_deadline"),
+  });
+  if (text("week_title")) {
+    await setWeeklyGoal(supabase, user.id, { title: text("week_title"), target_value: opt("week_target") });
+  }
+  revalidatePath("/", "layout");
+  redirect(formData.get("welcome") ? "/?welcome=1" : "/?saved=1");
+}
+
+export async function saveThisWeekGoal(formData: FormData) {
+  const { supabase, user } = await requireUser();
+  const title = String(formData.get("week_title") ?? "").trim();
+  if (!title) return;
+  await setWeeklyGoal(supabase, user.id, {
+    title,
+    target_value: String(formData.get("week_target") ?? "").trim() || null,
+  });
+  revalidatePath("/");
+}
+
+/** 주간 목표 결과 기록 (달성 / 일부 달성 / 미달성) */
+export async function reviewWeeklyGoal(formData: FormData) {
+  const { supabase, user } = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  const status = formData.get("status");
+  if (!id || !isWeeklyStatus(status)) return;
+  const now = new Date().toISOString();
+  await supabase
+    .from("weekly_goals")
+    .update({
+      status,
+      result_value: String(formData.get("result_value") ?? "").trim() || null,
+      reviewed_at: status === "active" ? null : now,
+      updated_at: now,
+    })
+    .eq("id", id)
+    .eq("user_id", user.id);
   revalidatePath("/");
 }
 
@@ -93,10 +185,11 @@ export async function updateActionStatus(actionId: string, status: "open" | "don
 
 // ---------------- 텔레그램 연결 ----------------
 
-export async function createTelegramLink(): Promise<{ url: string } | { error: string }> {
+export async function createTelegramLink(locale: Locale = "ko"): Promise<{ url: string } | { error: string }> {
   const { supabase, user } = await requireUser();
+  const d = t(locale).telegram;
   const { telegramConfigured, getBotUsername, ensureWebhook } = await import("@/lib/telegram/api");
-  if (!telegramConfigured()) return { error: "텔레그램 봇이 아직 설정되지 않았어요." };
+  if (!telegramConfigured()) return { error: d.notConfigured };
   try {
     await ensureWebhook();
     const username = await getBotUsername();
@@ -110,7 +203,7 @@ export async function createTelegramLink(): Promise<{ url: string } | { error: s
     return { url: `https://t.me/${username}?start=${code}` };
   } catch (e) {
     console.error("telegram link error", e);
-    return { error: "텔레그램 연결을 준비하지 못했어요. 잠시 후 다시 시도해 주세요." };
+    return { error: d.linkFailed };
   }
 }
 
@@ -127,6 +220,7 @@ export async function unlinkTelegram() {
 
 export async function saveClientSummary(formData: FormData) {
   const { supabase, user } = await requireUser();
+  const { data: prof } = await supabase.from("profiles").select("locale").eq("id", user.id).maybeSingle();
   const text = (k: string) => String(formData.get(k) ?? "").trim();
   const lines = (k: string) =>
     text(k)
@@ -146,7 +240,7 @@ export async function saveClientSummary(formData: FormData) {
       next_focus: text("next_focus"),
       relationship: text("relationship"),
     },
-    changes: ["대표가 직접 수정"],
+    changes: [t(prof?.locale as Locale).summary.userEdited],
   });
   revalidatePath("/");
   redirect("/summary?saved=1");

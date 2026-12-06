@@ -16,12 +16,9 @@ type Report = { k: number; model: string; scenarios: number; passedAllK: number;
 
 export default function EvalPage() {
   return (
-    <>
-      <Header />
-      <Suspense fallback={<Loading />}>
-        <EvalBody />
-      </Suspense>
-    </>
+    <Suspense fallback={<Loading />}>
+      <EvalBody />
+    </Suspense>
   );
 }
 
@@ -34,6 +31,8 @@ async function EvalBody() {
   const report = data ? (JSON.parse(data.value) as Report) : null;
 
   return (
+    <>
+    <Header locale="ko" />
     <main className="mx-auto w-full max-w-3xl space-y-5 px-5 py-8">
       <section className="card space-y-3">
         <h1 className="text-xl font-bold">코칭 품질 반복 평가 (pass^k)</h1>
@@ -104,5 +103,6 @@ async function EvalBody() {
         <p className="text-sm text-mute">아직 실행한 결과가 없어요.</p>
       )}
     </main>
+    </>
   );
 }
