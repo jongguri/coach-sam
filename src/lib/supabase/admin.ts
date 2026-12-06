@@ -8,7 +8,13 @@ import { SUPABASE_URL } from "./env";
 let admin: SupabaseClient | null = null;
 
 export function adminKey() {
-  return process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? null;
+  return (
+    process.env.SUPABASE_SECRET_KEY ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY ??
+    // 철자가 다르게 등록된 경우도 받아들입니다.
+    process.env.SUPERBASE_SECRET_KEY ??
+    null
+  );
 }
 
 export function getAdmin() {
