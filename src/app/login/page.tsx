@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -69,7 +70,7 @@ export default function LoginPage() {
     <main className="flex flex-1 items-center justify-center px-5 py-16">
       <div className="w-full max-w-sm">
         <div className="mb-10">
-          <p className="text-4xl">🧭</p>
+          <Image src="/coach-sam-logo.svg" alt="Coach Sam" width={64} height={64} className="rounded-2xl" />
           <h1 className="mt-4 text-3xl font-bold leading-tight">
             사업의 답은 이미
             <br />

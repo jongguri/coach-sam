@@ -138,7 +138,7 @@ async function linkAccount(db: SupabaseClient, msg: TgMessage, code: string) {
   const name = profile?.display_name ?? "대표";
   await sendText(
     chatId,
-    `${name}님, 연결됐어요! 🧭\n\n이제 여기서 Coach Sam과 코칭해요. 지금 사업에서 가장 신경 쓰이는 걸 한 줄로 보내주시면 바로 시작할게요.\n\n사업 정보와 목표는 언제든 /settings 또는 아래 버튼으로 웹에서 고칠 수 있어요. 사용법은 /help.`,
+    `${name}님, 연결됐어요! 📈\n\n이제 여기서 Coach Sam과 코칭해요. 지금 사업에서 가장 신경 쓰이는 걸 한 줄로 보내주시면 바로 시작할게요.\n\n사업 정보와 목표는 언제든 /settings 또는 아래 버튼으로 웹에서 고칠 수 있어요. 사용법은 /help.`,
     settingsButton(),
   );
 }
@@ -212,7 +212,7 @@ async function handleMessage(db: SupabaseClient, msg: TgMessage) {
   if (!profile) {
     await sendText(
       chatId,
-      `안녕하세요, 비즈니스 코치 Coach Sam이에요. 🧭\n\n먼저 웹에서 가입하고 사업 정보를 적은 뒤, 설정의 "텔레그램 연결"을 눌러 주세요. 그러면 여기서 바로 코칭을 시작할 수 있어요.\n${siteUrl()}`,
+      `안녕하세요, 비즈니스 코치 Coach Sam이에요. 📈\n\n먼저 웹에서 가입하고 사업 정보를 적은 뒤, 설정의 "텔레그램 연결"을 눌러 주세요. 그러면 여기서 바로 코칭을 시작할 수 있어요.\n${siteUrl()}`,
     );
     return;
   }

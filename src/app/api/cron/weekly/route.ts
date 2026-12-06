@@ -1,5 +1,5 @@
 import { getAdmin } from "@/lib/supabase/admin";
-import { sendText, settingsButton, siteUrl, telegramConfigured } from "@/lib/telegram/api";
+import { sendText, settingsButton, setupBotProfile, siteUrl, telegramConfigured } from "@/lib/telegram/api";
 import type { Profile } from "@/lib/types";
 
 export const maxDuration = 300;
@@ -13,6 +13,7 @@ export async function GET(req: Request) {
   const fromVercelCron = req.headers.get("user-agent")?.startsWith("vercel-cron/") ?? false;
   if (secret ? auth !== `Bearer ${secret}` : !fromVercelCron) return new Response("forbidden", { status: 403 });
   if (!telegramConfigured()) return Response.json({ skipped: "telegram not configured" });
+  await setupBotProfile().catch(() => {});
 
   const db = getAdmin();
   const { data } = await db
@@ -43,8 +44,8 @@ export async function GET(req: Request) {
     const name = p.display_name ?? "대표";
     const action = open?.[0]?.title;
     const text = action
-      ? `${name}님, 이번 주 코칭 시간이에요. 🧭\n\n지난번 정한 "${action}", 해보니 어땠나요? 편하게 답장 주시면 바로 세션을 시작할게요.`
-      : `${name}님, 이번 주 코칭 시간이에요. 🧭\n\n요즘 사업에서 가장 신경 쓰이는 게 뭔가요? 답장 주시면 바로 세션을 시작할게요.`;
+      ? `${name}님, 이번 주 코칭 시간이에요. 📈\n\n지난번 정한 "${action}", 해보니 어땠나요? 편하게 답장 주시면 바로 세션을 시작할게요.`
+      : `${name}님, 이번 주 코칭 시간이에요. 📈\n\n요즘 사업에서 가장 신경 쓰이는 게 뭔가요? 답장 주시면 바로 세션을 시작할게요.`;
     try {
       await sendText(p.telegram_chat_id!, text, settingsButton());
       await db.from("profiles").update({ last_reminded_at: new Date().toISOString() }).eq("id", p.id);
