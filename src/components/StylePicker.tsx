@@ -1,0 +1,50 @@
+"use client";
+
+import { COACH_STYLES, STYLE_KEYS } from "@/lib/coach/styles";
+import type { CoachStyle } from "@/lib/types";
+
+export function StylePicker({
+  name = "coach_style",
+  value,
+  onChange,
+  compact = false,
+}: {
+  name?: string;
+  value: CoachStyle;
+  onChange?: (v: CoachStyle) => void;
+  compact?: boolean;
+}) {
+  return (
+    <div className={compact ? "grid grid-cols-3 gap-2" : "grid gap-3 sm:grid-cols-3"}>
+      {STYLE_KEYS.map((key) => {
+        const s = COACH_STYLES[key];
+        const selected = key === value;
+        return (
+          <label
+            key={key}
+            className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
+              selected ? "border-brand bg-blue-50/60" : "border-line bg-white hover:border-mute"
+            }`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={key}
+              checked={selected}
+              onChange={() => onChange?.(key)}
+              className="sr-only"
+            />
+            <div className="text-2xl">{s.emoji}</div>
+            <div className="mt-2 font-semibold">{s.label}</div>
+            {!compact && (
+              <>
+                <div className="mt-1 text-sm font-medium text-brand">{s.tagline}</div>
+                <p className="mt-2 text-sm leading-relaxed text-sub">{s.description}</p>
+              </>
+            )}
+          </label>
+        );
+      })}
+    </div>
+  );
+}

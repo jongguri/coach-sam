@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #3182f6;
+  --color-brand-dark: #1b64da;
+  --color-ink: #191f28;
+  --color-sub: #4e5968;
+  --color-mute: #8b95a1;
+  --color-line: #e5e8eb;
+  --color-soft: #f2f4f6;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+body {
+  background: #f9fafb;
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+.card {
+  @apply rounded-3xl bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)];
+}
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-2xl bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50;
+}
+.btn-ghost {
+  @apply inline-flex items-center justify-center rounded-2xl bg-soft px-4 py-2.5 font-medium text-sub transition hover:bg-line disabled:opacity-50;
+}
+.input {
+  @apply w-full rounded-2xl border border-line bg-white px-4 py-3 outline-none transition focus:border-brand;
+}
