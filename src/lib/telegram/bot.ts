@@ -3,7 +3,7 @@ import { getAdmin } from "@/lib/supabase/admin";
 import { applyWrap, EMPTY_WRAP, generateCoachReply, proposeWrap, saveMessage } from "@/lib/coach/engine";
 import { COACH_STYLES, isCoachStyle, STYLE_KEYS } from "@/lib/coach/styles";
 import type { ActionItem, CoachingSession, Profile } from "@/lib/types";
-import { sendText, siteUrl, tg, typing } from "./api";
+import { sendText, settingsButton, setupBotProfile, siteUrl, tg, typing } from "./api";
 
 type TgUser = { id: number; username?: string; first_name?: string };
 type TgChat = { id: number; type: string };
@@ -22,8 +22,9 @@ const HELP = `Coach Sam 사용법
 /end 세션 마무리 (요약과 액션이 저장돼요)
 /actions 이번 주 내 액션 보기
 /style 코치 스타일 바꾸기
+/settings 사업 정보·목표 설정 (웹)
 
-사업 정보와 목표는 웹에서 관리해요: ${"{SITE}"}`;
+사업 정보와 목표는 웹 설정에서 관리해요: {SITE}/settings`;
 
 function help() {
   return HELP.replace("{SITE}", siteUrl());
@@ -88,7 +89,7 @@ function wrapMessage(p: typeof EMPTY_WRAP) {
   } else {
     lines.push("", "이번 세션에서 정한 액션은 없어요.");
   }
-  lines.push("", `웹에서 수정할 수 있어요: ${siteUrl()}`);
+  lines.push("", `웹에서 수정할 수 있어요: ${siteUrl()}`, `사업 정보·목표 설정: ${siteUrl()}/settings`);
   return lines.join("\n");
 }
 
@@ -126,7 +127,8 @@ async function linkAccount(db: SupabaseClient, msg: TgMessage, code: string) {
   const name = profile?.display_name ?? "대표";
   await sendText(
     chatId,
-    `${name}님, 연결됐어요! 🧭\n\n이제 여기서 Coach Sam과 코칭해요. 지금 사업에서 가장 신경 쓰이는 걸 한 줄로 보내주시면 바로 시작할게요.\n\n/help 로 사용법을 볼 수 있어요.`,
+    `${name}님, 연결됐어요! 🧭\n\n이제 여기서 Coach Sam과 코칭해요. 지금 사업에서 가장 신경 쓰이는 걸 한 줄로 보내주시면 바로 시작할게요.\n\n사업 정보와 목표는 언제든 /settings 또는 아래 버튼으로 웹에서 고칠 수 있어요. 사용법은 /help.`,
+    settingsButton(),
   );
 }
 
@@ -206,7 +208,14 @@ async function handleMessage(db: SupabaseClient, msg: TgMessage) {
   switch (cmd) {
     case "/start":
     case "/help":
-      await sendText(chatId, help());
+      await sendText(chatId, help(), settingsButton());
+      return;
+    case "/settings":
+      await sendText(
+        chatId,
+        `사업 프로필(업종, 매출, 마진, 고민), 사업 목표, 코치 스타일, 알림은 웹 설정에서 관리해요.\n${siteUrl()}/settings`,
+        settingsButton("⚙️ 설정 열기"),
+      );
       return;
     case "/new": {
       const current = await activeSession(db, profile.id);
@@ -223,7 +232,7 @@ async function handleMessage(db: SupabaseClient, msg: TgMessage) {
         return;
       }
       const proposal = await withTyping(chatId, () => wrapSession(db, profile.id, current));
-      await sendText(chatId, wrapMessage(proposal));
+      await sendText(chatId, wrapMessage(proposal), settingsButton());
       return;
     }
     case "/actions":
@@ -232,7 +241,7 @@ async function handleMessage(db: SupabaseClient, msg: TgMessage) {
       return showStyles(profile, chatId);
     default:
       if (cmd) {
-        await sendText(chatId, `모르는 명령이에요.\n\n${help()}`);
+        await sendText(chatId, `모르는 명령이에요.\n\n${help()}`, settingsButton());
         return;
       }
       return coachTurn(db, profile, chatId, text);
@@ -275,6 +284,7 @@ async function handleCallback(db: SupabaseClient, cb: TgCallback) {
 
 export async function handleUpdate(update: TgUpdate) {
   const db = getAdmin();
+  await setupBotProfile().catch(() => {});
   const chatId = update.message?.chat.id ?? update.callback_query?.message?.chat.id;
   try {
     if (update.message) await handleMessage(db, update.message);

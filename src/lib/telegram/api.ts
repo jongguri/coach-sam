@@ -56,14 +56,26 @@ export async function ensureWebhook() {
     allowed_updates: ["message", "callback_query"],
     drop_pending_updates: true,
   });
+  await setupBotProfile();
+}
+
+let profileSetUp = false;
+
+/** 명령어 목록과 봇 소개 문구를 맞춥니다. 서버 인스턴스마다 한 번만 실행해요. */
+export async function setupBotProfile() {
+  if (profileSetUp) return;
+  profileSetUp = true;
   await tg("setMyCommands", {
     commands: [
       { command: "new", description: "새 코칭 세션 시작" },
       { command: "end", description: "세션 마무리하고 액션 저장" },
       { command: "actions", description: "이번 주 내 액션 보기" },
       { command: "style", description: "코치 스타일 바꾸기" },
+      { command: "settings", description: "사업 정보·목표 설정 (웹)" },
       { command: "help", description: "사용법" },
     ],
+  }).catch(() => {
+    profileSetUp = false;
   });
   await tg("setMyShortDescription", {
     short_description: "창업가·대표를 위한 비즈니스 코치. 매출·마진·성장을 위한 주간 코칭.",
@@ -72,6 +84,11 @@ export async function ensureWebhook() {
     description:
       "Coach Sam은 대표님이 스스로 사업의 답을 찾도록 질문하는 비즈니스 코치예요. 웹에서 가입하고 설정의 \"텔레그램으로 코칭받기\"를 누르면 여기서 매주 코칭이 시작돼요.",
   }).catch(() => {});
+}
+
+/** 웹 설정 페이지로 가는 버튼 (메시지 아래 붙는 링크 버튼) */
+export function settingsButton(label = "⚙️ 사업 정보·목표 설정") {
+  return { reply_markup: { inline_keyboard: [[{ text: label, url: `${siteUrl()}/settings` }]] } };
 }
 
 const LIMIT = 4000; // 텔레그램 메시지 최대 4096자

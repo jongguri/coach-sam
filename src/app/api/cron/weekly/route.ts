@@ -1,5 +1,5 @@
 import { getAdmin } from "@/lib/supabase/admin";
-import { sendText, siteUrl, telegramConfigured } from "@/lib/telegram/api";
+import { sendText, settingsButton, siteUrl, telegramConfigured } from "@/lib/telegram/api";
 import type { Profile } from "@/lib/types";
 
 export const maxDuration = 300;
@@ -46,7 +46,7 @@ export async function GET(req: Request) {
       ? `${name}님, 이번 주 코칭 시간이에요. 🧭\n\n지난번 정한 "${action}", 해보니 어땠나요? 편하게 답장 주시면 바로 세션을 시작할게요.`
       : `${name}님, 이번 주 코칭 시간이에요. 🧭\n\n요즘 사업에서 가장 신경 쓰이는 게 뭔가요? 답장 주시면 바로 세션을 시작할게요.`;
     try {
-      await sendText(p.telegram_chat_id!, text);
+      await sendText(p.telegram_chat_id!, text, settingsButton());
       await db.from("profiles").update({ last_reminded_at: new Date().toISOString() }).eq("id", p.id);
       sent++;
     } catch (e) {
