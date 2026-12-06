@@ -8,6 +8,8 @@ import { StartSessionCard } from "@/components/StartSessionCard";
 import { ActionList } from "@/components/ActionList";
 import { GoalList } from "@/components/GoalList";
 import { COACH_STYLES, isCoachStyle } from "@/lib/coach/styles";
+import { TelegramConnect } from "@/components/TelegramConnect";
+import { telegramConfigured } from "@/lib/telegram/api";
 import type { ActionItem, CoachingSession, Goal, Profile } from "@/lib/types";
 
 function daysAgo(d: Date) {
@@ -44,7 +46,9 @@ async function Dashboard() {
   const active = sessions.find((s) => s.status === "active");
   const completed = sessions.filter((s) => s.status === "completed");
   const style = profile && isCoachStyle(profile.coach_style) ? profile.coach_style : "balanced";
-  const name = profile?.display_name ?? "고객";
+  const name = profile?.display_name ?? "대표";
+  const hasBusiness = Boolean(profile?.industry || profile?.business_name || profile?.monthly_revenue);
+  const linked = Boolean(profile?.telegram_chat_id);
   const lastDate = completed[0] ? new Date(completed[0].started_at) : null;
   const daysSince = lastDate ? daysAgo(lastDate) : null;
 
@@ -55,18 +59,31 @@ async function Dashboard() {
           <h1 className="text-2xl font-bold">{name}님, 안녕하세요 👋</h1>
           <p className="mt-1 text-sub">
             {daysSince === null
-              ? "Coach Sam과의 첫 대화를 기다리고 있어요."
+              ? "Coach Sam이 대표님 사업의 성장을 함께 고민할게요."
               : daysSince >= 7
-                ? `마지막 세션 후 ${daysSince}일이 지났어요. 이번 주 세션을 해볼까요?`
+                ? `마지막 세션 후 ${daysSince}일이 지났어요. 이번 주 코칭을 해볼까요?`
                 : `마지막 세션은 ${daysSince === 0 ? "오늘" : `${daysSince}일 전`}이었어요.`}
           </p>
+        </section>
+
+        {!hasBusiness && (
+          <Link href="/settings" className="card block border-2 border-brand/30 hover:opacity-90">
+            <h2 className="text-lg font-bold">1. 내 사업을 알려주세요 ✍️</h2>
+            <p className="mt-1 text-sm text-sub">업종, 월 매출, 가장 큰 고민을 적어두면 코치가 바로 핵심부터 물어볼 수 있어요.</p>
+          </Link>
+        )}
+
+        <section className="card space-y-3">
+          <h2 className="text-lg font-bold">{linked ? "텔레그램에서 코칭 중이에요" : "코칭은 텔레그램에서 편하게"}</h2>
+          {!linked && <p className="text-sm text-sub">한 번 연결해 두면 메신저로 언제든 코칭받고, 매주 코칭 알림도 받을 수 있어요.</p>}
+          <TelegramConnect linked={linked} username={profile?.telegram_username ?? null} configured={telegramConfigured()} compact />
         </section>
 
         <StartSessionCard defaultStyle={style} goals={goals} hasActive={Boolean(active)} isFirst={completed.length === 0} />
 
         <section className="card">
-          <h2 className="text-lg font-bold">이번 주 나의 액션</h2>
-          <p className="mb-2 text-sm text-mute">지난 세션에서 내가 스스로 정한 약속이에요.</p>
+          <h2 className="text-lg font-bold">이번 주 실행할 액션</h2>
+          <p className="mb-2 text-sm text-mute">지난 세션에서 대표님이 스스로 정한 약속이에요.</p>
           <ActionList items={openActions} emptyText="아직 정한 액션이 없어요. 세션 마지막에 함께 정해봐요." />
           {recentDone.length > 0 && (
             <details className="mt-3">
@@ -77,7 +94,7 @@ async function Dashboard() {
         </section>
 
         <section className="card">
-          <h2 className="mb-3 text-lg font-bold">나의 목표</h2>
+          <h2 className="mb-3 text-lg font-bold">사업 목표</h2>
           <GoalList goals={goals} />
         </section>
 

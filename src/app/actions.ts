@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { isCoachStyle } from "@/lib/coach/styles";
+import { isGoalCategory } from "@/lib/coach/business";
+import { applyWrap, type WrapProposal } from "@/lib/coach/engine";
 
 async function requireUser() {
   const { supabase, user } = await getUser();
@@ -20,9 +22,18 @@ export async function signOut() {
 export async function updateProfile(formData: FormData) {
   const { supabase, user } = await requireUser();
   const style = formData.get("coach_style");
+  const text = (k: string) => String(formData.get(k) ?? "").trim() || null;
   const update: Record<string, unknown> = {
-    display_name: String(formData.get("display_name") ?? "").trim() || null,
-    about_me: String(formData.get("about_me") ?? "").trim() || null,
+    display_name: text("display_name"),
+    about_me: text("about_me"),
+    business_name: text("business_name"),
+    industry: text("industry"),
+    business_stage: text("business_stage"),
+    monthly_revenue: text("monthly_revenue"),
+    margin: text("margin"),
+    team_size: text("team_size"),
+    biggest_challenge: text("biggest_challenge"),
+    weekly_reminder: formData.get("weekly_reminder") === "on",
     updated_at: new Date().toISOString(),
   };
   if (isCoachStyle(style)) update.coach_style = style;
@@ -42,10 +53,17 @@ export async function createGoal(formData: FormData) {
   const { supabase, user } = await requireUser();
   const title = String(formData.get("title") ?? "").trim();
   if (!title) return;
+  const text = (k: string) => String(formData.get(k) ?? "").trim() || null;
+  const category = formData.get("category");
   await supabase.from("goals").insert({
     user_id: user.id,
     title,
-    description: String(formData.get("description") ?? "").trim() || null,
+    description: text("description"),
+    category: isGoalCategory(category) ? category : "other",
+    metric: text("metric"),
+    current_value: text("current_value"),
+    target_value: text("target_value"),
+    deadline: text("deadline"),
   });
   revalidatePath("/");
 }
@@ -103,73 +121,11 @@ export async function changeSessionStyle(sessionId: string, style: string) {
   await supabase.from("profiles").upsert({ id: user.id, coach_style: style });
 }
 
-export type FinalizePayload = {
-  summary: string;
-  insights: string[];
-  action_items: { title: string; due_date: string | null }[];
-  reviewed_actions: { id: string; status: "done" | "dropped" | "open"; reflection: string | null }[];
-};
+export type FinalizePayload = WrapProposal;
 
 export async function finalizeSession(sessionId: string, payload: FinalizePayload) {
   const { supabase, user } = await requireUser();
-  const now = new Date().toISOString();
-
-  const { data: session } = await supabase
-    .from("coaching_sessions")
-    .select("id, goal_id")
-    .eq("id", sessionId)
-    .eq("user_id", user.id)
-    .single();
-  if (!session) throw new Error("세션을 찾을 수 없어요.");
-
-  const actions = payload.action_items
-    .map((a) => ({ ...a, title: a.title.trim() }))
-    .filter((a) => a.title);
-  if (actions.length) {
-    await supabase.from("action_items").insert(
-      actions.map((a) => ({
-        user_id: user.id,
-        session_id: sessionId,
-        goal_id: session.goal_id,
-        title: a.title,
-        due_date: a.due_date || null,
-      })),
-    );
-  }
-
-  for (const r of payload.reviewed_actions) {
-    await supabase
-      .from("action_items")
-      .update({
-        status: r.status,
-        reflection: r.reflection,
-        reviewed_session_id: sessionId,
-        completed_at: r.status === "open" ? null : now,
-      })
-      .eq("id", r.id)
-      .eq("user_id", user.id);
-  }
-
-  // 사용자가 대시보드에서 직접 완료/중단 처리한 항목도 이번 세션에서 다뤄진 것으로 표시
-  await supabase
-    .from("action_items")
-    .update({ reviewed_session_id: sessionId })
-    .eq("user_id", user.id)
-    .neq("status", "open")
-    .is("reviewed_session_id", null)
-    .neq("session_id", sessionId);
-
-  await supabase
-    .from("coaching_sessions")
-    .update({
-      status: "completed",
-      summary: payload.summary.trim() || null,
-      insights: payload.insights.map((s) => s.trim()).filter(Boolean),
-      ended_at: now,
-    })
-    .eq("id", sessionId)
-    .eq("user_id", user.id);
-
+  await applyWrap(supabase, user.id, sessionId, payload);
   revalidatePath("/");
   redirect(`/session/${sessionId}?done=1`);
 }
@@ -193,4 +149,36 @@ export async function deleteSession(sessionId: string) {
   await supabase.from("coaching_sessions").delete().eq("id", sessionId).eq("user_id", user.id);
   revalidatePath("/");
   redirect("/");
+}
+
+// ---------------- 텔레그램 연결 ----------------
+
+export async function createTelegramLink(): Promise<{ url: string } | { error: string }> {
+  const { supabase, user } = await requireUser();
+  const { telegramConfigured, getBotUsername, ensureWebhook } = await import("@/lib/telegram/api");
+  if (!telegramConfigured()) return { error: "텔레그램 봇이 아직 설정되지 않았어요." };
+  try {
+    await ensureWebhook();
+    const username = await getBotUsername();
+    const code = crypto.randomUUID().replace(/-/g, "");
+    const { error } = await supabase.from("telegram_link_codes").insert({
+      code,
+      user_id: user.id,
+      expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+    });
+    if (error) return { error: error.message };
+    return { url: `https://t.me/${username}?start=${code}` };
+  } catch (e) {
+    console.error("telegram link error", e);
+    return { error: "텔레그램 연결을 준비하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
+export async function unlinkTelegram() {
+  const { supabase, user } = await requireUser();
+  await supabase
+    .from("profiles")
+    .update({ telegram_chat_id: null, telegram_username: null, telegram_linked_at: null })
+    .eq("id", user.id);
+  revalidatePath("/", "layout");
 }

@@ -71,11 +71,13 @@ export default function LoginPage() {
         <div className="mb-10">
           <p className="text-4xl">🧭</p>
           <h1 className="mt-4 text-3xl font-bold leading-tight">
-            답은 이미 당신 안에 있어요.
+            사업의 답은 이미
             <br />
-            <span className="text-brand">Coach Sam</span>이 찾도록 도울게요.
+            대표님 안에 있어요.
           </h1>
-          <p className="mt-3 text-sub">매주 한 번, 나를 위한 코칭 대화</p>
+          <p className="mt-3 text-sub">
+            <span className="font-semibold text-brand">Coach Sam</span>은 매출과 마진, 회사의 성장을 위한 비즈니스 코치예요. 매주 메신저로 코칭해요.
+          </p>
         </div>
         <form onSubmit={onSubmit} className="space-y-3">
           <input

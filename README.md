@@ -12,6 +12,16 @@ Coach Sam은 답을 주지 않습니다. GROW 모델(Goal · Reality · Options 
 - **대시보드**: 이번 주 액션 체크, 목표 관리, 지난 세션 기록
 - **확장 대비**: `context_sources` / `context_items` 테이블로 Notion·Drive·메신저 연동(Phase 2~3)을 사용자가 고른 범위만 붙일 수 있게 설계
 
+## 비즈니스 코치 + 텔레그램 코칭 (Phase 1.5)
+
+- Coach Sam은 창업가·대표를 위한 비즈니스 코치예요. 매출, 마진, 성장이라는 사업 성과를 중심으로 GROW 코칭을 해요.
+- 웹: 가입, 사업 프로필, 숫자와 기한이 있는 사업 목표, 지난 세션과 액션 관리. 웹에서도 코칭할 수 있어요.
+- 텔레그램: 설정의 "텔레그램으로 코칭받기"로 계정을 연결하면 메신저에서 코칭해요. `/new` `/end` `/actions` `/style` `/help`
+- 48시간 넘게 대화가 없던 세션은 다음 메시지 때 자동으로 정리되고 새 세션이 시작돼요.
+- 매일 오전 10시(KST) 크론이 일주일 넘게 세션이 없던 대표에게 텔레그램으로 이번 주 코칭을 권해요.
+- DB 변경: `supabase/migrations/0002_business_telegram.sql`
+- 필요한 환경변수: `TELEGRAM_BOT_TOKEN`, `SUPABASE_SECRET_KEY` (웹훅 주소는 첫 연결 때 자동으로 등록돼요)
+
 ## 기술 스택
 - Next.js 16.5 (App Router, Cache Components) · React 19.3 · Tailwind CSS 4
 - Supabase (Auth + Postgres + RLS) · `@supabase/ssr` 0.12

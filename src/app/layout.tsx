@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Coach Sam",
-  description: "매주 나를 위한 코칭 대화, Coach Sam",
+  description: "창업가와 대표를 위한 비즈니스 코치, Coach Sam",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
