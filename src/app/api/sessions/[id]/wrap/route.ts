@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { getUser } from "@/lib/supabase/server";
-import { anthropic, COACH_MODEL } from "@/lib/coach/anthropic";
+import { getAnthropic, COACH_MODEL } from "@/lib/coach/anthropic";
 import { loadCoachContext } from "@/lib/coach/context";
 import type { ChatMessage, CoachingSession } from "@/lib/types";
 
@@ -63,7 +63,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     ? ctx.openActions.map((a) => `- id=${a.id} | ${a.title}`).join("\n")
     : "(없음)";
 
-  const response = await anthropic.messages.parse({
+  const response = await getAnthropic().messages.parse({
     model: COACH_MODEL,
     max_tokens: 8000,
     output_config: { effort: "medium", format: zodOutputFormat(WrapSchema) },

@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getUser } from "@/lib/supabase/server";
-import { anthropic, COACH_MODEL } from "@/lib/coach/anthropic";
+import { getAnthropic, COACH_MODEL } from "@/lib/coach/anthropic";
 import { loadCoachContext } from "@/lib/coach/context";
 import { buildSystem, KICKOFF_MESSAGE } from "@/lib/coach/prompt";
 import type { ChatMessage, CoachingSession } from "@/lib/types";
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     ...msgs.map((m) => ({ role: m.role, content: m.content })),
   ];
 
-  const stream = anthropic.beta.messages.stream({
+  const stream = getAnthropic().beta.messages.stream({
     model: COACH_MODEL,
     max_tokens: 4000,
     // 코칭 대화는 짧은 응답이 중요하므로 effort 를 낮게 둡니다.
