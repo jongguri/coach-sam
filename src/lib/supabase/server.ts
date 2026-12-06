@@ -1,8 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 
 export async function createClient() {
+  // 요청 시점에만 실행되도록 표시: Supabase 클라이언트가 내부에서 Date.now() 를 쓰기 때문에 프리렌더에서 제외합니다.
+  await connection();
   const cookieStore = await cookies();
   return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
