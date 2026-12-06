@@ -2,13 +2,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ActionItem, CoachingSession, Goal, Profile } from "@/lib/types";
 import { isCoachStyle } from "./styles";
 import type { CoachContext } from "./prompt";
+import type { ClientSummary } from "@/lib/types";
 
 export async function loadCoachContext(
   supabase: SupabaseClient,
   userId: string,
   session: CoachingSession,
 ): Promise<CoachContext> {
-  const [profileRes, goalsRes, pastRes, openRes, recentRes] = await Promise.all([
+  const [profileRes, goalsRes, pastRes, openRes, recentRes, summaryRes] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).single(),
     supabase.from("goals").select("*").eq("user_id", userId).eq("status", "active").order("created_at"),
     supabase
@@ -34,6 +35,13 @@ export async function loadCoachContext(
       .is("reviewed_session_id", null)
       .order("completed_at", { ascending: false })
       .limit(10),
+    supabase
+      .from("client_summaries")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const profile = (profileRes.data ?? {
@@ -52,5 +60,6 @@ export async function loadCoachContext(
     pastSessions: (pastRes.data ?? []) as CoachingSession[],
     openActions: (openRes.data ?? []) as ActionItem[],
     recentActions: (recentRes.data ?? []) as ActionItem[],
+    clientSummary: (summaryRes.data as ClientSummary | null) ?? null,
   };
 }

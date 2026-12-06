@@ -1,4 +1,5 @@
-import type { ActionItem, CoachingSession, CoachStyle, Goal, Profile } from "@/lib/types";
+import type { ActionItem, ClientSummary, CoachingSession, CoachStyle, Goal, Profile } from "@/lib/types";
+import { summaryText } from "./summary-text";
 import { COACH_STYLES } from "./styles";
 
 /** 모든 세션에서 변하지 않는 코치 Sam 의 기본 원칙 */
@@ -59,6 +60,7 @@ export type CoachContext = {
   pastSessions: CoachingSession[]; // 최신순
   openActions: ActionItem[];
   recentActions: ActionItem[]; // 최근 완료/중단된 것
+  clientSummary: ClientSummary | null; // 세션마다 자동 갱신되는 장기 기억
 };
 
 function formatDate(iso: string) {
@@ -110,6 +112,11 @@ export function buildContextBlock(ctx: CoachContext, sessionStartedAt: string) {
     }
   }
   if (ctx.focusGoal) lines.push(`- 이번 세션에서 사용자가 다루고 싶다고 고른 목표: "${ctx.focusGoal.title}"`);
+
+  if (ctx.clientSummary) {
+    lines.push(`\n# 코칭 요약 (지금까지의 코칭에서 쌓인 장기 기억, 최신)`);
+    lines.push(summaryText(ctx.clientSummary.content));
+  }
 
   lines.push(`\n# 지난 세션 기록 (최신순)`);
   if (ctx.pastSessions.length === 0) {

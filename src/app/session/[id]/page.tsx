@@ -4,7 +4,6 @@ import { Loading } from "@/components/Loading";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { Header } from "@/components/Header";
-import { Chat } from "@/components/Chat";
 import { COACH_STYLES, isCoachStyle } from "@/lib/coach/styles";
 import type { ActionItem, ChatMessage, CoachingSession } from "@/lib/types";
 
@@ -46,18 +45,19 @@ async function SessionView({ params, searchParams }: Props) {
   const messages = (msgData ?? []) as ChatMessage[];
   const style = isCoachStyle(session.coach_style) ? session.coach_style : "balanced";
 
-  if (session.status === "active") {
-    return (
-      <Chat sessionId={session.id} initialMessages={messages} initialStyle={style} />
-    );
-  }
-
+  const active = session.status === "active";
   const { data: actionData } = await supabase.from("action_items").select("*").eq("session_id", id).order("created_at");
   const actions = (actionData ?? []) as ActionItem[];
 
   return (
     <div className="flex-1 overflow-y-auto">
       <main className="mx-auto w-full max-w-3xl space-y-5 px-5 py-8">
+        {active && (
+          <div className="card border-2 border-brand/30">
+            <p className="text-lg font-bold">텔레그램에서 진행 중인 세션이에요</p>
+            <p className="mt-1 text-sm text-sub">코칭은 메신저에서 이어가요. 텔레그램에서 /end 를 보내면 요약과 액션이 저장되고 코칭 요약이 자동으로 업데이트돼요.</p>
+          </div>
+        )}
         {done && (
           <div className="card border-2 border-brand/30 text-center">
             <p className="text-3xl">🌱</p>
@@ -72,7 +72,7 @@ async function SessionView({ params, searchParams }: Props) {
             {COACH_STYLES[style].emoji} {COACH_STYLES[style].label}
           </p>
           <h1 className="mt-2 text-xl font-bold">세션 요약</h1>
-          <p className="mt-2 leading-relaxed text-sub">{session.summary ?? "요약 없음"}</p>
+          <p className="mt-2 leading-relaxed text-sub">{session.summary ?? (active ? "세션이 끝나면 요약이 만들어져요." : "요약 없음")}</p>
           {session.insights && session.insights.length > 0 && (
             <>
               <h2 className="mt-5 font-bold">알아차린 것</h2>
@@ -97,7 +97,7 @@ async function SessionView({ params, searchParams }: Props) {
             </>
           )}
         </section>
-        <details className="card">
+        <details className="card" open={active}>
           <summary className="cursor-pointer font-bold">대화 전체 보기</summary>
           <div className="mt-4 space-y-3">
             {messages.map((m) => (

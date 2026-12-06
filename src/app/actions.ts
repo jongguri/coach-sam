@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { isCoachStyle } from "@/lib/coach/styles";
 import { isGoalCategory } from "@/lib/coach/business";
-import { applyWrap, type WrapProposal } from "@/lib/coach/engine";
 
 async function requireUser() {
   const { supabase, user } = await getUser();
@@ -78,58 +77,6 @@ export async function updateGoalStatus(goalId: string, status: "active" | "achie
   revalidatePath("/");
 }
 
-export async function startSession(formData: FormData) {
-  const { supabase, user } = await requireUser();
-
-  // 진행 중인 세션이 있으면 이어서 진행
-  const { data: active } = await supabase
-    .from("coaching_sessions")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .order("started_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (active) redirect(`/session/${active.id}`);
-
-  const { data: profile } = await supabase.from("profiles").select("coach_style").eq("id", user.id).single();
-  const styleInput = formData.get("coach_style");
-  const style = isCoachStyle(styleInput) ? styleInput : (profile?.coach_style ?? "balanced");
-  if (isCoachStyle(styleInput) && styleInput !== profile?.coach_style) {
-    await supabase.from("profiles").upsert({ id: user.id, coach_style: styleInput });
-  }
-  const goalId = String(formData.get("goal_id") ?? "") || null;
-
-  const { data, error } = await supabase
-    .from("coaching_sessions")
-    .insert({ user_id: user.id, coach_style: style, goal_id: goalId })
-    .select("id")
-    .single();
-  if (error || !data) throw new Error(error?.message ?? "세션을 만들지 못했어요.");
-  redirect(`/session/${data.id}`);
-}
-
-export async function changeSessionStyle(sessionId: string, style: string) {
-  const { supabase, user } = await requireUser();
-  if (!isCoachStyle(style)) return;
-  await supabase
-    .from("coaching_sessions")
-    .update({ coach_style: style })
-    .eq("id", sessionId)
-    .eq("user_id", user.id)
-    .eq("status", "active");
-  await supabase.from("profiles").upsert({ id: user.id, coach_style: style });
-}
-
-export type FinalizePayload = WrapProposal;
-
-export async function finalizeSession(sessionId: string, payload: FinalizePayload) {
-  const { supabase, user } = await requireUser();
-  await applyWrap(supabase, user.id, sessionId, payload);
-  revalidatePath("/");
-  redirect(`/session/${sessionId}?done=1`);
-}
-
 export async function updateActionStatus(actionId: string, status: "open" | "done" | "dropped", reflection?: string) {
   const { supabase, user } = await requireUser();
   await supabase
@@ -142,13 +89,6 @@ export async function updateActionStatus(actionId: string, status: "open" | "don
     .eq("id", actionId)
     .eq("user_id", user.id);
   revalidatePath("/");
-}
-
-export async function deleteSession(sessionId: string) {
-  const { supabase, user } = await requireUser();
-  await supabase.from("coaching_sessions").delete().eq("id", sessionId).eq("user_id", user.id);
-  revalidatePath("/");
-  redirect("/");
 }
 
 // ---------------- 텔레그램 연결 ----------------
@@ -181,4 +121,33 @@ export async function unlinkTelegram() {
     .update({ telegram_chat_id: null, telegram_username: null, telegram_linked_at: null })
     .eq("id", user.id);
   revalidatePath("/", "layout");
+}
+
+// ---------------- 코칭 요약 직접 수정 ----------------
+
+export async function saveClientSummary(formData: FormData) {
+  const { supabase, user } = await requireUser();
+  const text = (k: string) => String(formData.get(k) ?? "").trim();
+  const lines = (k: string) =>
+    text(k)
+      .split("\n")
+      .map((l) => l.replace(/^[-•·]\s*/, "").trim())
+      .filter(Boolean);
+  await supabase.from("client_summaries").insert({
+    user_id: user.id,
+    source: "user",
+    content: {
+      overview: text("overview"),
+      business_snapshot: text("business_snapshot"),
+      goals_now: lines("goals_now"),
+      key_challenges: lines("key_challenges"),
+      progress: lines("progress"),
+      patterns: lines("patterns"),
+      next_focus: text("next_focus"),
+      relationship: text("relationship"),
+    },
+    changes: ["대표가 직접 수정"],
+  });
+  revalidatePath("/");
+  redirect("/summary?saved=1");
 }

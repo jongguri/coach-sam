@@ -9,6 +9,7 @@ export function Header() {
           🧭 Coach Sam
         </Link>
         <nav className="flex items-center gap-4 text-sm text-sub">
+          <Link href="/summary" className="hover:text-ink">코칭 요약</Link>
           <Link href="/settings" className="hover:text-ink">설정</Link>
           <form action={signOut}>
             <button className="hover:text-ink">로그아웃</button>

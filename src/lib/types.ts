@@ -62,3 +62,23 @@ export type ActionItem = {
   created_at: string;
   completed_at: string | null;
 };
+
+export type ClientSummaryContent = {
+  overview: string;
+  business_snapshot: string;
+  goals_now: string[];
+  key_challenges: string[];
+  progress: string[];
+  patterns: string[];
+  next_focus: string;
+  relationship: string;
+};
+
+export type ClientSummary = {
+  id: string;
+  session_id: string | null;
+  source: "auto" | "user";
+  content: ClientSummaryContent;
+  changes: string[];
+  created_at: string;
+};

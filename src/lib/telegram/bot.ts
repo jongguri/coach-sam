@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdmin } from "@/lib/supabase/admin";
 import { applyWrap, EMPTY_WRAP, generateCoachReply, proposeWrap, saveMessage } from "@/lib/coach/engine";
+import { updateClientMemory } from "@/lib/coach/memory";
 import { COACH_STYLES, isCoachStyle, STYLE_KEYS } from "@/lib/coach/styles";
 import type { ActionItem, CoachingSession, Profile } from "@/lib/types";
 import { sendText, settingsButton, setupBotProfile, siteUrl, tg, typing } from "./api";
@@ -77,10 +78,17 @@ async function wrapSession(db: SupabaseClient, userId: string, session: Coaching
     console.error("wrap proposal failed", e);
   }
   await applyWrap(db, userId, session.id, proposal);
-  return proposal;
+  // 코칭 요약·사업 정보·목표를 대표 개입 없이 최신으로 갱신
+  let changes: string[] = [];
+  try {
+    changes = (await updateClientMemory(db, userId, session.id))?.changes ?? [];
+  } catch (e) {
+    console.error("client memory update failed", e);
+  }
+  return { ...proposal, changes };
 }
 
-function wrapMessage(p: typeof EMPTY_WRAP) {
+function wrapMessage(p: typeof EMPTY_WRAP & { changes?: string[] }) {
   const lines = ["세션을 정리했어요 ✍️"];
   if (p.summary) lines.push("", p.summary);
   if (p.insights.length) lines.push("", "오늘의 알아차림", ...p.insights.map((i) => `• ${i}`));
@@ -89,7 +97,10 @@ function wrapMessage(p: typeof EMPTY_WRAP) {
   } else {
     lines.push("", "이번 세션에서 정한 액션은 없어요.");
   }
-  lines.push("", `웹에서 수정할 수 있어요: ${siteUrl()}`, `사업 정보·목표 설정: ${siteUrl()}/settings`);
+  if (p.changes?.length) {
+    lines.push("", "코칭 요약도 업데이트했어요", ...p.changes.map((c) => `• ${c}`));
+  }
+  lines.push("", `웹에서 코칭 요약과 기록을 볼 수 있어요: ${siteUrl()}`);
   return lines.join("\n");
 }
 
@@ -134,7 +145,8 @@ async function linkAccount(db: SupabaseClient, msg: TgMessage, code: string) {
 
 async function coachTurn(db: SupabaseClient, profile: Profile, chatId: number, text: string | null) {
   let session = await activeSession(db, profile.id);
-  if (session && Date.now() - (await lastActivity(db, session)) > STALE_MS) {
+  // 오래됐거나(48시간) 다른 채널에서 열려 있던 세션은 정리하고 새로 시작
+  if (session && (session.channel !== "telegram" || Date.now() - (await lastActivity(db, session)) > STALE_MS)) {
     await withTyping(chatId, () => wrapSession(db, profile.id, session!));
     session = null;
   }
