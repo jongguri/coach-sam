@@ -294,12 +294,13 @@ async function coachReply(s: Scenario) {
         { role: "user" as const, content: s.turns.join("\n") },
       ];
   // 메신저에서는 연속 메시지가 한 번에 묶여 들어가요. API 는 같은 역할이 이어져도 받아요.
-  const final = await getAnthropic().beta.messages.create(coachRequest(system, messages));
+  const final = await getAnthropic().beta.messages.create(coachRequest(system, messages), { maxRetries: 6 });
   return replyText(final);
 }
 
 async function judge(s: Scenario, reply: string) {
-  const res = await getAnthropic().messages.parse({
+  const res = await getAnthropic().messages.parse(
+    {
     model: COACH_MODEL,
     max_tokens: 2000,
     output_config: { effort: "medium", format: zodOutputFormat(VerdictSchema) },
@@ -311,7 +312,9 @@ async function judge(s: Scenario, reply: string) {
         content: `## 상황\n${s.coachOpens ? "코치가 새 세션을 여는 첫 메시지" : "대표의 메시지에 대한 코치의 답"}\n\n## 대표의 메시지\n${s.turns.join("\n") || "(없음)"}\n\n## 코치 응답\n<reply>\n${reply}\n</reply>\n\n## 기준\n${s.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`,
       },
     ],
-  });
+    },
+    { maxRetries: 6 },
+  );
   return res.parsed_output ?? { pass: false, reason: "채점 실패" };
 }
 
@@ -330,15 +333,30 @@ async function runOnce(s: Scenario): Promise<RunResult> {
   }
 }
 
-export async function runEval(k = 3, only?: string[]) {
-  const list = only?.length ? SCENARIOS.filter((s) => only.includes(s.id)) : SCENARIOS;
-  const results: ScenarioResult[] = await Promise.all(
-    list.map(async (s) => {
-      const runs = await Promise.all(Array.from({ length: k }, () => runOnce(s)));
-      const passCount = runs.filter((r) => r.pass).length;
-      return { id: s.id, title: s.title, passAll: passCount === k, passCount, runs };
+/** 동시에 너무 많이 부르면 API 동시 요청 한도(429)에 걸려서, 한 번에 몇 개씩만 돌려요. */
+async function pool<T>(jobs: (() => Promise<T>)[], size: number) {
+  const out: T[] = new Array(jobs.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(size, jobs.length) }, async () => {
+      while (next < jobs.length) {
+        const i = next++;
+        out[i] = await jobs[i]();
+      }
     }),
   );
+  return out;
+}
+
+export async function runEval(k = 3, only?: string[], concurrency = 3) {
+  const list = only?.length ? SCENARIOS.filter((s) => only.includes(s.id)) : SCENARIOS;
+  const jobs = list.flatMap((s) => Array.from({ length: k }, () => () => runOnce(s)));
+  const runs = await pool(jobs, concurrency);
+  const results: ScenarioResult[] = list.map((s, i) => {
+    const mine = runs.slice(i * k, i * k + k);
+    const passCount = mine.filter((r) => r.pass).length;
+    return { id: s.id, title: s.title, passAll: passCount === k, passCount, runs: mine };
+  });
   return {
     k,
     model: COACH_MODEL,
