@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdmin } from "@/lib/supabase/admin";
-import { applyWrap, EMPTY_WRAP, generateCoachReply, proposeWrap, saveMessage } from "@/lib/coach/engine";
+import { applyWrap, EMPTY_WRAP, generateCoachReply, hasNewerUserMessage, proposeWrap, saveMessage } from "@/lib/coach/engine";
 import { updateClientMemory } from "@/lib/coach/memory";
 import { COACH_STYLES, isCoachStyle, STYLE_KEYS } from "@/lib/coach/styles";
 import type { ActionItem, CoachingSession, Profile } from "@/lib/types";
@@ -16,6 +16,8 @@ export type TgUpdate = { update_id: number; message?: TgMessage; callback_query?
 const STALE_MS = 48 * 60 * 60 * 1000;
 
 const HELP = `Coach Sam 사용법
+
+Coach Sam은 AI 비즈니스 코치예요. 사람이 실시간으로 읽고 답하지 않아요.
 
 그냥 메시지를 보내면 코칭이 시작돼요. 지금 사업에서 고민되는 걸 편하게 말씀해 주세요.
 
@@ -138,7 +140,7 @@ async function linkAccount(db: SupabaseClient, msg: TgMessage, code: string) {
   const name = profile?.display_name ?? "대표";
   await sendText(
     chatId,
-    `${name}님, 연결됐어요! 📈\n\n이제 여기서 Coach Sam과 코칭해요. 지금 사업에서 가장 신경 쓰이는 걸 한 줄로 보내주시면 바로 시작할게요.\n\n사업 정보와 목표는 언제든 /settings 또는 아래 버튼으로 웹에서 고칠 수 있어요. 사용법은 /help.`,
+    `${name}님, 연결됐어요! 📈\n\n저는 AI 비즈니스 코치 Coach Sam이에요. 사람이 실시간으로 답하는 게 아니라 AI가 답해요. 이제 여기서 코칭해요. 지금 사업에서 가장 신경 쓰이는 걸 한 줄로 보내주시면 바로 시작할게요.\n\n사업 정보와 목표는 언제든 /settings 또는 아래 버튼으로 웹에서 고칠 수 있어요. 사용법은 /help.`,
     settingsButton(),
   );
 }
@@ -151,9 +153,11 @@ async function coachTurn(db: SupabaseClient, profile: Profile, chatId: number, t
     session = null;
   }
   session ??= await createSession(db, profile);
-  if (text) await saveMessage(db, profile.id, session.id, "user", text);
-  const reply = await withTyping(chatId, () => generateCoachReply(db, profile.id, session!, "telegram"));
-  await sendText(chatId, reply);
+  const myMessageId = text ? await saveMessage(db, profile.id, session.id, "user", text) : null;
+  // 답을 만드는 사이 대표가 또 보냈다면 이 답장은 버리고, 마지막 메시지 쪽에서 전체를 보고 답해요.
+  const isStale = myMessageId ? () => hasNewerUserMessage(db, session!.id, myMessageId) : undefined;
+  const reply = await withTyping(chatId, () => generateCoachReply(db, profile.id, session!, "telegram", isStale));
+  if (reply) await sendText(chatId, reply);
 }
 
 async function showActions(db: SupabaseClient, profile: Profile, chatId: number) {
@@ -212,7 +216,7 @@ async function handleMessage(db: SupabaseClient, msg: TgMessage) {
   if (!profile) {
     await sendText(
       chatId,
-      `안녕하세요, 비즈니스 코치 Coach Sam이에요. 📈\n\n먼저 웹에서 가입하고 사업 정보를 적은 뒤, 설정의 "텔레그램 연결"을 눌러 주세요. 그러면 여기서 바로 코칭을 시작할 수 있어요.\n${siteUrl()}`,
+      `안녕하세요, AI 비즈니스 코치 Coach Sam이에요. 📈\n\n먼저 웹에서 가입하고 사업 정보를 적은 뒤, 설정의 "텔레그램 연결"을 눌러 주세요. 그러면 여기서 바로 코칭을 시작할 수 있어요.\n${siteUrl()}`,
     );
     return;
   }

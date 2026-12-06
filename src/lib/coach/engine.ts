@@ -32,7 +32,15 @@ export async function startCoachStream(
     { role: "user", content: userFirst ? KICKOFF_USER_FIRST : KICKOFF_MESSAGE },
     ...history.map((m) => ({ role: m.role, content: m.content })),
   ];
-  return getAnthropic().beta.messages.stream({
+  return getAnthropic().beta.messages.stream(coachRequest(buildSystem(ctx, session.started_at, channel), messages));
+}
+
+/** 실제 코칭과 평가(eval)가 똑같은 설정으로 모델을 부르도록 한곳에 둡니다. */
+export function coachRequest(
+  system: ReturnType<typeof buildSystem>,
+  messages: Anthropic.Beta.BetaMessageParam[],
+): Anthropic.Beta.MessageCreateParamsNonStreaming {
+  return {
     model: COACH_MODEL,
     max_tokens: 4000,
     // 코칭 대화는 짧은 응답이 중요하므로 effort 를 낮게 둡니다.
@@ -40,9 +48,9 @@ export async function startCoachStream(
     // 안전 분류기가 응답을 거절할 경우 서버에서 자동으로 다른 모델로 이어서 답합니다.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: buildSystem(ctx, session.started_at, channel),
+    system,
     messages,
-  });
+  };
 }
 
 export function replyText(final: Anthropic.Beta.BetaMessage) {
@@ -60,20 +68,44 @@ export async function saveMessage(
   role: "user" | "assistant",
   content: string,
 ) {
-  const { error } = await db.from("messages").insert({ session_id: sessionId, user_id: userId, role, content });
-  if (error) throw new Error(error.message);
+  const { data, error } = await db
+    .from("messages")
+    .insert({ session_id: sessionId, user_id: userId, role, content })
+    .select("id")
+    .single();
+  if (error || !data) throw new Error(error?.message ?? "메시지를 저장하지 못했어요.");
+  return data.id as string;
 }
 
-/** 메신저용: 응답을 끝까지 만든 뒤 저장하고 돌려줍니다. */
+/** 대표가 이 메시지 뒤에 또 말을 보냈는지. 그랬다면 지금 만든 답장은 낡은 것이에요. */
+export async function hasNewerUserMessage(db: SupabaseClient, sessionId: string, messageId: string) {
+  const { data } = await db
+    .from("messages")
+    .select("id")
+    .eq("session_id", sessionId)
+    .eq("role", "user")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return Boolean(data && data.id !== messageId);
+}
+
+/**
+ * 메신저용: 응답을 끝까지 만든 뒤 저장하고 돌려줍니다.
+ * isStale 이 true 를 돌려주면(그사이 대표가 새 메시지를 보냄) 저장·전송하지 않고 null 을 돌려줘요.
+ * 새 메시지 쪽 처리가 전체 대화를 보고 한 번에 답합니다.
+ */
 export async function generateCoachReply(
   db: SupabaseClient,
   userId: string,
   session: CoachingSession,
   channel: CoachChannel,
+  isStale?: () => Promise<boolean>,
 ) {
   const history = await loadHistory(db, session.id);
   const stream = await startCoachStream(db, userId, session, history, channel);
   const final = await stream.finalMessage();
+  if (isStale && (await isStale())) return null;
   const reply = replyText(final) || REFUSAL_FALLBACK;
   await saveMessage(db, userId, session.id, "assistant", reply);
   return reply;
