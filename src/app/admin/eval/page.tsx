@@ -6,7 +6,7 @@ import { getUser } from "@/lib/supabase/server";
 import { getAdmin } from "@/lib/supabase/admin";
 import { isOwner } from "@/lib/owner";
 import { formatKst } from "@/components/ClientSummaryView";
-import { SCENARIOS, type ScenarioResult } from "@/lib/coach/eval";
+import { SCENARIOS, EVAL_API_ENABLED, type ScenarioResult } from "@/lib/coach/eval";
 import { catchUpMyMemory, startEval } from "./actions";
 import { SubmitButton } from "./SubmitButton";
 
@@ -40,6 +40,11 @@ async function EvalBody() {
           핵심 시나리오 {SCENARIOS.length}개를 각각 k번 돌려, k번 모두 통과해야 통과로 칩니다. 가짜 사업 데이터만 쓰고, 실제 코칭과 같은 설정으로
           모델을 불러요. 한 번 실행에 1~3분, API 호출 약 {SCENARIOS.length * 2 * 3}회(k=3 기준)가 들어요.
         </p>
+        {!EVAL_API_ENABLED && (
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            API 크레딧 보호를 위해 꺼져 있어요. 평소 평가는 Claude가 작업 세션 안에서 직접 해요. 꼭 필요할 때만 허락 후 EVAL_API_ENABLED=1 로 켜요.
+          </p>
+        )}
         <form action={startEval} className="flex items-center gap-3">
           <label className="text-sm text-sub">
             k
@@ -51,7 +56,7 @@ async function EvalBody() {
               ))}
             </select>
           </label>
-          <SubmitButton />
+          {EVAL_API_ENABLED && <SubmitButton />}
         </form>
       </section>
 

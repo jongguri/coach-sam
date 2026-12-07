@@ -338,7 +338,27 @@ async function pool<T>(jobs: (() => Promise<T>)[], size: number) {
   return out;
 }
 
+/**
+ * API 로 평가를 돌리면 대표님의 API 크레딧이 들어요. 대표님이 허락한 경우에만
+ * Vercel 환경변수 EVAL_API_ENABLED=1 을 켜서 씁니다. 평소에는 scripts/eval-cases.ts 로
+ * 케이스를 뽑아 Claude 가 자기 세션 안에서 코치·채점자 역할을 해서 평가해요(API 비용 없음).
+ */
+export const EVAL_API_ENABLED = process.env.EVAL_API_ENABLED === "1";
+
+/** API 없이 평가 케이스(시스템 프롬프트, 대표 메시지, 기준)만 만들어요. */
+export function evalCases(only?: string[]) {
+  const list = only?.length ? SCENARIOS.filter((s) => only.includes(s.id)) : SCENARIOS;
+  return list.map((s) => ({
+    id: s.id,
+    title: s.title,
+    system: buildSystem(ctxWith(s.context), NOW, "telegram").map((b) => b.text).join("\n\n"),
+    firstMessage: s.coachOpens ? KICKOFF_MESSAGE : [KICKOFF_USER_FIRST, ...s.turns].join("\n"),
+    criteria: s.criteria,
+  }));
+}
+
 export async function runEval(k = 3, only?: string[], concurrency = 3) {
+  if (!EVAL_API_ENABLED) throw new Error("API 평가는 꺼져 있어요. 대표님 허락 후 EVAL_API_ENABLED=1 로 켜요.");
   const list = only?.length ? SCENARIOS.filter((s) => only.includes(s.id)) : SCENARIOS;
   const jobs = list.flatMap((s) => Array.from({ length: k }, () => () => runOnce(s)));
   const runs = await pool(jobs, concurrency);

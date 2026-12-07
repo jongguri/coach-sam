@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { connection } from "next/server";
 import { getAdmin } from "@/lib/supabase/admin";
-import { runEval } from "@/lib/coach/eval";
+import { runEval, EVAL_API_ENABLED } from "@/lib/coach/eval";
 
 export const maxDuration = 300;
 
@@ -33,6 +33,9 @@ export async function GET(req: Request) {
     return new Response(data?.value ?? "{}", { headers: { "content-type": "application/json; charset=utf-8" } });
   }
 
+  if (!EVAL_API_ENABLED) {
+    return Response.json({ error: "API 평가는 꺼져 있어요 (API 크레딧 보호). 대표님 허락 후 EVAL_API_ENABLED=1 로 켜요." }, { status: 403 });
+  }
   const k = Math.min(5, Math.max(1, Number(url.searchParams.get("k")) || 3));
   const only = url.searchParams.get("only")?.split(",").filter(Boolean);
   const report = { ...(await runEval(k, only)), ranAt: new Date().toISOString() };
