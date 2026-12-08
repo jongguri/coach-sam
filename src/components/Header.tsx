@@ -14,6 +14,7 @@ export function Header({ locale }: { locale: Locale }) {
           <span className="hidden sm:inline">Coach Sam</span>
         </Link>
         <nav className="flex items-center gap-3 overflow-x-auto text-sm whitespace-nowrap text-sub sm:gap-4">
+          <Link href="/call" className="hover:text-ink">{d.call}</Link>
           <Link href="/goals" className="hover:text-ink">{d.goals}</Link>
           <Link href="/summary" className="hover:text-ink">{d.summary}</Link>
           <Link href="/principles" className="hover:text-ink">{d.principles}</Link>

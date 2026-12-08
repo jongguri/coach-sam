@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdmin } from "@/lib/supabase/admin";
-import { applyWrap, EMPTY_WRAP, generateCoachReply, hasNewerUserMessage, proposeWrap, saveMessage } from "@/lib/coach/engine";
-import { catchUpClientMemory } from "@/lib/coach/memory";
+import { generateCoachReply, hasNewerUserMessage, saveMessage } from "@/lib/coach/engine";
+import { wrapSession } from "@/lib/coach/wrap";
 import { COACH_STYLES, isCoachStyle, STYLE_KEYS } from "@/lib/coach/styles";
 import type { ActionItem, CoachingSession, Locale, Profile } from "@/lib/types";
 import { loadGoalLadder } from "@/lib/goals";
@@ -38,6 +38,8 @@ async function activeSession(db: SupabaseClient, userId: string) {
     .select("*")
     .eq("user_id", userId)
     .eq("status", "active")
+    // 음성 통화 세션은 통화가 끝날 때 따로 정리하므로, 통화 중에 텔레그램이 건드리지 않게 제외해요.
+    .neq("channel", "video")
     .order("started_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -63,21 +65,6 @@ async function createSession(db: SupabaseClient, profile: Profile) {
     .single();
   if (error || !data) throw new Error(error?.message ?? "세션을 만들지 못했어요.");
   return data as CoachingSession;
-}
-
-/** 세션을 정리하고, 메신저로 보낼 요약 문구를 돌려줍니다. */
-async function wrapSession(db: SupabaseClient, userId: string, session: CoachingSession) {
-  let proposal = EMPTY_WRAP;
-  try {
-    proposal = (await proposeWrap(db, userId, session)) ?? EMPTY_WRAP;
-  } catch (e) {
-    console.error("wrap proposal failed", e);
-  }
-  await applyWrap(db, userId, session.id, proposal);
-  // 코칭 요약·사업 정보·목표를 대표 개입 없이 최신으로 갱신
-  // (이전에 반영이 실패한 세션이 있으면 그것부터 차례로 반영)
-  const changes = (await catchUpClientMemory(db, userId))?.changes ?? [];
-  return { ...proposal, changes };
 }
 
 /** 코치 응답을 만드는 동안 '입력 중...' 표시를 유지합니다. */

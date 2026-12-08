@@ -22,6 +22,14 @@ Coach Sam은 답을 주지 않습니다. GROW 모델(Goal · Reality · Options 
 - DB 변경: `supabase/migrations/0002_business_telegram.sql`
 - 필요한 환경변수: `TELEGRAM_BOT_TOKEN`, `SUPABASE_SECRET_KEY` (웹훅 주소는 첫 연결 때 자동으로 등록돼요)
 
+## 음성 코칭 (베타, 1단계 프로토타입)
+
+웹 `/call` 에서 통화하듯 말로 코칭받아요. 끼어들기·맞장구 구분·턴 감지를 지원하고, 코칭 원칙·목표·장기 기억은 텔레그램과 같은 엔진과 Supabase 를 써요.
+
+- 웹(Next.js): `/call` 화면, `/api/voice/token`(세션 생성 + LiveKit 입장 토큰), `/api/voice/agent/{start,message,end}`(에이전트 전용 내부 API)
+- 음성 에이전트(Python, LiveKit Agents): [`agent/`](agent/README.md) — 설정·배포 방법은 그 README 를 보세요.
+- Vercel 환경변수: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `VOICE_AGENT_SECRET`. 넣지 않으면 음성 코칭 메뉴는 "준비 중"으로 보여요.
+
 ## 기술 스택
 - Next.js 16.5 (App Router, Cache Components) · React 19.3 · Tailwind CSS 4
 - Supabase (Auth + Postgres + RLS) · `@supabase/ssr` 0.12
