@@ -81,15 +81,16 @@ body {
   }
 }
 
-/* 세리프 제목. 앱 내부 페이지의 h1에서도 써요. */
-.font-display {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.035em;
-}
-.font-deco {
-  font-family: var(--font-deco);
-  letter-spacing: 0.08em;
+/* 세리프 제목. 앱 내부 페이지의 h1에서도 써요. 유틸리티(굵기, 자간)가 이기도록 components 레이어에 둬요. */
+@layer components {
+  .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.035em;
+  }
+  .font-deco {
+    font-family: var(--font-deco);
+    letter-spacing: 0.08em;
+  }
 }
 
 /* 어두운 면 위에 깔리는 필름 그레인 */
@@ -139,15 +140,17 @@ body {
   }
 }
 
-.card {
-  @apply rounded-2xl border border-line bg-white/80 p-6;
-}
-.btn-primary {
-  @apply inline-flex cursor-pointer items-center justify-center rounded-full bg-ink px-6 py-3 font-medium text-paper transition-[background-color,transform] duration-300 hover:bg-wine active:scale-[0.98] disabled:opacity-50;
-}
-.btn-ghost {
-  @apply inline-flex cursor-pointer items-center justify-center rounded-full border border-line bg-transparent px-5 py-2.5 font-medium text-sub transition-colors hover:border-ink hover:text-ink disabled:opacity-50;
-}
-.input {
-  @apply w-full rounded-xl border border-line bg-white px-4 py-3 outline-none transition-colors focus:border-ink;
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white/80 p-6;
+  }
+  .btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full bg-ink px-6 py-3 font-medium text-paper transition-[background-color,transform] duration-300 hover:bg-wine active:scale-[0.98] disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full border border-line bg-transparent px-5 py-2.5 font-medium text-sub transition-colors hover:border-ink hover:text-ink disabled:opacity-50;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 outline-none transition-colors focus:border-ink;
+  }
 }
