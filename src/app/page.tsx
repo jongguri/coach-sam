@@ -13,6 +13,7 @@ import { formatDay, formatTime, t } from "@/lib/i18n";
 import { requestLocale } from "@/lib/locale";
 import { loadGoalLadder } from "@/lib/goals";
 import { telegramConfigured } from "@/lib/telegram/api";
+import { Landing } from "@/components/landing/Landing";
 import type { ActionItem, ClientSummary, CoachingSession, Goal, Profile } from "@/lib/types";
 
 function daysAgo(d: Date) {
@@ -29,7 +30,8 @@ export default function Home() {
 
 async function Dashboard() {
   const { supabase, user } = await getUser();
-  if (!user) redirect("/login");
+  // 로그인하지 않은 방문자에게는 공개 소개 페이지를 보여줘요.
+  if (!user) return <Landing locale={await requestLocale()} />;
 
   const [profileRes, goalsRes, sessionsRes, actionsRes, summaryRes, ladder] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),

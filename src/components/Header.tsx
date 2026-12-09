@@ -17,6 +17,7 @@ export function Header({ locale }: { locale: Locale }) {
           <Link href="/goals" className="hover:text-ink">{d.goals}</Link>
           <Link href="/summary" className="hover:text-ink">{d.summary}</Link>
           <Link href="/principles" className="hover:text-ink">{d.principles}</Link>
+          <Link href="/billing" className="hover:text-ink">{d.plan}</Link>
           <Link href="/settings" className="hover:text-ink">{d.settings}</Link>
           <form action={signOut}>
             <button className="hover:text-ink">{d.signOut}</button>

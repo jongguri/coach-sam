@@ -22,6 +22,16 @@ Coach Sam은 답을 주지 않습니다. GROW 모델(Goal · Reality · Options 
 - DB 변경: `supabase/migrations/0002_business_telegram.sql`
 - 필요한 환경변수: `TELEGRAM_BOT_TOKEN`, `SUPABASE_SECRET_KEY` (웹훅 주소는 첫 연결 때 자동으로 등록돼요)
 
+## 소개 페이지 + PayPal 구독 결제
+
+- `/` : 로그인 전에는 공개 소개 페이지(가치 제안, 작동 방식, 목표 사다리, 비교, 코칭 원칙, 요금, FAQ), 로그인 후에는 대시보드. 문구는 `src/lib/i18n-marketing.ts` (ko/en)
+- 요금: `src/lib/billing/plans.ts` (Pro, 7일 무료 체험 후 월 $19). PayPal은 원화(KRW)를 지원하지 않아 달러로 받아요.
+- `/billing` : PayPal JS SDK v6 구독 버튼, 구독 상태, 해지
+- `/admin/billing` (운영자) : 버튼 하나로 PayPal 상품·플랜·웹훅 생성
+- API: `POST /api/paypal/subscriptions` (구독 생성, custom_id = 회원 ID), `POST /api/paypal/subscriptions/confirm` (승인 후 상태 확인), `POST /api/paypal/webhook` (서명 검증 후 상태 저장)
+- DB 변경: `supabase/migrations/0006_subscriptions.sql`
+- 설정 순서: PayPal 비즈니스 계정 → developer.paypal.com 에서 앱 생성 → Vercel 에 `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV=sandbox` → 재배포 → `/admin/billing` 에서 "PayPal 설정 만들기" → 샌드박스 계정으로 결제 테스트 → live 키로 바꾸고 다시 설정
+
 ## 기술 스택
 - Next.js 16.5 (App Router, Cache Components) · React 19.3 · Tailwind CSS 4
 - Supabase (Auth + Postgres + RLS) · `@supabase/ssr` 0.12
