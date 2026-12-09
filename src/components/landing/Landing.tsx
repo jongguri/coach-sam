@@ -46,7 +46,7 @@ function Kicker({ children, dark = false }: { children: React.ReactNode; dark?: 
 
 function H2({ children, dark = false, className = "" }: { children: React.ReactNode; dark?: boolean; className?: string }) {
   return (
-    <h2 className={`font-display mt-4 text-[2rem] font-bold leading-[1.25] sm:text-[2.6rem] ${dark ? "text-white" : "text-ink"} ${className}`}>
+    <h2 className={`font-display mt-4 text-[1.85rem] font-bold leading-[1.28] text-balance sm:text-[2.6rem] ${dark ? "text-white" : "text-ink"} ${className}`}>
       {children}
     </h2>
   );
@@ -94,7 +94,7 @@ function Hero({ locale }: { locale: Locale }) {
       <div className={`${wrap} relative grid gap-14 pt-16 pb-20 sm:pt-24 sm:pb-28 lg:grid-cols-12 lg:items-center`}>
         <div className="lg:col-span-7">
           <Kicker dark>{d.hero.eyebrow}</Kicker>
-          <h1 className="font-display mt-6 text-[2.5rem] font-bold leading-[1.18] sm:text-[3.6rem] lg:text-[4rem]">
+          <h1 className="font-display mt-6 text-[1.95rem] font-bold leading-[1.22] text-balance min-[400px]:text-[2.2rem] sm:text-[3.6rem] lg:text-[4rem]">
             {d.hero.title1}
             <br />
             {d.hero.title2}
@@ -446,7 +446,7 @@ function FinalCta({ locale }: { locale: Locale }) {
     <section className="bg-ink py-24 text-white sm:py-28">
       <div className={`${wrap} grid gap-10 lg:grid-cols-12 lg:items-end`}>
         <div className="lg:col-span-8">
-          <h2 className="font-display text-[2rem] font-bold leading-[1.3] sm:text-[2.8rem]">{d.title}</h2>
+          <h2 className="font-display text-[1.85rem] font-bold leading-[1.3] text-balance sm:text-[2.8rem]">{d.title}</h2>
           <p className="mt-5 text-lg text-white/65">{d.lead}</p>
         </div>
         <div className="lg:col-span-4 lg:text-right">
