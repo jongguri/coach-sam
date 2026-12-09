@@ -39,7 +39,7 @@ export type CoachingSession = {
   goal_id: string | null;
   status: "active" | "completed";
   coach_style: CoachStyle;
-  channel?: "web" | "telegram";
+  channel?: "web" | "telegram" | "video";
   summary: string | null;
   insights: string[] | null;
   started_at: string;

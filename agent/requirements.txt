@@ -1,0 +1,3 @@
+livekit-agents[anthropic,elevenlabs,silero,soniox,simli,turn-detector]==1.9.1
+python-dotenv>=1.0
+httpx>=0.27

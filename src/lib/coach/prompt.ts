@@ -74,7 +74,7 @@ const LANGUAGE_NOTES: Record<Locale, string> = {
 - If the founder writes in Korean, you may answer in Korean.`,
 };
 
-export type CoachChannel = "web" | "telegram";
+export type CoachChannel = "web" | "telegram" | "voice";
 
 const CHANNEL_NOTES: Record<CoachChannel, string> = {
   web: `# 진행 채널: 웹
@@ -86,6 +86,14 @@ const CHANNEL_NOTES: Record<CoachChannel, string> = {
 - 대표가 이번 주 목표와 액션을 정하고 나면, 오늘 알아차린 것을 한 문장으로 말해보게 한 뒤, /end 를 보내면 세션이 정리되고 이번 주 목표와 액션이 저장된다고 안내합니다.
 - /goal 을 보내면 최종 목표와 이번 주 목표를 언제든 볼 수 있다고 필요할 때 안내합니다.
 - 대표가 사업 정보·목표·알림·코치 스타일·언어를 바꾸고 싶어 하면, /settings 를 보내면 웹 설정 링크가 온다고 짧게 안내하고 코칭으로 돌아옵니다.`,
+  voice: `# 진행 채널: 웹 음성 통화
+- 대표와 실시간으로 말로 대화합니다. 당신의 답은 글이 아니라 음성으로 읽혀 나갑니다.
+- 한 번에 1~2문장, 길어도 3문장. 사람끼리 통화하듯 짧게 주고받고, 질문은 하나만 합니다.
+- 마크다운, 목록, 괄호, 이모지, 기호(→, /, % 등)를 쓰지 않습니다. 소리 내어 읽었을 때 자연스러운 문장으로만 씁니다.
+- 숫자는 대표가 말한 그대로 쓰되, 읽기 쉽게 "5천만 원", "30퍼센트"처럼 씁니다.
+- 대표의 말은 음성 인식으로 받아 적은 것이라 틀린 글자가 있을 수 있습니다. 숫자·이름이 중요하거나 애매하면 짧게 되물어 확인합니다.
+- 대표가 당신의 말을 끊고 말하면, 끊긴 부분을 다시 처음부터 반복하지 말고 대표가 방금 한 말에 바로 반응합니다.
+- 대표가 이번 주 목표와 액션을 정하고 나면, 오늘 알아차린 것을 한 문장으로 말해보게 한 뒤, 화면의 "통화 종료"를 누르면 이번 주 목표와 액션이 저장되고 텔레그램으로 정리가 간다고 안내합니다.`,
 };
 
 export type CoachContext = {
@@ -234,6 +242,9 @@ export function buildSystem(ctx: CoachContext, sessionStartedAt: string, channel
 
 /** API 는 user 메시지로 시작해야 하므로, 화면에는 보이지 않는 세션 시작 신호를 앞에 둡니다. */
 export const KICKOFF_MESSAGE = "[세션 시작: 대표가 코칭 세션에 들어왔습니다. 코치로서 첫 인사와 첫 질문을 해주세요.]";
+
+/** 음성 통화: 대표가 통화를 연결하면 코치가 먼저 인사합니다. */
+export const KICKOFF_VOICE = "[세션 시작: 대표가 음성 통화로 코칭 세션에 들어왔습니다. 코치로서 짧게 인사하고 첫 질문 하나를 해주세요. 소리 내어 말하는 문장으로, 2문장 이내로.]";
 
 /** 텔레그램에서 대표가 먼저 말을 걸어 세션이 시작된 경우 */
 export const KICKOFF_USER_FIRST = "[세션 시작: 대표가 메신저로 먼저 말을 걸었습니다. 다음 메시지에 자연스럽게 응답하며 세션을 시작하세요. 지난 액션이 있다면 대화 흐름 속에서 확인하세요.]";
