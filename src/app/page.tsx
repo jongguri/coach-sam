@@ -14,6 +14,7 @@ import { requestLocale } from "@/lib/locale";
 import { loadGoalLadder } from "@/lib/goals";
 import { telegramConfigured } from "@/lib/telegram/api";
 import { Landing } from "@/components/landing/Landing";
+import { voiceConfigured } from "@/lib/voice/config";
 import type { ActionItem, ClientSummary, CoachingSession, Goal, Profile } from "@/lib/types";
 
 function daysAgo(d: Date) {
@@ -77,6 +78,16 @@ async function Dashboard() {
                   : d.home.recent(daysSince)}
           </p>
         </section>
+
+        {voiceConfigured() && (
+          <section className="card flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bold">{d.call.dashTitle}</h2>
+              <p className="mt-1 text-sm text-sub">{d.call.dashLead}</p>
+            </div>
+            <Link href="/call" className="btn-primary shrink-0">{d.call.start}</Link>
+          </section>
+        )}
 
         {!linked && (
           <section className="card space-y-3 border-2 border-brand/30">

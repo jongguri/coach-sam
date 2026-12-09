@@ -16,7 +16,7 @@ export function pickLocale(hint: string | null | undefined): Locale {
 
 const ko = {
   langName: "한국어",
-  nav: { summary: "코칭 요약", goals: "목표", principles: "코칭 원칙", plan: "요금제", settings: "설정", signOut: "로그아웃" },
+  nav: { call: "음성 코칭", summary: "코칭 요약", goals: "목표", principles: "코칭 원칙", plan: "요금제", settings: "설정", signOut: "로그아웃" },
   common: {
     save: "저장",
     saving: "저장 중...",
@@ -216,13 +216,36 @@ const ko = {
   categories: {} as Record<GoalCategory, { label: string; example: string; metric: string }>,
   stages: ["예비 창업", "초기 (첫 매출~PMF 전)", "성장 (PMF 이후 확장 중)", "안정·확장 (조직화 단계)"],
   time: { locale: "ko-KR" },
+  call: {
+    title: "Coach Sam과 음성 코칭",
+    beta: "베타",
+    lead: "통화하듯 말로 코칭받아요. 코치가 말하는 중에도 언제든 끼어들어 말해도 돼요.",
+    notConfigured: "음성 코칭이 아직 준비되지 않았어요. 설정이 끝나면 여기서 바로 시작할 수 있어요.",
+    start: "통화 시작",
+    connecting: "연결하는 중...",
+    end: "통화 종료",
+    mute: "마이크 끄기",
+    unmute: "마이크 켜기",
+    enableAudio: "소리 켜기",
+    micHint: "브라우저가 마이크 권한을 물으면 허용해 주세요. 이어폰을 쓰면 더 자연스러워요.",
+    state: { connecting: "코치를 부르는 중...", listening: "듣고 있어요", thinking: "생각하는 중...", speaking: "말하는 중", idle: "대기 중" } as Record<string, string>,
+    ended: "통화가 끝났어요. 이번 주 목표와 액션을 정리해서 저장하고, 텔레그램이 연결돼 있으면 정리 내용을 보내드려요.",
+    again: "다시 통화하기",
+    home: "홈으로",
+    error: "통화를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    aiNotice: "Coach Sam은 AI 코치예요. 대화 내용은 텍스트로만 저장되고 녹음은 저장하지 않아요.",
+    you: "나",
+    coach: "Coach Sam",
+    dashTitle: "음성으로 코칭받기",
+    dashLead: "텔레그램 대신 통화하듯 말로 이번 주 코칭을 해보세요.",
+  },
 };
 
 export type Dict = typeof ko;
 
 const en: Dict = {
   langName: "English",
-  nav: { summary: "Summary", goals: "Goals", principles: "Principles", plan: "Plan", settings: "Settings", signOut: "Sign out" },
+  nav: { call: "Voice", summary: "Summary", goals: "Goals", principles: "Principles", plan: "Plan", settings: "Settings", signOut: "Sign out" },
   common: {
     save: "Save",
     saving: "Saving...",
@@ -421,7 +444,29 @@ const en: Dict = {
   styles: {} as Dict["styles"],
   categories: {} as Dict["categories"],
   stages: ["Pre-launch", "Early (first revenue, pre-PMF)", "Growth (post-PMF, scaling)", "Established (building the organization)"],
-  time: { locale: "en-US" },
+  call: {
+    title: "Voice coaching with Coach Sam",
+    beta: "Beta",
+    lead: "Talk it through like a phone call. You can jump in anytime, even while the coach is speaking.",
+    notConfigured: "Voice coaching isn't set up yet. Once it is, you can start right here.",
+    start: "Start call",
+    connecting: "Connecting...",
+    end: "End call",
+    mute: "Mute mic",
+    unmute: "Unmute mic",
+    enableAudio: "Turn on sound",
+    micHint: "Allow microphone access when your browser asks. Earphones make it feel more natural.",
+    state: { connecting: "Calling the coach...", listening: "Listening", thinking: "Thinking...", speaking: "Speaking", idle: "Waiting" },
+    ended: "The call has ended. Your weekly goal and actions are being saved, and if Telegram is connected you'll get a recap there.",
+    again: "Call again",
+    home: "Home",
+    error: "Couldn't start the call. Please try again in a moment.",
+    aiNotice: "Coach Sam is an AI coach. Only the text of the conversation is saved, not the audio.",
+    you: "You",
+    coach: "Coach Sam",
+    dashTitle: "Coaching by voice",
+    dashLead: "Instead of Telegram, talk through this week's coaching like a call.",
+  },  time: { locale: "en-US" },
 };
 
 ko.styles = {
@@ -449,6 +494,7 @@ en.categories = {
   growth: { label: "Growth", example: "Open a second location (channel)", metric: "Number of channels" },
   team: { label: "Team & ops", example: "Free up 20 hours a week of my time", metric: "Hours I spend on operations" },
   other: { label: "Other", example: "Be ready to raise a round", metric: "" },
+
 };
 
 export const DICT: Record<"ko" | "en", Dict> = { ko, en };
