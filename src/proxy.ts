@@ -29,7 +29,8 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const isLoggedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
+  // "/" 는 로그인 전에는 소개 페이지, 로그인 후에는 대시보드예요.
+  const isPublic = path === "/" || PUBLIC_PATHS.some((p) => path.startsWith(p));
 
   if (!isLoggedIn && !isPublic && !path.startsWith("/api")) {
     const url = request.nextUrl.clone();

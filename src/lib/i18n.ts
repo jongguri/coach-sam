@@ -16,7 +16,7 @@ export function pickLocale(hint: string | null | undefined): Locale {
 
 const ko = {
   langName: "한국어",
-  nav: { call: "음성 코칭", summary: "코칭 요약", goals: "목표", principles: "코칭 원칙", settings: "설정", signOut: "로그아웃" },
+  nav: { call: "음성 코칭", summary: "코칭 요약", goals: "목표", principles: "코칭 원칙", plan: "요금제", settings: "설정", signOut: "로그아웃" },
   common: {
     save: "저장",
     saving: "저장 중...",
@@ -245,7 +245,7 @@ export type Dict = typeof ko;
 
 const en: Dict = {
   langName: "English",
-  nav: { call: "Voice", summary: "Summary", goals: "Goals", principles: "Principles", settings: "Settings", signOut: "Sign out" },
+  nav: { call: "Voice", summary: "Summary", goals: "Goals", principles: "Principles", plan: "Plan", settings: "Settings", signOut: "Sign out" },
   common: {
     save: "Save",
     saving: "Saving...",
