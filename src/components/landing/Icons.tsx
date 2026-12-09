@@ -1,4 +1,4 @@
-/** 소개 페이지용 선 아이콘 (Lucide 스타일, 24px 그리드, stroke 1.75). */
+/** 소개 페이지용 선 아이콘 (Lucide 스타일, 24px 그리드, stroke 1.25). */
 type P = { className?: string };
 const base = {
   width: 24,
@@ -6,7 +6,7 @@ const base = {
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.75,
+  strokeWidth: 1.25,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
@@ -60,5 +60,18 @@ export const IconTrend = ({ className }: P) => (
   <svg {...base} className={className}>
     <path d="m3 17 6-6 4 4 8-8" />
     <path d="M15 7h6v6" />
+  </svg>
+);
+
+export const IconArrowUpRight = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M7 17 17 7" />
+    <path d="M8 7h9v9" />
+  </svg>
+);
+
+export const IconChevron = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="m9 6 6 6-6 6" />
   </svg>
 );

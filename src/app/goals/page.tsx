@@ -84,7 +84,7 @@ async function Goals({ searchParams }: { searchParams: SP }) {
           </section>
 
           <p className="text-sm text-mute">{g.tip}</p>
-          <div className="sticky bottom-0 z-10 -mx-5 border-t border-line bg-white/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
+          <div className="sticky bottom-0 z-10 -mx-5 border-t border-line bg-paper/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
             <SubmitButton label={first ? g.submitFirst : g.submit} pending={d.common.saving} />
           </div>
         </form>

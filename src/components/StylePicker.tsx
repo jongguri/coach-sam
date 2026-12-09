@@ -27,7 +27,7 @@ export function StylePicker({
           <label
             key={key}
             className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
-              selected ? "border-brand bg-blue-50/60" : "border-line bg-white hover:border-mute"
+              selected ? "border-brand bg-brand-soft" : "border-line bg-white hover:border-mute"
             }`}
           >
             <input

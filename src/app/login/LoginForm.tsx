@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 
 import { useState } from "react";
@@ -8,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { setLocalePreference } from "@/app/actions";
 import { DICT, LOCALE_COOKIE, LOCALES } from "@/lib/i18n";
 import type { Locale } from "@/lib/types";
+import { Wordmark } from "@/components/Wordmark";
+import { Sunrise } from "@/components/landing/Sunrise";
 
 // One form for both sign-in and sign-up: we try to sign in first, and if no
 // account matches we create one with the same email and password.
@@ -74,41 +75,32 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
   }
 
   return (
-    <main className="grid flex-1 lg:grid-cols-2">
-      <section className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-            maskImage: "radial-gradient(ellipse at 30% 60%, black 20%, transparent 70%)",
-          }}
-        />
-        <Link href="/" className="relative flex items-center gap-2.5 text-[17px] font-bold">
-          <Image src="/coach-sam-logo.svg" alt="" width={30} height={30} className="rounded-lg" />
-          Coach Sam
+    <main className="grid flex-1 bg-paper lg:grid-cols-2">
+      <section className="grain relative isolate hidden overflow-hidden bg-wine p-14 text-paper lg:flex lg:flex-col lg:justify-between">
+        <Sunrise className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[60%] w-full" />
+        <Link href="/" aria-label="Coach Sam">
+          <Wordmark className="text-[19px]" />
         </Link>
-        <div className="relative max-w-md">
-          <h1 className="font-display text-[2.6rem] font-bold leading-[1.25]">
+        <div className="max-w-lg">
+          <h1 className="font-display text-[3.2rem] leading-[1.18] font-extralight tracking-[-0.045em]">
             {d.title1}
             <br />
             {d.title2}
           </h1>
-          <p className="mt-6 text-lg leading-relaxed text-white/65">
+          <p className="mt-7 text-[17px] leading-[1.85] font-light text-paper/70">
             Coach Sam{d.lead}
           </p>
         </div>
-        <p className="relative text-sm text-white/40">{locale === "en" ? "Coaching built on the ICF Core Competencies" : "국제코칭연맹(ICF) 핵심 역량 기반 코칭"}</p>
+        <p className="text-[12px] text-paper/50">{locale === "en" ? "Coaching built on the ICF Core Competencies" : "국제코칭연맹(ICF) 핵심 역량 기반 코칭"}</p>
       </section>
 
-      <section className="flex items-center justify-center px-5 py-16">
+      <section className="flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-sm">
-          <div className="mb-10 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 font-bold lg:invisible">
-              <Image src="/coach-sam-logo.svg" alt="" width={28} height={28} className="rounded-lg" />
-              Coach Sam
+          <div className="mb-12 flex items-center justify-between">
+            <Link href="/" aria-label="Coach Sam" className="lg:invisible">
+              <Wordmark className="text-[16px]" />
             </Link>
-            <div className="flex gap-0.5 rounded-lg bg-soft p-0.5 text-xs">
+            <div className="flex gap-0.5 rounded-full border border-line p-0.5 text-xs">
               {LOCALES.map((l) => (
                 <button
                   key={l}
@@ -118,21 +110,21 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
                     setLocale(l);
                     document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
                   }}
-                  className={`cursor-pointer rounded-md px-2.5 py-1 font-medium ${l === locale ? "bg-white text-ink shadow-sm" : "text-mute"}`}
+                  className={`cursor-pointer rounded-full px-3 py-1 font-medium ${l === locale ? "bg-ink text-paper" : "text-mute hover:text-ink"}`}
                 >
                   {DICT[l].langName}
                 </button>
               ))}
             </div>
           </div>
-          <h2 className="font-display text-3xl font-bold leading-snug lg:hidden">
+          <h2 className="font-display text-[2.1rem] leading-[1.25] font-light tracking-[-0.04em] lg:hidden">
             {d.title1}
             <br />
             {d.title2}
           </h2>
-          <p className="mt-3 text-sub lg:hidden">Coach Sam{d.lead}</p>
-          <h2 className="hidden text-2xl font-bold lg:block">{d.submit}</h2>
-          <p className="mt-2 hidden text-sm text-mute lg:block">{d.hint}</p>
+          <p className="mt-4 leading-relaxed font-light text-sub lg:hidden">Coach Sam{d.lead}</p>
+          <h2 className="font-display hidden text-[2rem] font-light tracking-[-0.04em] lg:block">{d.submit}</h2>
+          <p className="mt-3 hidden text-sm font-light text-mute lg:block">{d.hint}</p>
           <form onSubmit={onSubmit} className="mt-8 space-y-3">
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium text-sub">{d.email}</span>
@@ -157,7 +149,7 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </label>
-            <button className="btn-primary mt-2 w-full py-3.5" disabled={loading}>
+            <button className="btn-primary mt-4 w-full py-4" disabled={loading}>
               {loading ? d.wait : d.submit}
             </button>
           </form>

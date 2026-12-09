@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/noto-serif-kr";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource/poiret-one";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,12 +19,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full antialiased">
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css"
-        />
-      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

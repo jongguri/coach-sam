@@ -38,6 +38,11 @@ const ko = {
     ],
     note: "대표님이 스스로 정한 이번 주 액션이 자동으로 기록돼요.",
   },
+  dialog: {
+    kicker: "코칭의 한 장면",
+    title: "월요일 아침, 코치가 먼저 묻습니다",
+    lead: "지난주 약속에서 시작해 숫자를 함께 보고, 다음 수는 대표님이 정해요. 대화가 끝나면 목표와 액션이 알아서 정리돼요.",
+  },
   problem: {
     kicker: "왜 코칭이 필요할까요",
     title: "혼자 결정하는 대표에게 자주 생기는 일",
@@ -230,6 +235,11 @@ const en: MarketingDict = {
       { me: true, text: "I called those two first… This week I'll call 15 instead of emailing." },
     ],
     note: "The action you chose is logged for this week automatically.",
+  },
+  dialog: {
+    kicker: "A coaching moment",
+    title: "Monday morning, your coach asks first",
+    lead: "It starts from last week's commitment, looks at the numbers with you, and leaves the next move to you. When the chat ends, goals and actions are filed for you.",
   },
   problem: {
     kicker: "Why coaching",

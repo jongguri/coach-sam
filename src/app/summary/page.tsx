@@ -128,7 +128,7 @@ function EditForm({ summary, d: D }: { summary: ClientSummary; d: Dict }) {
       {field("patterns", d.patterns, c.patterns.join("\n"), 3, d.perLine)}
       {field("next_focus", d.nextFocus, c.next_focus, 2)}
       {field("relationship", d.relationship, c.relationship, 2)}
-      <div className="sticky bottom-0 -mx-6 flex gap-2 border-t border-line bg-white/95 px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
+      <div className="sticky bottom-0 -mx-6 flex gap-2 border-t border-line bg-paper/95 px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
         <button className="btn-primary flex-1">{D.common.save}</button>
         <Link href="/summary" className="btn-ghost">
           {D.common.cancel}

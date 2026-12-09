@@ -101,7 +101,7 @@ export function SettingsForm({
         <p className="text-sm text-sub">{d.langLead}</p>
         <div className="flex gap-2">
           {LOCALES.map((l) => (
-            <label key={l} className="flex cursor-pointer items-center gap-2 rounded-2xl border border-line px-4 py-2.5 has-[:checked]:border-brand has-[:checked]:bg-blue-50/60">
+            <label key={l} className="flex cursor-pointer items-center gap-2 rounded-2xl border border-line px-4 py-2.5 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
               <input type="radio" name="locale" value={l} defaultChecked={l === locale} />
               {DICT[l].langName}
             </label>
@@ -125,7 +125,7 @@ export function SettingsForm({
         <StylePicker value={s} onChange={setS} locale={locale} />
       </section>
       {/* 저장 버튼은 화면 아래에 항상 떠 있어서, 어디까지 스크롤해도 바로 누를 수 있어요. */}
-      <div className="sticky bottom-0 z-10 -mx-5 border-t border-line bg-white/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
+      <div className="sticky bottom-0 z-10 -mx-5 border-t border-line bg-paper/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
         <Save locale={locale} />
       </div>
     </form>
