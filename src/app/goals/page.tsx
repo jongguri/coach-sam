@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Loading } from "@/components/Loading";
 import { Header } from "@/components/Header";
@@ -9,6 +10,7 @@ import { t } from "@/lib/i18n";
 import { requestLocale } from "@/lib/locale";
 import { loadGoalLadder } from "@/lib/goals";
 import { weekLabel } from "@/lib/week";
+import { decodePendingGoal, PENDING_GOAL_COOKIE } from "@/lib/pending-goal";
 import type { Goal, Profile } from "@/lib/types";
 
 type SP = Promise<{ welcome?: string }>;
@@ -24,11 +26,12 @@ export default function GoalsPage({ searchParams }: { searchParams: SP }) {
 async function Goals({ searchParams }: { searchParams: SP }) {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
-  const [{ welcome }, { data: profile }, ladder, { data: existing }] = await Promise.all([
+  const [{ welcome }, { data: profile }, ladder, { data: existing }, jar] = await Promise.all([
     searchParams,
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     loadGoalLadder(supabase, user.id),
     supabase.from("goals").select("*").eq("user_id", user.id).eq("status", "active").order("created_at").limit(1).maybeSingle(),
+    cookies(),
   ]);
   const p = profile as Profile | null;
   const locale = await requestLocale(p?.locale);
@@ -38,6 +41,8 @@ async function Goals({ searchParams }: { searchParams: SP }) {
   // 아직 최종 목표가 없으면, 이전에 만든 목표가 있을 때 그것으로 미리 채워둬요.
   const u = ladder.ultimate ?? (existing as Goal | null);
   const w = ladder.thisWeek;
+  // 소개 페이지 첫 화면에서 적은 목표가 있으면 최종 목표 칸에 미리 채워요.
+  const pendingGoal = u ? "" : decodePendingGoal(jar.get(PENDING_GOAL_COOKIE)?.value);
 
   return (
     <>
@@ -67,7 +72,7 @@ async function Goals({ searchParams }: { searchParams: SP }) {
           <section className="card space-y-3">
             <h2 className="text-lg font-bold">🏁 {g.ultimateTitle}</h2>
             <p className="text-sm text-sub">{g.ultimateHint}</p>
-            <input name="ultimate_title" required defaultValue={u?.title ?? ""} className="input" placeholder={g.ultimatePh} />
+            <input name="ultimate_title" required defaultValue={u?.title ?? pendingGoal} className="input" placeholder={g.ultimatePh} />
             <div className="grid gap-2 sm:grid-cols-2">
               <input name="ultimate_metric" defaultValue={u?.metric ?? ""} className="input" placeholder={`${g.metric} · ${g.metricPh}`} />
               <input name="ultimate_deadline" type="date" defaultValue={u?.deadline ?? ""} className="input" aria-label={g.deadline} />

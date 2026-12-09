@@ -37,7 +37,7 @@ export function MobileMenu({ items, login, start }: { items: Item[]; login: stri
               key={it.href}
               href={it.href}
               onClick={() => setOpen(false)}
-              className="font-display border-b border-line py-5 text-[2rem] font-light transition-[opacity,transform] duration-700 ease-out-quint"
+              className="font-display border-b border-line py-5 text-[2rem] font-semibold transition-[opacity,transform] duration-700 ease-out-quint"
               style={{ transitionDelay: open ? `${80 + i * 60}ms` : "0ms", opacity: open ? 1 : 0, transform: open ? "none" : "translateY(16px)" }}
             >
               {it.label}

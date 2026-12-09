@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { setLocalePreference } from "@/app/actions";
 import { DICT, LOCALE_COOKIE, LOCALES } from "@/lib/i18n";
 import type { Locale } from "@/lib/types";
+import { decodePendingGoal, PENDING_GOAL_COOKIE } from "@/lib/pending-goal";
 import { Wordmark } from "@/components/Wordmark";
 import { Sunrise } from "@/components/landing/Sunrise";
 
@@ -20,6 +21,14 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const d = DICT[locale].login;
+  // 소개 페이지에서 적은 목표를 보여줘서 흐름이 이어지게 해요.
+  const [pendingGoal, setPendingGoal] = useState("");
+  useEffect(() => {
+    const raw = document.cookie.split("; ").find((c) => c.startsWith(`${PENDING_GOAL_COOKIE}=`));
+    // 쿠키는 브라우저에서만 읽을 수 있어 마운트 후에 반영해요.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPendingGoal(decodePendingGoal(raw?.slice(PENDING_GOAL_COOKIE.length + 1)));
+  }, []);
 
   async function enter(isNew = false) {
     await setLocalePreference(locale, isNew).catch(() => {});
@@ -82,7 +91,7 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
           <Wordmark className="text-[19px]" />
         </Link>
         <div className="max-w-lg">
-          <h1 className="font-display text-[3.2rem] leading-[1.18] font-extralight tracking-[-0.045em]">
+          <h1 className="font-display text-[3rem] leading-[1.2] font-bold tracking-[-0.05em]">
             {d.title1}
             <br />
             {d.title2}
@@ -117,14 +126,20 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
               ))}
             </div>
           </div>
-          <h2 className="font-display text-[2.1rem] leading-[1.25] font-light tracking-[-0.04em] lg:hidden">
+          <h2 className="font-display text-[2rem] leading-[1.25] font-bold tracking-[-0.045em] lg:hidden">
             {d.title1}
             <br />
             {d.title2}
           </h2>
           <p className="mt-4 leading-relaxed font-light text-sub lg:hidden">Coach Sam{d.lead}</p>
-          <h2 className="font-display hidden text-[2rem] font-light tracking-[-0.04em] lg:block">{d.submit}</h2>
+          <h2 className="font-display hidden text-[2rem] font-bold tracking-[-0.045em] lg:block">{d.submit}</h2>
           <p className="mt-3 hidden text-sm font-light text-mute lg:block">{d.hint}</p>
+          {pendingGoal && (
+            <div className="mt-7 rounded-2xl border border-brand/25 bg-brand-soft px-5 py-4">
+              <p className="text-[12px] font-medium text-brand">{locale === "en" ? "Your business goal" : "대표님의 비즈니스 목표"}</p>
+              <p className="font-display mt-1 text-[17px] font-semibold">{pendingGoal}</p>
+            </div>
+          )}
           <form onSubmit={onSubmit} className="mt-8 space-y-3">
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium text-sub">{d.email}</span>
