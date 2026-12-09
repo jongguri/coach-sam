@@ -47,7 +47,7 @@ async function Goals({ searchParams }: { searchParams: SP }) {
           {first && <input type="hidden" name="welcome" value="1" />}
           {!ladder.ultimate && u && <input type="hidden" name="from_goal_id" value={u.id} />}
           <section>
-            <h1 className="text-2xl font-bold">{first ? g.welcomeTitle : g.pageTitle}</h1>
+            <h1 className="font-display text-[1.75rem] font-bold">{first ? g.welcomeTitle : g.pageTitle}</h1>
             <p className="mt-2 text-sub">{g.welcomeLead}</p>
           </section>
 

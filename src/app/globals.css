@@ -1,31 +1,64 @@
 @import "tailwindcss";
 
+/*
+ * Coach Sam design tokens
+ * - Ink navy: 신뢰감 있는 바탕(히어로, 푸터, 강조 카드)
+ * - Brand blue: 로고의 성장 화살표 색. 행동(버튼, 링크)에만 써요.
+ * - Gold: 성장 지표 한 곳에만 쓰는 포인트
+ * - 제목은 Noto Serif KR, 본문과 UI는 Wanted Sans
+ */
 @theme {
-  --color-brand: #3182f6;
-  --color-brand-dark: #1b64da;
-  --color-ink: #191f28;
-  --color-sub: #4e5968;
-  --color-mute: #8b95a1;
-  --color-line: #e5e8eb;
-  --color-soft: #f2f4f6;
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --color-ink: #0c1830;
+  --color-ink-2: #15254a;
+  --color-brand: #2f6bff;
+  --color-brand-dark: #1d4fd6;
+  --color-brand-soft: #e8efff;
+  --color-gold: #e6b450;
+  --color-sub: #4a5568;
+  --color-mute: #8a94a6;
+  --color-line: #e2e6ee;
+  --color-soft: #f2f4f8;
+  --color-paper: #fafbfd;
+  --font-sans: "Wanted Sans Variable", "Wanted Sans", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-serif: "Noto Serif KR Variable", "Noto Serif KR", "Apple SD Gothic Neo", serif;
 }
 
 body {
-  background: #f9fafb;
+  background: var(--color-paper);
   color: var(--color-ink);
   word-break: keep-all;
+  font-feature-settings: "ss01", "tnum" 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
 }
 
 .card {
-  @apply rounded-3xl bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)];
+  @apply rounded-2xl border border-line bg-white p-6;
 }
 .btn-primary {
-  @apply inline-flex items-center justify-center rounded-2xl bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50;
+  @apply inline-flex cursor-pointer items-center justify-center rounded-xl bg-brand px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-50;
 }
 .btn-ghost {
-  @apply inline-flex items-center justify-center rounded-2xl bg-soft px-4 py-2.5 font-medium text-sub transition hover:bg-line disabled:opacity-50;
+  @apply inline-flex cursor-pointer items-center justify-center rounded-xl border border-line bg-white px-4 py-2.5 font-medium text-sub transition-colors hover:border-mute hover:text-ink disabled:opacity-50;
 }
 .input {
-  @apply w-full rounded-2xl border border-line bg-white px-4 py-3 outline-none transition focus:border-brand;
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 outline-none transition-colors focus:border-brand;
 }
