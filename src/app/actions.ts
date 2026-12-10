@@ -10,6 +10,7 @@ import { isLocale, LOCALE_COOKIE, t } from "@/lib/i18n";
 import { setUltimateGoal, setWeeklyGoal } from "@/lib/coach/engine";
 import { isWeeklyStatus } from "@/lib/goals";
 import { PENDING_GOAL_COOKIE } from "@/lib/pending-goal";
+import { lookupBusiness, type BusinessInfo } from "@/lib/business-lookup";
 import type { Locale } from "@/lib/types";
 
 async function requireUser() {
@@ -94,6 +95,12 @@ export async function createGoal(formData: FormData) {
 
 // ---------------- 목표 사다리 ----------------
 
+/** 목표 설정 첫 화면: 홈페이지 주소나 회사 이름으로 사업 정보를 찾아와요. 로그인한 사람만. */
+export async function findBusiness(query: string, locale: Locale): Promise<BusinessInfo> {
+  await requireUser();
+  return lookupBusiness(String(query ?? ""), isLocale(locale) ? locale : "ko");
+}
+
 /** 첫 설정 및 목표 페이지: 최종 사업 목표와 이번 주 목표를 저장해요. */
 export async function saveGoalLadder(formData: FormData) {
   const { supabase, user } = await requireUser();
@@ -108,6 +115,7 @@ export async function saveGoalLadder(formData: FormData) {
   const profilePatch: Record<string, unknown> = {};
   if (text("display_name")) profilePatch.display_name = text("display_name");
   if (text("industry")) profilePatch.industry = text("industry");
+  if (text("business_name")) profilePatch.business_name = text("business_name");
   if (Object.keys(profilePatch).length) {
     await supabase.from("profiles").upsert({ id: user.id, ...profilePatch, updated_at: new Date().toISOString() });
   }
