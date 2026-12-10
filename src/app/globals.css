@@ -202,3 +202,8 @@ body {
 .wz-input:focus-visible {
   outline: none;
 }
+@layer components {
+  .wz-q {
+    @apply mb-3 block text-[0.95rem] font-semibold text-ink;
+  }
+}

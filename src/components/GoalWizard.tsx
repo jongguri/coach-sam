@@ -209,24 +209,7 @@ export function GoalWizard({
 
             {id === "numbers" && (
               <Q title={w.numbersQ} hint={w.numbersHint}>
-                <div className="grid grid-cols-2 gap-x-5 gap-y-7">
-                  <label className="col-span-2 block">
-                    <span className="wz-label">{g.metric}</span>
-                    <input value={v.ultimate_metric} onChange={set("ultimate_metric")} placeholder={g.metricPh} className="wz-input wz-sm" enterKeyHint="next" />
-                  </label>
-                  <label className="block">
-                    <span className="wz-label">{g.currentPh.split(" (")[0]}</span>
-                    <input value={v.ultimate_current} onChange={set("ultimate_current")} placeholder={g.currentPh.match(/\((.*)\)/)?.[1] ?? ""} className="wz-input wz-sm" enterKeyHint="next" />
-                  </label>
-                  <label className="block">
-                    <span className="wz-label">{g.targetPh.split(" (")[0]}</span>
-                    <input value={v.ultimate_target} onChange={set("ultimate_target")} placeholder={g.targetPh.match(/\((.*)\)/)?.[1] ?? ""} className="wz-input wz-sm" enterKeyHint="next" />
-                  </label>
-                  <label className="col-span-2 block">
-                    <span className="wz-label">{g.deadline}</span>
-                    <input type="date" value={v.ultimate_deadline} onChange={set("ultimate_deadline")} className="wz-input wz-sm" />
-                  </label>
-                </div>
+                <Numbers v={v} setV={setV} w={w} locale={locale} />
               </Q>
             )}
 
@@ -261,6 +244,82 @@ export function GoalWizard({
         </div>
       </div>
     </form>
+  );
+}
+
+/** 숫자 화면: 1) 무엇으로 잴지 고르고 2) 지금 → 목표 3) 기한을 버튼으로 */
+function Numbers({ v, setV, w, locale }: { v: Values; setV: (f: (p: Values) => Values) => void; w: Dict["goals"]["wizard"]; locale: Locale }) {
+  const preset = (w.metricOptions as readonly string[]).includes(v.ultimate_metric);
+  const [other, setOther] = useState(Boolean(v.ultimate_metric) && !preset);
+  const [pickDate, setPickDate] = useState(false);
+  const [months, setMonths] = useState<number | null>(null);
+  const put = (k: keyof Values, val: string) => setV((p) => ({ ...p, [k]: val }));
+  const metric = v.ultimate_metric.trim() || w.metricFallback;
+  const fmt = (iso: string) =>
+    new Date(`${iso}T00:00:00`).toLocaleDateString(locale === "en" ? "en-US" : "ko-KR", { year: "numeric", month: "long", day: "numeric" });
+  const plusMonths = (n: number) => {
+    const d = new Date();
+    d.setMonth(d.getMonth() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  return (
+    <div className="space-y-9">
+      <fieldset>
+        <legend className="wz-q">{w.metricQ}</legend>
+        <div className="flex flex-wrap gap-2">
+          {w.metricOptions.map((m) => (
+            <Chip key={m} on={!other && v.ultimate_metric === m} onClick={() => { setOther(false); put("ultimate_metric", m); }}>{m}</Chip>
+          ))}
+          <Chip on={other} onClick={() => { setOther(true); put("ultimate_metric", ""); }}>{w.metricOther}</Chip>
+        </div>
+        {other && (
+          <input autoFocus value={v.ultimate_metric} onChange={(e) => put("ultimate_metric", e.target.value)} placeholder={w.metricOtherPh} className="wz-input wz-sm mt-3" enterKeyHint="next" />
+        )}
+      </fieldset>
+
+      <fieldset>
+        <legend className="wz-q">{w.valuesQ}</legend>
+        <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3">
+          <label className="block min-w-0">
+            <span className="wz-label truncate">{w.nowLabel.replace("{m}", metric)}</span>
+            <input value={v.ultimate_current} onChange={(e) => put("ultimate_current", e.target.value)} placeholder={locale === "en" ? "$25k" : "3천만원"} className="wz-input wz-sm" enterKeyHint="next" />
+          </label>
+          <span className="pb-3 text-xl text-mute" aria-hidden>→</span>
+          <label className="block min-w-0">
+            <span className="wz-label truncate">{w.goalLabel.replace("{m}", metric)}</span>
+            <input value={v.ultimate_target} onChange={(e) => put("ultimate_target", e.target.value)} placeholder={locale === "en" ? "$80k" : "1억원"} className="wz-input wz-sm" enterKeyHint="next" />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="wz-q">{w.deadlineQ}</legend>
+        <div className="flex flex-wrap gap-2">
+          {w.deadlineOptions.map((o) => (
+            <Chip key={o.months} on={!pickDate && months === o.months} onClick={() => { setPickDate(false); setMonths(o.months); put("ultimate_deadline", plusMonths(o.months)); }}>{o.label}</Chip>
+          ))}
+          <Chip on={pickDate} onClick={() => { setPickDate(true); setMonths(null); }}>{w.deadlinePick}</Chip>
+        </div>
+        {pickDate && (
+          <input type="date" value={v.ultimate_deadline} onChange={(e) => put("ultimate_deadline", e.target.value)} className="wz-input wz-sm mt-3" aria-label={w.deadlineQ} />
+        )}
+        {v.ultimate_deadline && <p className="mt-3 text-sm text-brand">{w.until.replace("{d}", fmt(v.ultimate_deadline))}</p>}
+      </fieldset>
+    </div>
+  );
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`rounded-full border px-4 py-2 text-[0.95rem] transition-colors ${on ? "border-ink bg-ink text-paper" : "border-line bg-white/60 text-ink hover:border-ink"}`}
+    >
+      {children}
+    </button>
   );
 }
 
