@@ -9,6 +9,7 @@ import { cookies } from "next/headers";
 import { isLocale, LOCALE_COOKIE, t } from "@/lib/i18n";
 import { setUltimateGoal, setWeeklyGoal } from "@/lib/coach/engine";
 import { isWeeklyStatus } from "@/lib/goals";
+import { PENDING_GOAL_COOKIE } from "@/lib/pending-goal";
 import type { Locale } from "@/lib/types";
 
 async function requireUser() {
@@ -100,6 +101,8 @@ export async function saveGoalLadder(formData: FormData) {
   const opt = (k: string) => text(k) || null;
   const ultimate = text("ultimate_title");
   if (!ultimate) return;
+  // 소개 페이지에서 넘어온 임시 목표 쿠키는 저장했으니 지워요.
+  (await cookies()).delete(PENDING_GOAL_COOKIE);
 
   // 첫 설정에서 받은 이름·사업 한 줄
   const profilePatch: Record<string, unknown> = {};

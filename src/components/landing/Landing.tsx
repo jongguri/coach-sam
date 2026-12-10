@@ -1,94 +1,119 @@
-import Image from "next/image";
 import Link from "next/link";
 import { PRO_PLAN } from "@/lib/billing/plans";
 import { PRINCIPLES } from "@/lib/coach/principles";
 import { tm } from "@/lib/i18n-marketing";
 import type { Locale } from "@/lib/types";
+import { IconArrowUpRight, IconCheck, IconChevron, IconMemory, IconPlus, IconQuestion, IconRhythm, IconTarget } from "./Icons";
 import { LocaleSwitch } from "./LocaleSwitch";
+import { GoalStart } from "./GoalStart";
+import { MobileMenu } from "./MobileMenu";
+import { Reveal } from "./Reveal";
+import { Sunrise } from "./Sunrise";
+import { Wordmark } from "@/components/Wordmark";
 
-/** 로그인하지 않은 방문자에게 보이는 공개 소개 페이지. */
+/**
+ * 로그인하지 않은 방문자에게 보이는 공개 소개 페이지.
+ * 디자인 방향: 에디토리얼 럭셔리. 와인과 에스프레소의 어두운 면, 크림 종이 바탕,
+ * 얇은 세리프(마루 부리) 대형 제목, 황동 장식선, 넉넉한 여백과 헤어라인 구분선.
+ */
 export function Landing({ locale }: { locale: Locale }) {
-  const d = tm(locale);
   return (
-    <div className="bg-white">
-      <Nav locale={locale} />
+    <div className="bg-paper text-ink">
       <main>
         <Hero locale={locale} />
-        <Problem locale={locale} />
-        <Pillars locale={locale} />
-        <How locale={locale} />
-        <Ladder locale={locale} />
+        <Statement locale={locale} />
+        <Dialog locale={locale} />
+        <Method locale={locale} />
+        <Week locale={locale} />
+        <Showcase locale={locale} />
         <Compare locale={locale} />
         <Principles locale={locale} />
         <Pricing locale={locale} />
         <Faq locale={locale} />
-        <section className="bg-gradient-to-br from-brand to-brand-dark px-5 py-20 text-center text-white">
-          <h2 className="mx-auto max-w-2xl text-3xl font-bold leading-snug sm:text-4xl">{d.final.title}</h2>
-          <p className="mt-4 text-white/80">{d.final.lead}</p>
-          <Link href="/login" className="mt-8 inline-flex rounded-2xl bg-white px-7 py-4 text-lg font-bold text-brand transition hover:bg-white/90">
-            {d.final.cta}
-          </Link>
-        </section>
+        <FinalCta locale={locale} />
       </main>
-      <footer className="border-t border-line px-5 py-10 text-sm text-mute">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <Image src="/coach-sam-logo.svg" alt="" width={24} height={24} className="rounded-md" />
-            <span className="font-semibold text-sub">Coach Sam</span>
-            <span>· {d.footer.tagline}</span>
-          </div>
-          <div className="flex gap-5">
-            <Link href="/principles" className="hover:text-sub">{d.footer.principles}</Link>
-            <Link href="/login" className="hover:text-sub">{d.footer.login}</Link>
-            <span>© Coach Sam</span>
-          </div>
-        </div>
-      </footer>
+      <Footer locale={locale} />
     </div>
   );
 }
 
-function Section({ id, kicker, title, lead, children, tint = false }: {
-  id?: string;
-  kicker: string;
-  title: string;
-  lead?: string;
-  children: React.ReactNode;
-  tint?: boolean;
-}) {
+const wrap = "mx-auto w-full max-w-[1240px] px-6 sm:px-10";
+
+function Kicker({ children, dark = false, center = false }: { children: React.ReactNode; dark?: boolean; center?: boolean }) {
   return (
-    <section id={id} className={`scroll-mt-16 px-5 py-20 sm:py-24 ${tint ? "bg-[#f9fafb]" : ""}`}>
-      <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold text-brand">{kicker}</p>
-          <h2 className="mt-2 text-3xl font-bold leading-snug sm:text-4xl">{title}</h2>
-          {lead && <p className="mt-4 text-lg text-sub">{lead}</p>}
-        </div>
-        <div className="mt-12">{children}</div>
-      </div>
-    </section>
+    <p className={`flex items-center gap-3 text-[13px] font-medium tracking-[0.01em] ${center ? "justify-center" : ""} ${dark ? "text-brass" : "text-brand"}`}>
+      <span className={`h-px w-6 ${dark ? "bg-brass/60" : "bg-brand/40"}`} />
+      {children}
+    </p>
+  );
+}
+
+function H2({ children, dark = false, className = "" }: { children: React.ReactNode; dark?: boolean; className?: string }) {
+  return (
+    <h2
+      className={`font-display mt-5 text-[2rem] font-bold leading-[1.22] text-balance sm:text-[2.8rem] lg:text-[3.2rem] ${dark ? "text-paper" : "text-ink"} ${className}`}
+    >
+      {children}
+    </h2>
+  );
+}
+
+function PillCta({ href, children, tone = "light", className = "" }: { href: string; children: React.ReactNode; tone?: "light" | "dark"; className?: string }) {
+  const light = tone === "light";
+  return (
+    <Link
+      href={href}
+      className={`group inline-flex items-center gap-4 rounded-full py-1.5 pr-1.5 pl-7 text-[16px] font-medium transition-[background-color,transform] duration-500 ease-out-quint active:scale-[0.98] ${
+        light ? "bg-paper text-ink hover:bg-white" : "bg-ink text-paper hover:bg-wine"
+      } ${className}`}
+    >
+      {children}
+      <span
+        className={`flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-500 ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+          light ? "bg-ink text-paper" : "bg-brass text-ink"
+        }`}
+      >
+        <IconArrowUpRight className="h-[18px] w-[18px]" />
+      </span>
+    </Link>
   );
 }
 
 function Nav({ locale }: { locale: Locale }) {
   const d = tm(locale).nav;
+  const items = [
+    { href: "#method", label: d.how },
+    { href: "#principles", label: d.principles },
+    { href: "#pricing", label: d.pricing },
+    { href: "#faq", label: d.faq },
+  ];
   return (
-    <header className="sticky top-0 z-20 border-b border-line/70 bg-white/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-        <Link href="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap text-lg font-bold">
-          <Image src="/coach-sam-logo.svg" alt="" width={30} height={30} className="rounded-lg" />
-          Coach Sam
+    <header className="absolute inset-x-0 top-0 z-30 text-paper">
+      <div className={`${wrap} grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-4`}>
+        <div className="flex items-center">
+          <MobileMenu items={items} login={d.login} start={d.start} />
+          <nav className="hidden items-center gap-7 text-[14px] text-paper/65 md:flex">
+            {items.map((it) => (
+              <a key={it.href} href={it.href} className="transition-colors hover:text-paper">
+                {it.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <Link href="/" aria-label="Coach Sam" className="justify-self-center">
+          <Wordmark className="text-[17px] sm:text-[19px]" />
         </Link>
-        <nav className="hidden items-center gap-7 text-sm text-sub md:flex">
-          <a href="#how" className="hover:text-ink">{d.how}</a>
-          <a href="#principles" className="hover:text-ink">{d.principles}</a>
-          <a href="#pricing" className="hover:text-ink">{d.pricing}</a>
-          <a href="#faq" className="hover:text-ink">{d.faq}</a>
-        </nav>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <LocaleSwitch locale={locale} />
-          <Link href="/login" className="hidden text-sm font-medium text-sub hover:text-ink sm:inline">{d.login}</Link>
-          <Link href="/login" className="whitespace-nowrap rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark sm:px-4">
+        <div className="flex items-center justify-end gap-3 sm:gap-5">
+          <div className="hidden sm:block">
+            <LocaleSwitch locale={locale} dark />
+          </div>
+          <Link href="/login" className="text-[14px] text-paper/75 transition-colors hover:text-paper">
+            {d.login}
+          </Link>
+          <Link
+            href="/login"
+            className="hidden rounded-full border border-paper/30 px-4 py-2 text-[14px] transition-colors hover:border-paper hover:bg-paper hover:text-ink md:inline-flex"
+          >
             {d.start}
           </Link>
         </div>
@@ -100,253 +125,434 @@ function Nav({ locale }: { locale: Locale }) {
 function Hero({ locale }: { locale: Locale }) {
   const d = tm(locale);
   return (
-    <section className="relative overflow-hidden px-5 pt-16 pb-20 sm:pt-24">
-      <div className="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[520px] rounded-full bg-brand/10 blur-3xl" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <p className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand">{d.hero.eyebrow}</p>
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.2] tracking-tight sm:text-5xl lg:text-[3.4rem]">
-            {d.hero.title1}
-            <br />
-            <span className="text-brand">{d.hero.title2}</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-sub">{d.hero.lead}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/login" className="btn-primary px-7 py-4 text-lg">{d.hero.cta}</Link>
-            <Link href="/principles" className="inline-flex items-center rounded-2xl px-5 py-4 font-semibold text-sub hover:bg-soft">
-              {d.hero.secondary} →
-            </Link>
-          </div>
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-sub">
-            {d.hero.points.map((p) => (
-              <li key={p} className="flex items-center gap-1.5">
-                <span className="text-brand">✓</span>
-                {p}
-              </li>
-            ))}
-          </ul>
+    <section className="grain relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-wine text-paper">
+      <Nav locale={locale} />
+      <Sunrise className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full sm:h-[68%]" />
+      <div className={`${wrap} flex flex-1 flex-col items-center pt-32 pb-36 text-center sm:pt-40`}>
+        <div className="animate-rise">
+          <Kicker dark center>{d.hero.eyebrow}</Kicker>
         </div>
-        <ChatMock locale={locale} />
+        <h1
+          className="font-display animate-rise mt-8 max-w-[15ch] text-[2.4rem] leading-[1.16] font-bold tracking-[-0.05em] text-balance min-[400px]:text-[2.7rem] sm:max-w-none sm:text-[4rem] lg:text-[4.75rem]"
+          style={{ animationDelay: "120ms" }}
+        >
+          {d.hero.title1}
+          <br className="hidden sm:block" /> {d.hero.title2}
+        </h1>
+        <p
+          className="animate-rise mt-7 max-w-[36rem] text-[16px] leading-[1.85] font-light text-paper/70 sm:text-[17px]"
+          style={{ animationDelay: "240ms" }}
+        >
+          {d.hero.lead}
+        </p>
+        <div className="animate-rise mt-11 flex w-full flex-col items-center" style={{ animationDelay: "360ms" }}>
+          <GoalStart label={d.hero.inputLabel} placeholder={d.hero.inputPh} cta={d.hero.inputCta} note={d.hero.inputNote} />
+          <Link
+            href="/principles"
+            className="mt-7 text-[14px] text-paper/60 underline decoration-paper/25 underline-offset-[7px] transition-colors hover:text-paper hover:decoration-paper"
+          >
+            {d.hero.secondary}
+          </Link>
+        </div>
+      </div>
+      <div className={`${wrap} absolute inset-x-0 bottom-0 flex justify-between gap-6 pb-7 text-[12px] text-paper/55`}>
+        <span>{d.hero.points[0]}</span>
+        <span>{d.hero.points[2]}</span>
       </div>
     </section>
   );
 }
 
-function ChatMock({ locale }: { locale: Locale }) {
-  const d = tm(locale).chat;
+function Statement({ locale }: { locale: Locale }) {
+  const d = tm(locale).problem;
   return (
-    <div className="relative mx-auto w-full max-w-md">
-      <div className="rounded-[2rem] border border-line bg-[#eef3f8] p-4 shadow-[0_30px_80px_-20px_rgba(27,100,218,0.35)]">
-        <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
-          <Image src="/coach-sam-avatar.jpg" alt="" width={40} height={40} className="rounded-full" />
-          <div>
-            <p className="font-semibold">{d.title}</p>
-            <p className="text-xs text-mute">{d.status}</p>
-          </div>
-        </div>
-        <div className="mt-4 space-y-3 px-1 pb-14">
-          {d.msgs.map((m, i) => (
-            <div key={i} className={`flex ${m.me ? "justify-end" : "justify-start"}`}>
-              <p
-                className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${
-                  m.me ? "rounded-br-md bg-brand text-white" : "rounded-bl-md bg-white text-ink"
-                }`}
-              >
-                {m.text}
-              </p>
-            </div>
+    <section className="py-28 sm:py-40">
+      <div className={wrap}>
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <Kicker center>{d.kicker}</Kicker>
+          <H2>{d.title}</H2>
+        </Reveal>
+        <div className="mt-20 grid gap-12 md:grid-cols-3 md:gap-10">
+          {d.items.map((x, i) => (
+            <Reveal key={x.t} delay={i * 120} className="border-t border-ink/80 pt-7">
+              <h3 className="font-display text-[1.45rem] leading-snug font-semibold">{x.t}</h3>
+              <p className="mt-4 text-[15.5px] leading-[1.85] font-light text-sub">{x.d}</p>
+            </Reveal>
           ))}
         </div>
       </div>
-      <div className="absolute -bottom-6 left-4 right-4 rounded-2xl border border-line bg-white px-4 py-3 text-sm shadow-lg sm:-left-8 sm:right-auto sm:max-w-xs">
-        <span className="mr-1">✅</span>
-        {d.note}
-      </div>
-    </div>
+    </section>
   );
 }
 
-function Problem({ locale }: { locale: Locale }) {
-  const d = tm(locale).problem;
+function Dialog({ locale }: { locale: Locale }) {
+  const d = tm(locale);
   return (
-    <Section kicker={d.kicker} title={d.title} tint>
-      <div className="grid gap-5 md:grid-cols-3">
-        {d.items.map((x, i) => (
-          <div key={x.t} className="card">
-            <p className="text-sm font-bold text-mute">0{i + 1}</p>
-            <h3 className="mt-2 text-xl font-bold">{x.t}</h3>
-            <p className="mt-3 leading-relaxed text-sub">{x.d}</p>
+    <section className="grain relative overflow-hidden bg-ink py-28 text-paper sm:py-36">
+      <div className={`${wrap} relative grid gap-16 lg:grid-cols-12 lg:items-center`}>
+        <Reveal className="lg:col-span-5">
+          <Kicker dark>{d.dialog.kicker}</Kicker>
+          <H2 dark>{d.dialog.title}</H2>
+          <p className="mt-7 text-[16px] leading-[1.85] font-light text-paper/65">{d.dialog.lead}</p>
+          <dl className="mt-12 border-t border-paper/15">
+            <div className="flex items-baseline justify-between gap-6 border-b border-paper/15 py-5">
+              <dt className="text-[13px] text-paper/50">{d.hero.goalLabel}</dt>
+              <dd className="font-display text-right text-[17px] font-medium">{d.hero.goal}</dd>
+            </div>
+            <div className="border-b border-paper/15 py-5">
+              <div className="flex items-baseline justify-between gap-6 text-[13px] text-paper/50">
+                <span>{d.hero.goalNow}</span>
+                <span className="font-display text-[22px] font-light text-brass">31%</span>
+              </div>
+              <div className="mt-3 h-px w-full bg-paper/15">
+                <div className="h-px w-[31%] bg-brass" />
+              </div>
+            </div>
+            <div className="flex items-baseline justify-between gap-6 border-b border-paper/15 py-5">
+              <dt className="text-[13px] text-paper/50">{d.hero.weekLabel}</dt>
+              <dd className="font-display text-right text-[17px] font-medium">{d.hero.week}</dd>
+            </div>
+          </dl>
+        </Reveal>
+        <Reveal delay={150} className="lg:col-span-6 lg:col-start-7">
+          <div className="rounded-[30px] bg-paper/[0.06] p-2 ring-1 ring-paper/10">
+            <div className="rounded-[24px] bg-paper p-5 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:p-7">
+              <div className="flex items-center gap-3 border-b border-line pb-5">
+                <span aria-hidden="true" className="font-deco flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-wine text-[13px] tracking-[0.08em] text-brass">CS</span>
+                <div className="min-w-0">
+                  <p className="font-medium">{d.chat.title}</p>
+                  <p className="text-[12px] text-mute">{d.chat.status}</p>
+                </div>
+              </div>
+              <div className="space-y-3 pt-6">
+                {d.chat.msgs.map((m, i) => (
+                  <div key={i} className={`flex ${m.me ? "justify-end" : "justify-start"}`}>
+                    <p
+                      className={`max-w-[85%] rounded-[20px] px-4 py-3 text-[14.5px] leading-relaxed ${
+                        m.me ? "rounded-br-md bg-ink text-paper" : "rounded-bl-md bg-soft text-ink"
+                      }`}
+                    >
+                      {m.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-6 flex items-center gap-2.5 border-t border-line pt-5 text-[13px] text-sub">
+                <IconCheck className="h-4 w-4 shrink-0 text-brand" />
+                {d.chat.note}
+              </p>
+            </div>
           </div>
-        ))}
+        </Reveal>
       </div>
-    </Section>
+    </section>
   );
 }
 
-function Pillars({ locale }: { locale: Locale }) {
+const PILLAR_ICONS = [IconTarget, IconQuestion, IconMemory, IconRhythm];
+
+function Method({ locale }: { locale: Locale }) {
   const d = tm(locale).pillars;
   return (
-    <Section kicker={d.kicker} title={d.title}>
-      <div className="grid gap-5 sm:grid-cols-2">
-        {d.items.map((x) => (
-          <div key={x.t} className="rounded-3xl border border-line p-7 transition hover:border-brand/40">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-2xl">{x.icon}</span>
-            <h3 className="mt-5 text-xl font-bold">{x.t}</h3>
-            <p className="mt-2 leading-relaxed text-sub">{x.d}</p>
-          </div>
-        ))}
+    <section id="method" className="scroll-mt-6 py-28 sm:py-40">
+      <div className={wrap}>
+        <Reveal className="max-w-3xl">
+          <Kicker>{d.kicker}</Kicker>
+          <H2>{d.title}</H2>
+        </Reveal>
+        <div className="mt-16 border-b border-line sm:mt-20">
+          {d.items.map((x, i) => {
+            const Icon = PILLAR_ICONS[i];
+            return (
+              <Reveal key={x.t} className="grid gap-5 border-t border-line py-10 sm:py-12 lg:grid-cols-12 lg:gap-8">
+                <span className="font-display text-[3.4rem] leading-none font-extralight text-brass lg:col-span-1 lg:text-[4.4rem]">{i + 1}</span>
+                <div className="flex items-start gap-4 lg:col-span-5 lg:pt-2">
+                  <h3 className="font-display text-[1.65rem] leading-snug font-semibold sm:text-[2rem]">{x.t}</h3>
+                  <Icon className="mt-2 h-6 w-6 shrink-0 text-brand" />
+                </div>
+                <p className="text-[16px] leading-[1.9] font-light text-sub lg:col-span-5 lg:col-start-8 lg:pt-3">{x.d}</p>
+              </Reveal>
+            );
+          })}
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
-function How({ locale }: { locale: Locale }) {
-  const d = tm(locale).how;
+function Week({ locale }: { locale: Locale }) {
+  const d = tm(locale).week;
   return (
-    <Section id="how" kicker={d.kicker} title={d.title} tint>
-      <ol className="grid gap-5 md:grid-cols-3">
-        {d.steps.map((s, i) => (
-          <li key={s.t} className="card">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-bold text-white">{i + 1}</span>
-            <h3 className="mt-4 text-xl font-bold">{s.t}</h3>
-            <p className="mt-2 leading-relaxed text-sub">{s.d}</p>
-          </li>
-        ))}
-      </ol>
-    </Section>
+    <section className="bg-soft py-28 sm:py-36">
+      <div className={wrap}>
+        <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <Kicker>{d.kicker}</Kicker>
+            <H2>{d.title}</H2>
+          </div>
+          <p className="text-[16px] leading-[1.85] font-light text-sub lg:col-span-4 lg:col-start-9">{d.lead}</p>
+        </Reveal>
+        <ol className="mt-16 grid gap-12 sm:grid-cols-2 sm:mt-20 lg:grid-cols-4 lg:gap-10">
+          {d.steps.map((s, i) => (
+            <Reveal as="li" key={s.t} delay={i * 110}>
+              <div className="flex items-center gap-3">
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i === 0 ? "bg-brand" : "border border-brand"}`} />
+                <span className="h-px flex-1 bg-ink/20" />
+              </div>
+              <p className="mt-6 text-[13px] font-medium text-brand">{s.day}</p>
+              <h3 className="font-display mt-2 text-[1.35rem] leading-snug font-semibold">{s.t}</h3>
+              <p className="mt-3 text-[15px] leading-[1.85] font-light text-sub">{s.d}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }
 
-function Ladder({ locale }: { locale: Locale }) {
-  const d = tm(locale).ladder;
+function Showcase({ locale }: { locale: Locale }) {
+  const d = tm(locale).showcase;
   return (
-    <Section kicker={d.kicker} title={d.title} lead={d.lead}>
-      <div className="mx-auto max-w-xl space-y-3">
-        <div className="rounded-3xl bg-gradient-to-br from-brand to-brand-dark p-6 text-white">
-          <p className="text-sm font-semibold text-white/70">🏁 {d.ultimate}</p>
-          <p className="mt-1 text-xl font-bold">{d.ultimateEx}</p>
-        </div>
-        <p className="text-center text-2xl text-brand/50">↑</p>
-        <div className="rounded-3xl border-2 border-brand/30 bg-white p-6">
-          <p className="text-sm font-semibold text-brand">📅 {d.week}</p>
-          <p className="mt-1 text-lg font-bold">{d.weekEx}</p>
-        </div>
-        <p className="text-center text-2xl text-brand/50">↑</p>
-        <div className="rounded-3xl bg-soft p-6">
-          <p className="text-sm font-semibold text-sub">✍️ {d.action}</p>
-          <ul className="mt-2 space-y-1">
-            {d.actionEx.map((a) => (
-              <li key={a} className="flex gap-2">
-                <span className="text-mute">☐</span>
-                {a}
+    <section className="py-28 sm:py-40">
+      <div className={`${wrap} grid gap-16 lg:grid-cols-12 lg:items-center`}>
+        <Reveal className="lg:col-span-5">
+          <Kicker>{d.kicker}</Kicker>
+          <H2>{d.title}</H2>
+          <p className="mt-7 text-[16px] leading-[1.85] font-light text-sub">{d.lead}</p>
+          <ul className="mt-10 border-t border-line">
+            {d.points.map((p) => (
+              <li key={p} className="flex gap-3 border-b border-line py-4 text-[15px]">
+                <IconCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+                {p}
               </li>
             ))}
           </ul>
-        </div>
+        </Reveal>
+        <Reveal delay={150} className="lg:col-span-6 lg:col-start-7">
+          <div className="rounded-[30px] bg-soft p-2 ring-1 ring-line">
+            <div className="rounded-[24px] bg-white shadow-[0_40px_80px_-50px_rgba(23,18,14,0.45)]">
+              <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-5 sm:px-8">
+                <span className="font-display text-[1.15rem] font-semibold">{d.docTitle}</span>
+                <span className="text-[12px] text-mute">{d.docUpdated}</span>
+              </div>
+              <dl>
+                {d.rows.map((r, i) => (
+                  <div
+                    key={r.k}
+                    className={`grid gap-1.5 px-6 py-6 sm:grid-cols-[7rem_1fr] sm:gap-6 sm:px-8 ${i > 0 ? "border-t border-line" : ""}`}
+                  >
+                    <dt className="text-[13px] text-mute">{r.k}</dt>
+                    <dd className="font-display text-[15.5px] leading-[1.75]">{r.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </Reveal>
       </div>
-    </Section>
+    </section>
   );
 }
 
 function Compare({ locale }: { locale: Locale }) {
   const d = tm(locale).compare;
   return (
-    <Section kicker={d.kicker} title={d.title} tint>
-      <div className="overflow-x-auto rounded-3xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        <table className="w-full min-w-[640px] text-left">
-          <thead>
-            <tr className="border-b border-line text-sm">
-              {d.cols.map((c, i) => (
-                <th key={i} className={`px-5 py-4 font-semibold ${i === 3 ? "bg-brand/5 text-brand" : "text-mute"}`}>{c}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {d.rows.map((r) => (
-              <tr key={r[0]} className="border-b border-line last:border-0">
-                {r.map((c, i) => (
-                  <td key={i} className={`px-5 py-4 ${i === 0 ? "font-semibold" : "text-sub"} ${i === 3 ? "bg-brand/5 font-semibold text-ink" : ""}`}>
+    <section className="border-t border-line py-28 sm:py-36">
+      <div className={wrap}>
+        <Reveal className="max-w-3xl">
+          <Kicker>{d.kicker}</Kicker>
+          <H2>{d.title}</H2>
+        </Reveal>
+        <Reveal className="mt-14 overflow-x-auto sm:mt-16">
+          <table className="w-full min-w-[700px] border-collapse text-left">
+            <thead>
+              <tr>
+                {d.cols.map((c, i) => (
+                  <th
+                    key={i}
+                    scope="col"
+                    className={`px-5 pb-5 text-[13px] font-medium ${
+                      i === 3 ? "font-deco rounded-t-[20px] bg-wine pt-6 text-[15px] tracking-[0.2em] text-paper uppercase" : "text-mute"
+                    }`}
+                  >
                     {c}
-                  </td>
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {d.rows.map((r, ri) => (
+                <tr key={r[0]} className="border-t border-line">
+                  {r.map((c, i) =>
+                    i === 0 ? (
+                      <th key={i} scope="row" className="font-display px-5 py-6 text-[16px] font-semibold">
+                        {c}
+                      </th>
+                    ) : (
+                      <td
+                        key={i}
+                        className={`px-5 py-6 text-[15px] ${
+                          i === 3
+                            ? `border-t border-paper/10 bg-wine text-paper ${ri === d.rows.length - 1 ? "rounded-b-[20px]" : ""}`
+                            : "font-light text-sub"
+                        }`}
+                      >
+                        {c}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Reveal>
+        <p className="mt-8 max-w-3xl text-[13px] leading-relaxed text-mute">{d.note}</p>
       </div>
-      <p className="mt-4 text-center text-sm text-mute">{d.note}</p>
-    </Section>
+    </section>
   );
 }
 
 function Principles({ locale }: { locale: Locale }) {
   const d = tm(locale).principles;
   return (
-    <Section id="principles" kicker={d.kicker} title={d.title} lead={d.lead}>
-      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {PRINCIPLES.map((p, i) => (
-          <li key={p.id} className="rounded-2xl border border-line p-5">
-            <p className="text-sm font-bold text-brand">{String(i + 1).padStart(2, "0")}</p>
-            <p className="mt-1 font-semibold leading-snug">{p[locale].title}</p>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-8 text-center">
-        <Link href="/principles" className="font-semibold text-brand hover:underline">{d.link} →</Link>
+    <section id="principles" className="grain relative scroll-mt-6 overflow-hidden bg-wine py-28 text-paper sm:py-40">
+      <div className={`${wrap} relative`}>
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <Kicker dark center>{d.kicker}</Kicker>
+          <H2 dark>{d.title}</H2>
+          <p className="mx-auto mt-7 max-w-2xl text-[16px] leading-[1.85] font-light text-paper/65">{d.lead}</p>
+        </Reveal>
+        <ol className="mx-auto mt-16 grid max-w-5xl gap-x-14 sm:mt-20 md:grid-cols-2">
+          {PRINCIPLES.map((p, i) => (
+            <li key={p.id} className="border-t border-paper/15 last:border-b md:[&:nth-last-child(2)]:border-b">
+              <Link href="/principles" className="group flex items-center gap-6 py-6">
+                <span className="font-display w-7 shrink-0 text-[1.6rem] leading-none font-extralight text-brass">{i + 1}</span>
+                <span className="font-display flex-1 text-[17px] leading-snug font-medium sm:text-[18px]">{p[locale].title}</span>
+                <IconChevron className="h-4 w-4 shrink-0 text-paper/40 transition-transform duration-500 ease-out-quint group-hover:translate-x-1 group-hover:text-paper" />
+              </Link>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-14 text-center">
+          <Link
+            href="/principles"
+            className="text-[15px] text-paper/75 underline decoration-paper/25 underline-offset-[7px] transition-colors hover:text-paper hover:decoration-paper"
+          >
+            {d.link}
+          </Link>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
 function Pricing({ locale }: { locale: Locale }) {
   const d = tm(locale).pricing;
   return (
-    <Section id="pricing" kicker={d.kicker} title={d.title} lead={d.lead} tint>
-      <div className="mx-auto grid max-w-3xl items-start gap-5 md:grid-cols-[1.4fr_1fr]">
-        <div className="rounded-3xl border-2 border-brand bg-white p-8 shadow-[0_20px_60px_-25px_rgba(27,100,218,0.45)]">
-          <p className="text-lg font-bold text-brand">{d.planName}</p>
-          <p className="mt-3 flex items-end gap-1">
-            <span className="text-5xl font-extrabold">${PRO_PLAN.priceUsd}</span>
-            <span className="mb-1.5 text-sub">{d.perMonth}</span>
-          </p>
-          <p className="mt-2 text-sm text-mute">{d.priceNote}</p>
-          <ul className="mt-6 space-y-2.5">
-            {d.features.map((f) => (
-              <li key={f} className="flex gap-2">
-                <span className="text-brand">✓</span>
-                {f}
-              </li>
-            ))}
-          </ul>
-          <Link href="/login" className="btn-primary mt-8 w-full py-4">{d.cta}</Link>
-        </div>
-        <div className="rounded-3xl border border-dashed border-line bg-white p-7">
-          <p className="text-sm font-semibold text-mute">{d.soonTitle}</p>
-          <p className="mt-2 font-semibold">🎙️ {d.soon}</p>
-        </div>
+    <section id="pricing" className="scroll-mt-6 py-28 sm:py-40">
+      <div className={`${wrap} grid gap-16 lg:grid-cols-12 lg:items-center`}>
+        <Reveal className="lg:col-span-5">
+          <Kicker>{d.kicker}</Kicker>
+          <H2>{d.title}</H2>
+          <p className="mt-7 text-[16px] leading-[1.85] font-light text-sub">{d.lead}</p>
+          <div className="mt-12 border-t border-line pt-6">
+            <p className="text-[13px] text-mute">{d.soonTitle}</p>
+            <p className="font-display mt-1.5 text-[17px] font-medium">{d.soon}</p>
+          </div>
+        </Reveal>
+        <Reveal delay={150} className="lg:col-span-6 lg:col-start-7">
+          <div className="rounded-[34px] bg-soft p-2 ring-1 ring-line">
+            <div className="grain relative overflow-hidden rounded-[28px] bg-ink p-8 text-paper sm:p-12">
+              <div className="relative">
+                <div className="flex items-center justify-between gap-4">
+                  <Wordmark className="text-[14px] text-brass" />
+                  <span className="rounded-full border border-paper/20 px-3 py-1 text-[12px] text-paper/70">{d.planName}</span>
+                </div>
+                <p className="mt-10 flex items-end gap-3">
+                  <span className="font-display text-[5rem] leading-[0.9] font-bold tracking-[-0.06em]">${PRO_PLAN.priceUsd}</span>
+                  <span className="mb-2 text-paper/55">{d.perMonth}</span>
+                </p>
+                <p className="mt-4 text-[13px] text-paper/45">{d.priceNote}</p>
+                <ul className="mt-10 border-t border-paper/15">
+                  {d.features.map((f) => (
+                    <li key={f} className="flex gap-3 border-b border-paper/10 py-3.5 text-[15px] font-light text-paper/85">
+                      <IconCheck className="mt-0.5 h-5 w-5 shrink-0 text-brass" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <PillCta href="/login" className="mt-10 w-full justify-between">
+                  {d.cta}
+                </PillCta>
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
-    </Section>
+    </section>
   );
 }
 
 function Faq({ locale }: { locale: Locale }) {
   const d = tm(locale).faq;
   return (
-    <section id="faq" className="scroll-mt-16 px-5 py-20 sm:py-24">
-      <div className="mx-auto max-w-3xl">
-        <h2 className="text-center text-3xl font-bold">{d.title}</h2>
-        <div className="mt-10 divide-y divide-line border-y border-line">
+    <section id="faq" className="scroll-mt-6 border-t border-line py-28 sm:py-36">
+      <div className={`${wrap} grid gap-12 lg:grid-cols-12`}>
+        <div className="lg:col-span-4">
+          <H2 className="!mt-0">{d.title}</H2>
+        </div>
+        <div className="border-b border-ink/80 lg:col-span-8">
           {d.items.map((x) => (
-            <details key={x.q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+            <details key={x.q} className="group border-t border-ink/80">
+              <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-6 py-7 text-[1.15rem] font-semibold sm:text-[1.3rem] [&::-webkit-details-marker]:hidden">
                 {x.q}
-                <span className="text-mute transition group-open:rotate-45">+</span>
+                <IconPlus className="h-5 w-5 shrink-0 text-brand transition-transform duration-500 ease-out-quint group-open:rotate-45" />
               </summary>
-              <p className="mt-3 leading-relaxed text-sub">{x.a}</p>
+              <p className="max-w-2xl pb-8 text-[15.5px] leading-[1.9] font-light text-sub">{x.a}</p>
             </details>
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function FinalCta({ locale }: { locale: Locale }) {
+  const d = tm(locale).final;
+  return (
+    <section className="grain relative isolate overflow-hidden bg-ink pt-32 pb-48 text-paper sm:pt-40 sm:pb-64">
+      <Sunrise animate={false} className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[75%] w-full opacity-80" />
+      <Reveal className={`${wrap} flex flex-col items-center text-center`}>
+        <h2 className="font-display max-w-4xl text-[2.1rem] leading-[1.2] font-bold tracking-[-0.05em] text-balance sm:text-[3.4rem] lg:text-[3.9rem]">
+          {d.title}
+        </h2>
+        <p className="mt-7 text-[16px] font-light text-paper/65 sm:text-[17px]">{d.lead}</p>
+        <PillCta href="/login" className="mt-11">
+          {d.cta}
+        </PillCta>
+      </Reveal>
+    </section>
+  );
+}
+
+function Footer({ locale }: { locale: Locale }) {
+  const d = tm(locale).footer;
+  return (
+    <footer className="bg-ink text-paper">
+      <div className={`${wrap} border-t border-paper/10 py-14`}>
+        <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Wordmark className="text-[22px]" />
+            <p className="font-display mt-3 text-[15px] text-paper/55">{d.tagline}</p>
+          </div>
+          <div className="flex items-center gap-7 text-[13px] text-paper/55">
+            <Link href="/principles" className="hover:text-paper">{d.principles}</Link>
+            <Link href="/login" className="hover:text-paper">{d.login}</Link>
+            <LocaleSwitch locale={locale} dark />
+          </div>
+        </div>
+        <p className="mt-12 text-[12px] text-paper/35">© {new Date().getFullYear()} Coach Sam</p>
+      </div>
+    </footer>
   );
 }

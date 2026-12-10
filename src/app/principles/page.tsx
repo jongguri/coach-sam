@@ -24,7 +24,7 @@ async function Principles() {
       <Header locale={locale} />
       <main className="mx-auto w-full max-w-3xl space-y-5 px-5 py-8">
         <section>
-          <h1 className="text-2xl font-bold">{d.title}</h1>
+          <h1 className="font-display text-[1.75rem] font-bold">{d.title}</h1>
           <p className="mt-2 text-sub">{d.lead}</p>
         </section>
         <ol className="space-y-4">

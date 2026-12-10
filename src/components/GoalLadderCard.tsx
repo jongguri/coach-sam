@@ -69,7 +69,7 @@ export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale:
         </div>
       )}
 
-      <div className="rounded-2xl bg-blue-50/60 p-4">
+      <div className="rounded-2xl bg-brand-soft p-4">
         <p className="text-sm font-semibold text-brand">🎯 {d.ladder.thisWeek(weekLabel(L.currentWeek, locale))}</p>
         {L.thisWeek ? (
           <>
