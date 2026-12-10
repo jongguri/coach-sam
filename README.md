@@ -43,7 +43,7 @@ Coach Sam은 답을 주지 않습니다. GROW 모델(Goal · Reality · Options 
 ## 기술 스택
 - Next.js 16.5 (App Router, Cache Components) · React 19.3 · Tailwind CSS 4
 - Supabase (Auth + Postgres + RLS) · `@supabase/ssr` 0.12
-- Claude API (`@anthropic-ai/sdk` 1.17) · 기본 모델 `claude-opus-5-5`
+- Claude API (`@anthropic-ai/sdk` 1.17) · 기본 모델 `claude-sonnet-5-5`
 - Vercel 배포
 
 ## 설정 방법

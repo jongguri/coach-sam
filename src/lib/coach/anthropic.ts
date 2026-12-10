@@ -2,9 +2,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 
-// 기본 모델: Claude Opus 5.5. 필요하면 COACH_MODEL 환경변수로 바꿀 수 있어요.
-export const COACH_MODEL = process.env.COACH_MODEL ?? "claude-opus-5-5";
-// 요약·세션 정리·평가 채점처럼 대표가 직접 읽는 코칭 답이 아닌 일은 절반 가격 모델로 해요.
+// 기본 모델: Claude Sonnet 5.5 (비용 절감, 2026-12-10). 필요하면 COACH_MODEL 환경변수로 바꿀 수 있어요.
+export const COACH_MODEL = process.env.COACH_MODEL ?? "claude-sonnet-5-5";
+// 요약·세션 정리·평가 채점도 같은 Sonnet 5.5 를 써요.
 export const UTILITY_MODEL = process.env.UTILITY_MODEL ?? "claude-sonnet-5-5";
 
 let client: Anthropic | null = null;
