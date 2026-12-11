@@ -5,7 +5,18 @@ import { weekLabel } from "@/lib/week";
 import type { GoalLadder } from "@/lib/goals";
 import type { Locale, WeeklyGoal } from "@/lib/types";
 
-const ICON: Record<WeeklyGoal["status"], string> = { active: "⏳", achieved: "✅", partial: "🟡", missed: "⚪" };
+const DOT: Record<WeeklyGoal["status"], string> = {
+  active: "border border-brand bg-transparent",
+  achieved: "bg-wine",
+  partial: "bg-brass",
+  missed: "bg-line",
+};
+function Dot({ status }: { status: WeeklyGoal["status"] }) {
+  return <span aria-hidden className={`mt-[0.45em] inline-block h-2 w-2 shrink-0 rounded-full ${DOT[status]}`} />;
+}
+function fmtDate(iso: string, locale: Locale) {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(locale === "en" ? "en-US" : "ko-KR", { year: "numeric", month: "short", day: "numeric" });
+}
 
 function daysUntil(date: string) {
   const [y, m, d] = date.split("-").map(Number);
@@ -23,7 +34,7 @@ function ResultForm({ goal, locale }: { goal: WeeklyGoal; locale: Locale }) {
       <input name="result_value" defaultValue={goal.result_value ?? ""} placeholder={d.ladder.resultPh} className="input w-auto flex-1 py-2 text-sm" />
       {(["achieved", "partial", "missed"] as const).map((st) => (
         <button key={st} name="status" value={st} className="rounded-full bg-soft px-3 py-2 text-sm text-sub hover:bg-line">
-          {ICON[st]} {d.weekStatus[st]}
+          {d.weekStatus[st]}
         </button>
       ))}
     </form>
@@ -43,22 +54,26 @@ export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale:
       {u && (
         <div>
           <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-semibold text-brand">🏁 {d.ladder.ultimate}</p>
+            <p className="text-sm font-semibold text-brand">{d.ladder.ultimate}</p>
             <Link href="/goals" className="shrink-0 text-sm text-mute hover:text-sub">
               {d.ladder.editGoals}
             </Link>
           </div>
           <p className="mt-1 text-xl font-bold leading-snug">{u.title}</p>
-          <p className="mt-1 text-sm text-sub">
-            {[u.metric, u.current_value && d.common.current(u.current_value), u.target_value && d.common.target(u.target_value)]
-              .filter(Boolean)
-              .join(" · ")}
-            {u.deadline && (
-              <span className="ml-2 rounded-full bg-soft px-2 py-0.5 text-xs text-mute">
-                ~{u.deadline} · {d.ladder.daysLeft(daysUntil(u.deadline))}
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-sub">
+            {(u.metric || u.current_value || u.target_value) && (
+              <span>
+                {[u.metric, u.current_value && d.common.current(u.current_value), u.target_value && d.common.target(u.target_value)]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             )}
-          </p>
+            {u.deadline && (
+              <span className="rounded-full bg-soft px-2.5 py-0.5 text-xs whitespace-nowrap text-sub">
+                {fmtDate(u.deadline, locale)} · {d.ladder.daysLeft(daysUntil(u.deadline))}
+              </span>
+            )}
+          </div>
         </div>
       )}
 
@@ -70,11 +85,12 @@ export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale:
       )}
 
       <div className="rounded-2xl bg-brand-soft p-4">
-        <p className="text-sm font-semibold text-brand">🎯 {d.ladder.thisWeek(weekLabel(L.currentWeek, locale))}</p>
+        <p className="text-sm font-semibold text-brand">{d.ladder.thisWeek(weekLabel(L.currentWeek, locale))}</p>
         {L.thisWeek ? (
           <>
-            <p className="mt-1 text-lg font-semibold">
-              {ICON[L.thisWeek.status]} {L.thisWeek.title}
+            <p className="mt-1 flex gap-2 text-lg font-semibold leading-snug">
+              <Dot status={L.thisWeek.status} />
+              {L.thisWeek.title}
             </p>
             {(L.thisWeek.target_value || L.thisWeek.result_value) && (
               <p className="text-sm text-sub">
@@ -117,7 +133,7 @@ export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale:
           <ul className="mt-2 space-y-1.5">
             {past.map((w) => (
               <li key={w.id} className="flex gap-2 text-sm">
-                <span>{ICON[w.status]}</span>
+                <Dot status={w.status} />
                 <span className="shrink-0 text-mute">{weekLabel(w.week_start, locale)}</span>
                 <span className="flex-1">
                   {w.title}

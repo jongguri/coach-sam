@@ -22,13 +22,12 @@ export function GoalList({ goals, locale }: { goals: Goal[]; locale: Locale }) {
       {goals.length === 0 && !open && <p className="text-sm text-mute">{m.empty}</p>}
       <ul className="space-y-2">
         {goals.map((g) => {
-          const c = GOAL_CATEGORIES[g.category ?? "other"] ?? GOAL_CATEGORIES.other;
           const nums = [g.current_value && d.common.current(g.current_value), g.target_value && d.common.target(g.target_value), g.deadline && `~${g.deadline}`].filter(Boolean);
           return (
             <li key={g.id} className="flex items-start justify-between gap-3 rounded-2xl bg-soft px-4 py-3">
               <div>
                 <p className="font-medium">
-                  {c.emoji} {g.title}
+                  {g.title}
                 </p>
                 {(g.metric || nums.length > 0) && (
                   <p className="mt-0.5 text-sm text-sub">

@@ -4,7 +4,7 @@ import { Loading } from "@/components/Loading";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { Header } from "@/components/Header";
-import { COACH_STYLES, isCoachStyle } from "@/lib/coach/styles";
+import { isCoachStyle } from "@/lib/coach/styles";
 import { t } from "@/lib/i18n";
 import { requestLocale } from "@/lib/locale";
 import type { ActionItem, ChatMessage, CoachingSession } from "@/lib/types";
@@ -68,7 +68,7 @@ async function SessionView({ params, searchParams }: Props) {
           <p className="text-sm text-mute">
             {new Date(session.started_at).toLocaleDateString(D.time.locale, { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "short" })}
             {" · "}
-            {COACH_STYLES[style].emoji} {D.styles[style].label}
+            {D.styles[style].label}
           </p>
           <h1 className="mt-2 text-xl font-bold">{d.summary}</h1>
           <p className="mt-2 leading-relaxed text-sub">{session.summary ?? (active ? d.summaryPlaceholder : D.home.noSummary)}</p>
@@ -77,7 +77,7 @@ async function SessionView({ params, searchParams }: Props) {
               <h2 className="mt-5 font-bold">{d.insights}</h2>
               <ul className="mt-2 space-y-1 text-sub">
                 {session.insights.map((s, i) => (
-                  <li key={i}>💡 {s}</li>
+                  <li key={i}>• {s}</li>
                 ))}
               </ul>
             </>
@@ -88,7 +88,7 @@ async function SessionView({ params, searchParams }: Props) {
               <ul className="mt-2 space-y-1 text-sub">
                 {actions.map((a) => (
                   <li key={a.id}>
-                    {a.status === "done" ? "✅" : a.status === "dropped" ? "➖" : "⬜"} {a.title}
+                    <span className={a.status === "done" ? "text-wine" : "text-mute"}>{a.status === "done" ? "✓" : a.status === "dropped" ? "–" : "○"}</span> {a.title}
                     {a.due_date ? ` (${D.common.deadline(a.due_date)})` : ""}
                   </li>
                 ))}

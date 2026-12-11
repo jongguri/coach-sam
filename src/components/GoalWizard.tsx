@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { findBusiness, saveGoalLadder } from "@/app/actions";
+import { findBusiness, saveGoalLadder, signOut } from "@/app/actions";
 import { Wordmark } from "@/components/Wordmark";
 import type { Dict } from "@/lib/i18n";
 import type { Locale } from "@/lib/types";
@@ -34,6 +35,7 @@ export function GoalWizard({
   weekLabel,
   initial,
   fromGoalId,
+  hasGoal = false,
 }: {
   locale: Locale;
   g: Dict["goals"];
@@ -41,6 +43,8 @@ export function GoalWizard({
   weekLabel: string;
   initial: Values;
   fromGoalId?: string;
+  /** 이미 최종 목표가 있으면 첫 화면에서 대시보드로 돌아갈 수 있어요. */
+  hasGoal?: boolean;
 }) {
   const w = g.wizard;
   const [step, setStep] = useState(0);
@@ -65,10 +69,29 @@ export function GoalWizard({
     el?.focus({ preventScroll: true });
   }, [step, looking]);
 
+  // 단계마다 브라우저 기록을 하나씩 쌓아서, 폰의 뒤로가기 버튼이 이전 단계로 가게 해요.
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const to = typeof e.state?.wz === "number" ? e.state.wz : 0;
+      setDir("prev");
+      setError("");
+      setStep(Math.max(0, Math.min(STEPS.length - 1, to)));
+    };
+    window.history.replaceState({ ...window.history.state, wz: 0 }, "");
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   function go(to: number) {
-    setDir(to > step ? "next" : "prev");
+    const target = Math.max(0, Math.min(STEPS.length - 1, to));
+    if (target < step) {
+      window.history.back();
+      return;
+    }
+    setDir("next");
     setError("");
-    setStep(Math.max(0, Math.min(STEPS.length - 1, to)));
+    setStep(target);
+    window.history.pushState({ ...window.history.state, wz: target }, "");
   }
 
   function lookup() {
@@ -128,7 +151,7 @@ export function GoalWizard({
       onSubmit={(e) => {
         if (!valid()) e.preventDefault();
       }}
-      className="flex min-h-[100dvh] flex-col bg-paper text-ink"
+      className="flex min-h-[100dvh] flex-col overflow-x-clip bg-paper text-ink"
     >
       <input type="hidden" name="welcome" value="1" />
       {fromGoalId && <input type="hidden" name="from_goal_id" value={fromGoalId} />}
@@ -144,11 +167,25 @@ export function GoalWizard({
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {w.back}
             </button>
+          ) : hasGoal ? (
+            <Link href="/" className="-ml-2 flex h-10 items-center gap-1 rounded-full px-2 text-sm text-sub transition hover:text-ink">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {w.home}
+            </Link>
           ) : (
-            <span className="text-[0.8rem] text-ink"><Wordmark /></span>
+            <span className="flex items-center gap-3">
+              <span className="text-[0.8rem] text-ink"><Wordmark /></span>
+            </span>
           )}
-          <span className="text-xs tabular-nums tracking-[0.2em] text-mute">
-            {String(step + 1).padStart(2, "0")} / {String(STEPS.length).padStart(2, "0")}
+          <span className="flex items-center gap-4">
+            <span className="text-xs tabular-nums tracking-[0.2em] text-mute">
+              {String(step + 1).padStart(2, "0")} / {String(STEPS.length).padStart(2, "0")}
+            </span>
+            {step === 0 && !hasGoal && (
+              <button type="submit" formAction={signOut} formNoValidate className="h-10 rounded-full px-1 text-sm text-sub transition hover:text-ink">
+                {w.exit}
+              </button>
+            )}
           </span>
         </div>
         <div className="h-[2px] w-full bg-line/70">
@@ -183,7 +220,7 @@ export function GoalWizard({
             )}
 
             {id === "confirm" && (
-              <Q title={found?.ok ? w.confirmQ : w.bizQ} hint={found?.manual ? w.manualHint : found?.ok ? w.confirmHint : w.missHint}>
+              <Q title={found?.ok ? w.confirmQ : w.manualQ} hint={found?.manual ? w.manualHint : found?.ok ? w.confirmHint : w.missHint}>
                 {found?.website && (
                   <a href={found.website} target="_blank" rel="noreferrer noopener" className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs text-sub hover:text-ink">
                     <span className="text-mute">{w.source}</span>

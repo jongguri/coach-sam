@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Loading } from "@/components/Loading";
@@ -54,8 +55,10 @@ async function Goals({ searchParams }: { searchParams: SP }) {
         savingLabel={d.common.saving}
         weekLabel={weekLabel(ladder.currentWeek, locale)}
         fromGoalId={!ladder.ultimate && u ? u.id : undefined}
+        hasGoal={Boolean(ladder.ultimate)}
         initial={{
-          display_name: p?.display_name ?? "",
+          // 가입 때 이메일 앞부분이 이름으로 들어가 있으면 비워서 직접 적게 해요.
+          display_name: p?.display_name && p.display_name !== user.email?.split("@")[0] ? p.display_name : "",
           business_name: p?.business_name ?? "",
           industry: p?.industry ?? "",
           ultimate_title: u?.title ?? pendingGoal,
@@ -75,29 +78,52 @@ async function Goals({ searchParams }: { searchParams: SP }) {
       <Header locale={locale} />
       <main className="mx-auto w-full max-w-3xl px-5 py-8">
         <form action={saveGoalLadder} className="space-y-5">
+          <Link href="/" className="-ml-1 inline-flex items-center gap-1 text-sm text-sub hover:text-ink">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {g.wizard.home}
+          </Link>
           <section>
             <h1 className="font-display text-[1.75rem] font-bold">{g.pageTitle}</h1>
             <p className="mt-2 text-sub">{g.welcomeLead}</p>
           </section>
 
 
-          <section className="card space-y-3">
-            <h2 className="text-lg font-bold">🏁 {g.ultimateTitle}</h2>
-            <p className="text-sm text-sub">{g.ultimateHint}</p>
-            <input name="ultimate_title" required defaultValue={u?.title ?? pendingGoal} className="input" placeholder={g.ultimatePh} />
-            <div className="grid gap-2 sm:grid-cols-2">
-              <input name="ultimate_metric" defaultValue={u?.metric ?? ""} className="input" placeholder={`${g.metric} · ${g.metricPh}`} />
-              <input name="ultimate_deadline" type="date" defaultValue={u?.deadline ?? ""} className="input" aria-label={g.deadline} />
-              <input name="ultimate_current" defaultValue={u?.current_value ?? ""} className="input" placeholder={g.currentPh} />
-              <input name="ultimate_target" defaultValue={u?.target_value ?? ""} className="input" placeholder={g.targetPh} />
+          <section className="card space-y-4">
+            <div>
+              <h2 className="text-lg font-bold">{g.ultimateTitle}</h2>
+              <p className="mt-1 text-sm text-sub">{g.ultimateHint}</p>
+            </div>
+            <Field label={g.ultimateTitle}>
+              <input name="ultimate_title" required defaultValue={u?.title ?? pendingGoal} className="input" placeholder={g.ultimatePh} />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={g.metric}>
+                <input name="ultimate_metric" defaultValue={u?.metric ?? ""} className="input" placeholder={g.metricPh} />
+              </Field>
+              <Field label={g.deadline}>
+                <input name="ultimate_deadline" type="date" defaultValue={u?.deadline ?? ""} className="input" />
+              </Field>
+              <Field label={g.currentLabel}>
+                <input name="ultimate_current" defaultValue={u?.current_value ?? ""} className="input" placeholder={g.currentPh} />
+              </Field>
+              <Field label={g.targetLabel}>
+                <input name="ultimate_target" defaultValue={u?.target_value ?? ""} className="input" placeholder={g.targetPh} />
+              </Field>
             </div>
           </section>
 
-          <section className="card space-y-3">
-            <h2 className="text-lg font-bold">🎯 {g.weekTitle} · {weekLabel(ladder.currentWeek, locale)}</h2>
-            <p className="text-sm text-sub">{g.weekHint}</p>
-            <input name="week_title" defaultValue={w?.title ?? ""} className="input" placeholder={g.weekPh} />
-            <input name="week_target" defaultValue={w?.target_value ?? ""} className="input" placeholder={g.weekTargetPh} />
+          <section className="card space-y-4">
+            <div>
+              <p className="text-xs tracking-[0.14em] text-brand">{weekLabel(ladder.currentWeek, locale)}</p>
+              <h2 className="mt-1 text-lg font-bold">{g.weekTitle}</h2>
+              <p className="mt-1 text-sm text-sub">{g.weekHint}</p>
+            </div>
+            <Field label={g.weekTitle}>
+              <input name="week_title" defaultValue={w?.title ?? ""} className="input" placeholder={g.weekPh} />
+            </Field>
+            <Field label={g.weekTargetLabel}>
+              <input name="week_target" defaultValue={w?.target_value ?? ""} className="input" placeholder={g.weekTargetPh} />
+            </Field>
           </section>
 
           <p className="text-sm text-mute">{g.tip}</p>
@@ -107,5 +133,14 @@ async function Goals({ searchParams }: { searchParams: SP }) {
         </form>
       </main>
     </>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-medium text-sub">{label}</span>
+      {children}
+    </label>
   );
 }
