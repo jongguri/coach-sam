@@ -1,6 +1,7 @@
 import { findCoach } from "@/lib/coaches";
 import { analysisLines, readAnalysis } from "@/lib/business-lookup";
 import { isPlan } from "@/lib/plans";
+import { METHODS } from "@/lib/methods";
 import type { ActionItem, ClientSummary, CoachingSession, CoachStyle, Goal, Locale, Profile } from "@/lib/types";
 import type { GoalLadder } from "@/lib/goals";
 import { principlesPrompt } from "./principles";
@@ -154,10 +155,12 @@ export function buildContextBlock(ctx: CoachContext, sessionStartedAt: string) {
   }
 
   if (isPlan(p.plan)) {
-    lines.push(`\n# 대표가 고른 플랜 (온보딩에서 4가지 중 선택, 대표가 다듬어 갈 출발점)`);
-    lines.push(`- ${p.plan.title}: ${p.plan.summary}`);
-    p.plan.steps.forEach((st, i) => lines.push(`  ${i + 1}. ${st}`));
-    lines.push(`- 이번 주 첫 행동 제안: ${p.plan.firstWeek}`);
+    lines.push(`\n# 대표가 고른 길과 질문 (온보딩에서 4가지 방법론 중 가장 와닿는 질문을 고름)`);
+    lines.push(`- 방법론: ${p.plan.title} (${METHODS[p.plan.method].name.ko})`);
+    lines.push(`- 대표가 고른 질문: ${p.plan.question}`);
+    lines.push(`- 이 길의 논리: ${p.plan.why}`);
+    lines.push(`- 이번 주 첫 행동 제안: ${p.plan.firstMove}`);
+    lines.push(`- 아직 이 질문을 함께 다룬 적이 없다면, 첫 대화는 이 질문에서 출발해 대표가 스스로 답을 찾게 돕습니다.`);
   }
 
   const L = ctx.ladder;
