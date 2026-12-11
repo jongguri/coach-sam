@@ -21,7 +21,7 @@ async function Principles() {
   const d = t(locale).principles;
   return (
     <>
-      <Header locale={locale} />
+      <Header locale={locale} signedIn={Boolean(user)} />
       <main className="mx-auto w-full max-w-3xl space-y-5 px-5 py-8">
         <section>
           <h1 className="font-display text-[1.75rem] font-bold">{d.title}</h1>

@@ -22,7 +22,7 @@ async function requireUser() {
 export async function signOut() {
   const { supabase } = await getUser();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/");
 }
 
 export async function updateProfile(formData: FormData) {

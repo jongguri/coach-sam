@@ -16,7 +16,7 @@ export function pickLocale(hint: string | null | undefined): Locale {
 
 const ko = {
   langName: "한국어",
-  nav: { call: "음성 코칭", summary: "코칭 요약", goals: "목표", principles: "코칭 원칙", plan: "요금제", settings: "설정", signOut: "로그아웃" },
+  nav: { home: "홈", call: "음성 코칭", summary: "코칭 요약", goals: "목표", principles: "코칭 원칙", plan: "요금제", settings: "설정", signOut: "로그아웃", menu: "메뉴", login: "로그인" },
   common: {
     save: "저장",
     saving: "저장 중...",
@@ -63,6 +63,9 @@ const ko = {
     currentPh: "지금 (예: 3천만원)",
     targetPh: "목표 (예: 1억원)",
     deadline: "기한",
+    currentLabel: "지금",
+    targetLabel: "목표",
+    weekTargetLabel: "이번 주 목표치",
     weekTitle: "이번 주 목표",
     weekHint: "이번 주 안에 확인할 수 있는 결과 하나. 최종 목표에 한 걸음 가까워지는 것으로요.",
     weekPh: "예: 기존 고객 20명에게 재구매 제안해서 5건 성사",
@@ -72,6 +75,9 @@ const ko = {
     tip: "숫자가 아직 정확하지 않아도 괜찮아요. 코칭에서 함께 선명하게 만들고, Coach Sam이 대화 내용에 맞춰 자동으로 업데이트해요.",
     wizard: {
       back: "이전",
+      exit: "나가기",
+      home: "대시보드",
+      manualQ: "회사 정보를 적어주세요",
       next: "다음",
       skip: "건너뛰기",
       nameQ: "코치가 뭐라고 불러드릴까요?",
@@ -161,7 +167,7 @@ const ko = {
   actions: { markDone: "완료로 표시", undo: "완료 취소", drop: "내려놓기" },
   milestone: {
     empty: "아직 세부 목표가 없어요.",
-    achieved: "달성 🎉",
+    achieved: "달성",
     pause: "보류",
     add: "+ 세부 목표 추가",
     addBtn: "목표 추가",
@@ -202,11 +208,11 @@ const ko = {
     styleLead: "텔레그램에서도 /style 로 언제든 바꿀 수 있어요.",
   },
   telegram: {
-    linked: (u: string) => `✅ 텔레그램${u ? ` @${u}` : ""}에 연결돼 있어요. 텔레그램에서 메시지를 보내면 바로 코칭이 시작돼요.`,
+    linked: (u: string) => `텔레그램${u ? ` @${u}` : ""}에 연결돼 있어요. 텔레그램에서 메시지를 보내면 바로 코칭이 시작돼요.`,
     unlink: "연결 해제",
     preparing: "텔레그램 코칭을 준비하고 있어요. 곧 연결할 수 있어요.",
     connecting: "연결 준비 중...",
-    connect: "✈️ 텔레그램으로 코칭받기",
+    connect: "텔레그램으로 코칭받기",
     connectHint: "텔레그램이 열리면 시작(Start)을 눌러 주세요. 그 뒤로는 메신저에서 바로 코칭해요.",
     notConfigured: "텔레그램 봇이 아직 설정되지 않았어요.",
     linkFailed: "텔레그램 연결을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.",
@@ -287,7 +293,7 @@ export type Dict = typeof ko;
 
 const en: Dict = {
   langName: "English",
-  nav: { call: "Voice", summary: "Summary", goals: "Goals", principles: "Principles", plan: "Plan", settings: "Settings", signOut: "Sign out" },
+  nav: { home: "Home", call: "Voice", summary: "Summary", goals: "Goals", principles: "Principles", plan: "Plan", settings: "Settings", signOut: "Sign out", menu: "Menu", login: "Sign in" },
   common: {
     save: "Save",
     saving: "Saving...",
@@ -334,6 +340,9 @@ const en: Dict = {
     currentPh: "Now (e.g. $25k)",
     targetPh: "Target (e.g. $80k)",
     deadline: "Deadline",
+    currentLabel: "Now",
+    targetLabel: "Target",
+    weekTargetLabel: "Weekly target",
     weekTitle: "This week's goal",
     weekHint: "One result you can verify this week that moves you one step closer to the ultimate goal.",
     weekPh: "e.g. Pitch a reorder to 20 past customers and close 5",
@@ -343,6 +352,9 @@ const en: Dict = {
     tip: "It's fine if the numbers aren't exact yet. You'll sharpen them in coaching, and Coach Sam updates them automatically.",
     wizard: {
       back: "Back",
+      exit: "Exit",
+      home: "Dashboard",
+      manualQ: "Tell us about your company",
       next: "Next",
       skip: "Skip",
       nameQ: "What should your coach call you?",
@@ -432,7 +444,7 @@ const en: Dict = {
   actions: { markDone: "Mark done", undo: "Undo", drop: "Drop" },
   milestone: {
     empty: "No milestones yet.",
-    achieved: "Achieved 🎉",
+    achieved: "Achieved",
     pause: "Pause",
     add: "+ Add milestone",
     addBtn: "Add goal",
@@ -473,11 +485,11 @@ const en: Dict = {
     styleLead: "You can also change it anytime on Telegram with /style.",
   },
   telegram: {
-    linked: (u) => `✅ Connected to Telegram${u ? ` @${u}` : ""}. Send a message there to start coaching.`,
+    linked: (u) => `Connected to Telegram${u ? ` @${u}` : ""}. Send a message there to start coaching.`,
     unlink: "Disconnect",
     preparing: "Telegram coaching is being set up. You'll be able to connect soon.",
     connecting: "Preparing...",
-    connect: "✈️ Get coached on Telegram",
+    connect: "Get coached on Telegram",
     connectHint: "When Telegram opens, tap Start. After that, coaching happens right in the messenger.",
     notConfigured: "The Telegram bot isn't set up yet.",
     linkFailed: "Couldn't prepare the Telegram link. Please try again shortly.",
