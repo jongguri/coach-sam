@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><body><script>
+const names=['coach-sam-a-4x5.png','coach-sam-a-1x1.png','coach-sam-b-4x5.png','coach-sam-b-1x1.png','coach-sam-c-4x5.png','coach-sam-c-1x1.png'];
+window.addEventListener('message',async e=>{
+ if(e.data!=='cs-get')return;
+ for(const n of names){const b=await (await fetch(n)).arrayBuffer(); e.source.postMessage({cs:1,name:n,buf:b},'*',[b]);}
+ e.source.postMessage({cs:1,done:true},'*');
+});
+</script>relay</body></html>
