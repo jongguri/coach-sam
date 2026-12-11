@@ -5,7 +5,9 @@ const ko = {
   plan: {
     kicker: "목표까지 가는 길",
     title: "목표에 닿는 4가지 플랜이에요",
-    lead: "대표님의 목표와 사업 정보를 보고 서로 다른 방향의 길을 만들었어요. 가장 끌리는 하나를 고르면 그 길을 함께 갈 코치를 바로 배정해 드려요.",
+    lead: "가장 끌리는 길 하나를 고르면 코치를 바로 배정해 드려요.",
+    pick: "끌리는 플랜 하나를 눌러 주세요",
+    details: (t: string) => `${t} 단계 보기`,
     loading: "목표를 보고 4가지 플랜을 만들고 있어요",
     loadingSub: "보통 10~20초 걸려요.",
     error: "플랜을 만들지 못했어요. 잠시 후 다시 시도해 주세요.",
@@ -54,7 +56,9 @@ const en: OnboardDict = {
   plan: {
     kicker: "Your path to the goal",
     title: "Four plans to reach your goal",
-    lead: "We looked at your goal and business and drafted four different paths. Pick the one that pulls you most and we'll assign a coach to walk it with you.",
+    lead: "Pick the path that pulls you most. We'll assign a coach right away.",
+    pick: "Tap the plan that pulls you most",
+    details: (t) => `See the steps for ${t}`,
     loading: "Drafting four plans from your goal",
     loadingSub: "This usually takes 10 to 20 seconds.",
     error: "We couldn't draft the plans. Please try again shortly.",

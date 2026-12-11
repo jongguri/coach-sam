@@ -10,7 +10,7 @@ import { isLocale, LOCALE_COOKIE, t } from "@/lib/i18n";
 import { setUltimateGoal, setWeeklyGoal } from "@/lib/coach/engine";
 import { isWeeklyStatus } from "@/lib/goals";
 import { PENDING_GOAL_COOKIE } from "@/lib/pending-goal";
-import { lookupBusiness, type BusinessInfo } from "@/lib/business-lookup";
+import { lookupBusiness, readAnalysis, type BusinessInfo } from "@/lib/business-lookup";
 import type { Locale } from "@/lib/types";
 
 async function requireUser() {
@@ -116,6 +116,8 @@ export async function saveGoalLadder(formData: FormData) {
   if (text("display_name")) profilePatch.display_name = text("display_name");
   if (text("industry")) profilePatch.industry = text("industry");
   if (text("business_name")) profilePatch.business_name = text("business_name");
+  const analysis = readAnalysis(text("business_analysis"));
+  if (analysis) profilePatch.business_analysis = analysis;
   if (Object.keys(profilePatch).length) {
     await supabase.from("profiles").upsert({ id: user.id, ...profilePatch, updated_at: new Date().toISOString() });
   }

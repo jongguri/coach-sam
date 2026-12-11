@@ -1,4 +1,5 @@
 import { findCoach } from "@/lib/coaches";
+import { analysisLines, readAnalysis } from "@/lib/business-lookup";
 import { isPlan } from "@/lib/plans";
 import type { ActionItem, ClientSummary, CoachingSession, CoachStyle, Goal, Locale, Profile } from "@/lib/types";
 import type { GoalLadder } from "@/lib/goals";
@@ -146,6 +147,11 @@ export function buildContextBlock(ctx: CoachContext, sessionStartedAt: string) {
     for (const [k, v] of filled) lines.push(`- ${k}: ${v}`);
   }
   if (p.about_me) lines.push(`- 코치가 알아두면 좋은 것:\n${p.about_me}`);
+  const analysis = analysisLines(readAnalysis(p.business_analysis));
+  if (analysis.length) {
+    lines.push(`\n# 사업 분석 (온보딩 때 홈페이지·웹 검색으로 정리, 대표 확인 전 추정 포함)`);
+    for (const l of analysis) lines.push(`- ${l}`);
+  }
 
   if (isPlan(p.plan)) {
     lines.push(`\n# 대표가 고른 플랜 (온보딩에서 4가지 중 선택, 대표가 다듬어 갈 출발점)`);

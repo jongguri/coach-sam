@@ -20,6 +20,8 @@ export type Profile = {
   plan_options?: unknown;
   plan?: unknown;
   coach_id?: string | null;
+  /** 온보딩 사업 분석 (migration 0008, src/lib/business-lookup.ts BusinessAnalysis) */
+  business_analysis?: unknown;
 };
 
 export type GoalCategory = "revenue" | "margin" | "customers" | "growth" | "team" | "other";
