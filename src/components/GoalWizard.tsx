@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { findBusiness, saveGoalLadder, signOut } from "@/app/actions";
 import { Wordmark } from "@/components/Wordmark";
 import type { Dict } from "@/lib/i18n";
+import type { BusinessAnalysis } from "@/lib/business-lookup";
 import type { Locale } from "@/lib/types";
 
 type Values = {
@@ -52,6 +53,7 @@ export function GoalWizard({
   const [v, setV] = useState<Values>(initial);
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ website: string; ok: boolean; manual: boolean } | null>(null);
+  const [analysis, setAnalysis] = useState<BusinessAnalysis | null>(null);
   const [error, setError] = useState("");
   const [looking, startLookup] = useTransition();
   const stage = useRef<HTMLDivElement>(null);
@@ -105,12 +107,14 @@ export function GoalWizard({
         industry: r?.industry || p.industry,
       }));
       setFound({ website: r?.website ?? "", ok: Boolean(r?.industry), manual: false });
+      setAnalysis(r?.analysis ?? null);
       go(STEPS.indexOf("confirm"));
     });
   }
 
   function manual() {
     setFound({ website: "", ok: false, manual: true });
+    setAnalysis(null);
     go(STEPS.indexOf("confirm"));
   }
 
@@ -155,6 +159,7 @@ export function GoalWizard({
     >
       <input type="hidden" name="welcome" value="1" />
       {fromGoalId && <input type="hidden" name="from_goal_id" value={fromGoalId} />}
+      {analysis && <input type="hidden" name="business_analysis" value={JSON.stringify(analysis)} />}
       {(Object.keys(v) as (keyof Values)[]).map((k) => (
         <input key={k} type="hidden" name={k} value={v[k]} />
       ))}
@@ -233,14 +238,15 @@ export function GoalWizard({
                 </label>
                 <label className="mt-7 block">
                   <span className="wz-label">{w.industryLabel}</span>
-                  <textarea value={v.industry} onChange={set("industry")} placeholder={g.bizPh} rows={2} className="wz-input resize-none" enterKeyHint="next" />
+                  <AutoTextarea value={v.industry} onChange={set("industry")} placeholder={g.bizPh} className="wz-input resize-none" enterKeyHint="next" />
                 </label>
+                {analysis && <AnalysisView a={analysis} t={w.analysis} />}
               </Q>
             )}
 
             {id === "goal" && (
               <Q title={w.goalQ} hint={g.ultimateHint}>
-                <textarea value={v.ultimate_title} onChange={set("ultimate_title")} placeholder={g.ultimatePh} rows={2} className="wz-input resize-none" enterKeyHint="next" />
+                <AutoTextarea value={v.ultimate_title} onChange={set("ultimate_title")} placeholder={g.ultimatePh} className="wz-input resize-none" enterKeyHint="next" />
               </Q>
             )}
 
@@ -252,7 +258,7 @@ export function GoalWizard({
 
             {id === "week" && (
               <Q title={w.weekQ} hint={g.weekHint} kicker={weekLabel}>
-                <textarea value={v.week_title} onChange={set("week_title")} placeholder={g.weekPh} rows={2} className="wz-input resize-none" enterKeyHint="done" />
+                <AutoTextarea value={v.week_title} onChange={set("week_title")} placeholder={g.weekPh} className="wz-input resize-none" enterKeyHint="done" />
                 <input value={v.week_target} onChange={set("week_target")} placeholder={g.weekTargetPh} className="wz-input wz-sm mt-6" enterKeyHint="done" />
               </Q>
             )}
@@ -391,5 +397,91 @@ function Submit({ label, pending: pendingLabel }: { label: string; pending: stri
     <button className="btn-primary w-full disabled:opacity-60" disabled={pending}>
       {pending ? pendingLabel : label}
     </button>
+  );
+}
+
+/** 글이 길어지면 칸 안에서 스크롤하지 않고 칸이 아래로 늘어나요. */
+export function AutoTextarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [props.value]);
+  return <textarea ref={ref} rows={1} {...props} className={`${props.className ?? ""} overflow-hidden`} />;
+}
+
+/** 찾은 사업을 항목별로 나눠 보여줘요. 찾지 못한 항목은 줄째 빼요. */
+export function AnalysisView({ a, t }: { a: BusinessAnalysis; t: Dict["goals"]["wizard"]["analysis"] }) {
+  const rows: [string, ReactNode][] = [];
+  if (a.category) rows.push([t.category, <span key="c" className="inline-block rounded-full bg-soft px-2.5 py-1 text-[13px]">{a.category}</span>]);
+  if (a.value_prop) rows.push([t.valueProp, <span key="v" className="font-display text-[1.05rem] leading-snug font-semibold">{a.value_prop}</span>]);
+  if (a.customers) rows.push([t.customers, a.customers]);
+  if (a.revenue_model) rows.push([t.revenueModel, a.revenue_model]);
+  if (a.strengths.length)
+    rows.push([
+      t.strengths,
+      <ul key="s" className="space-y-1">
+        {a.strengths.map((x) => (
+          <li key={x} className="flex gap-2">
+            <span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-brass" />
+            {x}
+          </li>
+        ))}
+      </ul>,
+    ]);
+  if (a.competitors.length)
+    rows.push([
+      t.competitors,
+      <ul key="k" className="flex flex-wrap gap-2">
+        {a.competitors.map((c) => {
+          const host = c.website.replace(/^https?:\/\/(www\.)?/, "");
+          return (
+            <li key={c.website}>
+              <a href={c.website} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-2 rounded-full border border-line py-1 pr-3 pl-1 text-[13px] hover:border-ink">
+                {/* 경쟁사 로고: 사이트 아이콘(파비콘). 못 불러오면 이름 첫 글자 */}
+                <Logo host={host} name={c.name} />
+                {c.name}
+              </a>
+            </li>
+          );
+        })}
+      </ul>,
+    ]);
+  if (!rows.length) return null;
+  return (
+    <section className="mt-9 border-t border-line pt-6">
+      <p className="text-xs tracking-[0.16em] text-brand uppercase">{t.title}</p>
+      <dl className="mt-4 space-y-4">
+        {rows.map(([k, v]) => (
+          <div key={k} className="grid gap-1 sm:grid-cols-[8.5rem_1fr] sm:gap-4">
+            <dt className="text-[12px] tracking-[0.06em] text-mute">{k}</dt>
+            <dd className="text-[15px] leading-relaxed text-ink">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-5 text-xs text-mute">{t.note}</p>
+    </section>
+  );
+}
+
+function Logo({ host, name }: { host: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-soft text-[11px] font-semibold">{name.slice(0, 1).toUpperCase()}</span>;
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`}
+      alt=""
+      width={24}
+      height={24}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="h-6 w-6 rounded-full bg-white object-contain p-0.5"
+    />
   );
 }

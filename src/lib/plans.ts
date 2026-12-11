@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parseJson } from "@/lib/coach/anthropic";
 import { TRACKS, type Track } from "@/lib/coaches";
+import { analysisLines, readAnalysis } from "@/lib/business-lookup";
 import type { GoalLadder } from "@/lib/goals";
 import type { Locale, Profile } from "@/lib/types";
 
@@ -27,6 +28,7 @@ export function planInput(profile: Profile, ladder: GoalLadder, locale: Locale) 
     `답할 언어: ${locale === "en" ? "English" : "한국어"}`,
     `회사/브랜드: ${profile.business_name ?? "(모름)"}`,
     `하는 일: ${profile.industry ?? "(모름)"}`,
+    ...analysisLines(readAnalysis(profile.business_analysis)),
     `최종 사업 목표: ${u?.title ?? ""}`,
     u?.metric ? `지표: ${u.metric}` : "",
     u?.current_value ? `현재: ${u.current_value}` : "",
