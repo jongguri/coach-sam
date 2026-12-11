@@ -136,8 +136,8 @@ function Hero({ locale }: { locale: Locale }) {
           className="font-display animate-rise mt-8 max-w-[15ch] text-[2.4rem] leading-[1.16] font-bold tracking-[-0.05em] text-balance min-[400px]:text-[2.7rem] sm:max-w-none sm:text-[4rem] lg:text-[4.75rem]"
           style={{ animationDelay: "120ms" }}
         >
-          {d.hero.title1}
-          <br className="hidden sm:block" /> {d.hero.title2}
+          <span className="block">{d.hero.title1}</span>
+          <span className="block">{d.hero.title2}</span>
         </h1>
         <p
           className="animate-rise mt-7 max-w-[36rem] text-[16px] leading-[1.85] font-light text-paper/70 sm:text-[17px]"
