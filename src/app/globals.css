@@ -207,3 +207,24 @@ body {
     @apply mb-3 block text-[0.95rem] font-semibold text-ink;
   }
 }
+
+/* 창업가 띠 (LegendsMarquee) */
+@keyframes lg-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.lg-track {
+  animation: lg-scroll linear infinite;
+}
+.lg-track:hover {
+  animation-play-state: paused;
+}
+.lg-mask {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-track {
+    animation: none;
+  }
+}

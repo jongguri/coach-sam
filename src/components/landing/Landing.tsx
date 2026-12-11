@@ -8,6 +8,8 @@ import { LocaleSwitch } from "./LocaleSwitch";
 import { GoalStart } from "./GoalStart";
 import { MobileMenu } from "./MobileMenu";
 import { Reveal } from "./Reveal";
+import { LegendsMarquee } from "@/components/landing/LegendsMarquee";
+import { LEGENDS } from "@/lib/legends";
 import { Sunrise } from "./Sunrise";
 import { Wordmark } from "@/components/Wordmark";
 
@@ -145,6 +147,8 @@ function Hero({ locale }: { locale: Locale }) {
         >
           {d.hero.lead}
         </p>
+        {/* 폰에서는 첫 화면에 보이도록 설명 바로 아래에 띠를 둬요. */}
+        <LegendsMarquee legends={LEGENDS} locale={locale} caption={d.hero.legendsCaption} className="animate-rise -mx-6 mt-9 w-[calc(100%+3rem)] sm:hidden" />
         <div className="animate-rise mt-11 flex w-full flex-col items-center" style={{ animationDelay: "360ms" }}>
           <GoalStart label={d.hero.inputLabel} placeholder={d.hero.inputPh} cta={d.hero.inputCta} note={d.hero.inputNote} />
           <Link
@@ -155,10 +159,16 @@ function Hero({ locale }: { locale: Locale }) {
           </Link>
         </div>
       </div>
-      <div className={`${wrap} absolute inset-x-0 bottom-0 flex justify-between gap-6 pb-7 text-[12px] text-paper/55`}>
-        <span>{d.hero.points[0]}</span>
-        <span>{d.hero.points[2]}</span>
-      </div>
+      {LEGENDS.length > 0 ? (
+        <div className="absolute inset-x-0 bottom-0 hidden pb-7 sm:block">
+          <LegendsMarquee legends={LEGENDS} locale={locale} caption={d.hero.legendsCaption} />
+        </div>
+      ) : (
+        <div className={`${wrap} absolute inset-x-0 bottom-0 flex justify-between gap-6 pb-7 text-[12px] text-paper/55`}>
+          <span>{d.hero.points[0]}</span>
+          <span>{d.hero.points[2]}</span>
+        </div>
+      )}
     </section>
   );
 }
