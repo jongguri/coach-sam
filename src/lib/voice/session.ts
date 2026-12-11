@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadCoachContext } from "@/lib/coach/context";
 import { buildSystem, KICKOFF_VOICE } from "@/lib/coach/prompt";
+import { findCoach } from "@/lib/coaches";
 import { wrapSession } from "@/lib/coach/wrap";
 import type { CoachingSession, Profile } from "@/lib/types";
 
@@ -62,6 +63,7 @@ export async function createVideoSession(db: SupabaseClient, profile: Pick<Profi
  */
 export async function voiceStartPayload(db: SupabaseClient, session: CoachingSession & { user_id: string }) {
   const ctx = await loadCoachContext(db, session.user_id, session);
+  const coach = findCoach(ctx.profile.coach_id);
   const system = buildSystem(ctx, session.started_at, "voice")
     .map((b) => b.text)
     .join("\n\n");
@@ -71,5 +73,8 @@ export async function voiceStartPayload(db: SupabaseClient, session: CoachingSes
     display_name: ctx.profile.display_name ?? null,
     system,
     kickoff: KICKOFF_VOICE,
+    // 배정된 실제 코치의 AI 분신: 그 코치의 목소리를 쓰고, 다른 사람 얼굴(기본 아바타)은 띄우지 않아요.
+    coach: coach ? { id: coach.id, name: coach.name[ctx.locale], voice_id: coach.voiceId ?? null } : null,
+    avatar: !coach,
   };
 }

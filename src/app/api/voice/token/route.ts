@@ -3,6 +3,8 @@ import { getUser } from "@/lib/supabase/server";
 import { getAdmin } from "@/lib/supabase/admin";
 import { livekitConfig, VOICE_AGENT_NAME, voiceConfigured } from "@/lib/voice/config";
 import { createVideoSession, wrapLeftoverVideoSessions } from "@/lib/voice/session";
+import { latestSubscription } from "@/lib/billing/subscription";
+import { isPaidStatus, TRIAL_CALLS } from "@/lib/billing/plans";
 import type { Profile } from "@/lib/types";
 
 export const maxDuration = 300;
@@ -17,6 +19,17 @@ export async function POST() {
   const db = getAdmin();
   const { data: profile } = await db.from("profiles").select("id, coach_style, display_name").eq("id", user.id).single();
   if (!profile) return Response.json({ error: "no_profile" }, { status: 400 });
+
+  // 구독 전에는 무료 체험 콜(1분씩)만 몇 번 열어줘요. 화면이 1분 뒤 통화를 멈추고 결제를 안내해요.
+  const sub = await latestSubscription(db, user.id);
+  if (!isPaidStatus(sub?.status)) {
+    const { count } = await db
+      .from("coaching_sessions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("channel", "video");
+    if ((count ?? 0) >= TRIAL_CALLS) return Response.json({ error: "trial_used" }, { status: 402 });
+  }
 
   // 이전 통화가 정리되지 않고 남아 있으면 먼저 정리해요(장기 기억이 최신이어야 새 통화의 코치가 기억해요).
   await wrapLeftoverVideoSessions(db, user.id);

@@ -101,6 +101,9 @@ async def entrypoint(ctx: JobContext) -> None:
     start = await api("start", {"session_id": session_id})
     locale = start.get("locale") or "ko"
     lang = "en" if locale == "en" else "ko"
+    # 배정된 실제 코치(AI 분신)가 있으면 그 코치의 목소리를 써요. 없으면 기본 목소리.
+    coach = start.get("coach") or {}
+    voice_id = coach.get("voice_id") or ELEVEN_VOICE_ID
 
     session = AgentSession(
         vad=ctx.proc.userdata["vad"],
@@ -115,7 +118,7 @@ async def entrypoint(ctx: JobContext) -> None:
         tts=elevenlabs.TTS(
             model=ELEVEN_MODEL,
             language=lang,
-            **({"voice_id": ELEVEN_VOICE_ID} if ELEVEN_VOICE_ID else {}),
+            **({"voice_id": voice_id} if voice_id else {}),
         ),
         turn_handling={
             # 한국어 포함 다국어 턴 감지: "잠깐 멈춤"과 "말이 끝남"을 구분해요.
@@ -164,7 +167,8 @@ async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
 
     # 2단계(아바타): SIMLI_API_KEY 와 SIMLI_FACE_ID 가 있으면 얼굴 영상을 붙여요.
-    if os.environ.get("SIMLI_API_KEY") and os.environ.get("SIMLI_FACE_ID"):
+    # 배정된 코치가 있으면 웹이 그 코치 사진을 보여주므로, 다른 사람 얼굴인 기본 아바타는 띄우지 않아요(avatar=false).
+    if start.get("avatar", True) and os.environ.get("SIMLI_API_KEY") and os.environ.get("SIMLI_FACE_ID"):
         from livekit.plugins import simli
 
         avatar = simli.AvatarSession(

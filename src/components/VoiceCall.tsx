@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BarVisualizer,
   LiveKitRoom,
@@ -15,13 +15,31 @@ import {
   useVoiceAssistant,
 } from "@livekit/components-react";
 import { t } from "@/lib/i18n";
+import { to } from "@/lib/i18n-onboard";
+import { TrialPaywall } from "@/components/TrialPaywall";
 import type { Locale } from "@/lib/types";
 
 type Conn = { serverUrl: string; token: string };
 type Phase = "idle" | "connecting" | "live" | "ended";
+type CoachView = { name: string; photo: string } | null;
+type PayPalConf = { clientId: string; sdkUrl: string } | null;
 
-export function VoiceCall({ locale }: { locale: Locale }) {
+export function VoiceCall({
+  locale,
+  coach = null,
+  trialSeconds = null,
+  paypal = null,
+}: {
+  locale: Locale;
+  /** 배정된 실제 코치(AI 분신). 없으면 기본 Coach Sam */
+  coach?: CoachView;
+  /** 구독 전 무료 체험 길이(초). null 이면 제한 없음 */
+  trialSeconds?: number | null;
+  paypal?: PayPalConf;
+}) {
   const d = t(locale).call;
+  const o = to(locale).trial;
+  const [trialUsed, setTrialUsed] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [conn, setConn] = useState<Conn | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +49,11 @@ export function VoiceCall({ locale }: { locale: Locale }) {
     setPhase("connecting");
     try {
       const res = await fetch("/api/voice/token", { method: "POST" });
+      if (res.status === 402) {
+        setTrialUsed(true);
+        setPhase("idle");
+        return;
+      }
       if (!res.ok) throw new Error(String(res.status));
       const j = (await res.json()) as { server_url: string; token: string };
       setConn({ serverUrl: j.server_url, token: j.token });
@@ -57,13 +80,25 @@ export function VoiceCall({ locale }: { locale: Locale }) {
   if (phase !== "live" || !conn) {
     return (
       <section className="card space-y-4 text-center">
-        <CoachFace />
-        <p className="text-sm text-sub">{d.micHint}</p>
-        <button className="btn-primary" disabled={phase === "connecting"} onClick={start}>
-          {phase === "connecting" ? d.connecting : d.start}
-        </button>
+        <CoachFace coach={coach} />
+        {trialSeconds && !trialUsed && (
+          <p className="mx-auto w-fit rounded-full border border-brass px-3 py-1 text-xs font-semibold text-brand">{o.badge}</p>
+        )}
+        {trialUsed ? (
+          <div className="space-y-3">
+            <p className="text-sub">{o.used}</p>
+            <Link href="/billing" className="btn-primary inline-block">{o.billingLink}</Link>
+          </div>
+        ) : (
+          <>
+            <p className="text-sm text-sub">{d.micHint}</p>
+            <button className="btn-primary" disabled={phase === "connecting"} onClick={start}>
+              {phase === "connecting" ? d.connecting : d.start}
+            </button>
+          </>
+        )}
         {error && <p className="text-sm text-red-600">{error}</p>}
-        <p className="text-xs text-mute">{d.aiNotice}</p>
+        <AiNotice locale={locale} coach={coach} />
       </section>
     );
   }
@@ -83,43 +118,88 @@ export function VoiceCall({ locale }: { locale: Locale }) {
         console.error(e);
         setError(d.error);
       }}
-      className="card space-y-4"
+      className="card relative space-y-4 overflow-hidden"
     >
-      <InCall locale={locale} />
-      <RoomAudioRenderer />
+      <InCall locale={locale} coach={coach} trialSeconds={trialSeconds} paypal={paypal} />
     </LiveKitRoom>
   );
 }
 
-function CoachFace({ speaking = false }: { speaking?: boolean }) {
+function CoachFace({ speaking = false, coach = null }: { speaking?: boolean; coach?: CoachView }) {
   return (
-    <div className="flex justify-center">
+    <div className="flex flex-col items-center gap-2">
       <Image
-        src="/coach-sam-avatar.jpg"
-        alt="Coach Sam"
+        src={coach?.photo ?? "/coach-sam-avatar.jpg"}
+        alt={coach?.name ?? "Coach Sam"}
         width={160}
         height={160}
         priority
-        className={`rounded-full transition-shadow ${speaking ? "shadow-[0_0_0_6px_rgba(49,130,246,0.35)]" : ""}`}
+        className={`h-40 w-40 rounded-full object-cover transition-shadow ${speaking ? "shadow-[0_0_0_6px_rgba(201,162,106,0.45)]" : ""}`}
       />
+      {coach && <p className="font-display text-lg font-bold">{coach.name}</p>}
     </div>
   );
 }
 
-function InCall({ locale }: { locale: Locale }) {
+function AiNotice({ locale, coach }: { locale: Locale; coach: CoachView }) {
   const d = t(locale).call;
+  return <p className="text-center text-xs text-mute">{coach ? `${to(locale).coach.twinNote(coach.name)} ${d.privacy}` : d.aiNotice}</p>;
+}
+
+function InCall({
+  locale,
+  coach,
+  trialSeconds,
+  paypal,
+}: {
+  locale: Locale;
+  coach: CoachView;
+  trialSeconds: number | null;
+  paypal: PayPalConf;
+}) {
+  const d = t(locale).call;
+  const o = to(locale).trial;
   const room = useRoomContext();
-  const { state, audioTrack, videoTrack } = useVoiceAssistant();
+  const { state, audioTrack, videoTrack, agent } = useVoiceAssistant();
   const { localParticipant, isMicrophoneEnabled } = useLocalParticipant();
   const transcriptions = useTranscriptions();
   const lines = transcriptions.slice(-6);
+  // 무료 체험: 코치가 들어온 순간부터 초를 세고, 끝나면 마이크와 코치 소리를 멈추고 결제를 안내해요.
+  const [limit, setLimit] = useState(trialSeconds);
+  const [elapsed, setElapsed] = useState(0);
+  const joined = Boolean(agent);
+  const paused = limit !== null && elapsed >= limit;
+
+  useEffect(() => {
+    if (!joined || limit === null || paused) return;
+    const id = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(id);
+  }, [joined, limit, paused]);
+
+  useEffect(() => {
+    if (paused) localParticipant.setMicrophoneEnabled(false).catch(() => {});
+  }, [paused, localParticipant]);
+
+  function resume() {
+    setLimit(null);
+    localParticipant.setMicrophoneEnabled(true).catch(() => {});
+  }
+
+  const name = coach?.name ?? "Coach Sam";
 
   return (
     <>
-      {videoTrack ? (
+      <RoomAudioRenderer muted={paused} />
+      {limit !== null && joined && !paused && (
+        <p className="mx-auto w-fit rounded-full border border-brass px-3 py-1 text-xs font-semibold text-brand tabular-nums" aria-live="off">
+          {o.left(Math.max(0, limit - elapsed))}
+        </p>
+      )}
+      {/* 배정된 코치가 있으면 그 코치의 사진을 보여줘요(기본 아바타 영상은 다른 얼굴이라 쓰지 않아요). */}
+      {videoTrack && !coach ? (
         <VideoTrack trackRef={videoTrack} className="mx-auto aspect-square w-full max-w-sm rounded-2xl object-cover" />
       ) : (
-        <CoachFace speaking={state === "speaking"} />
+        <CoachFace speaking={state === "speaking" && !paused} coach={coach} />
       )}
       <div className="flex flex-col items-center gap-2">
         <BarVisualizer state={state} trackRef={audioTrack} barCount={5} className="h-10 w-32" />
@@ -131,7 +211,7 @@ function InCall({ locale }: { locale: Locale }) {
           const mine = l.participantInfo.identity === localParticipant.identity;
           return (
             <p key={l.streamInfo.id} className={mine ? "text-ink" : "text-brand-dark"}>
-              <span className="mr-1 font-semibold">{mine ? d.you : d.coach}</span>
+              <span className="mr-1 font-semibold">{mine ? d.you : name}</span>
               {l.text}
             </p>
           );
@@ -147,7 +227,11 @@ function InCall({ locale }: { locale: Locale }) {
         </button>
       </div>
       <StartAudio label={d.enableAudio} className="btn-ghost mx-auto block" />
-      <p className="text-center text-xs text-mute">{d.aiNotice}</p>
+      <AiNotice locale={locale} coach={coach} />
+
+      {paused && (
+        <TrialPaywall locale={locale} coach={coach} paypal={paypal} onApproved={resume} onEnd={() => room.disconnect()} />
+      )}
     </>
   );
 }
