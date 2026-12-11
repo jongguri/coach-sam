@@ -130,26 +130,27 @@ function Hero({ locale }: { locale: Locale }) {
     <section className="grain relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-wine text-paper">
       <Nav locale={locale} />
       <Sunrise className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full sm:h-[68%]" />
-      <div className={`${wrap} flex flex-1 flex-col items-center pt-32 pb-36 text-center sm:pt-40`}>
-        <div className="animate-rise">
+      <div className={`${wrap} flex flex-1 flex-col items-center pt-24 pb-12 text-center sm:pt-40 sm:pb-36`}>
+        {/* 폰에서는 제목 바로 아래에 목표 입력칸을 둬서 첫 화면에서 바로 적을 수 있게 하고, 설명은 그 아래로 내려요. */}
+        <div className="animate-rise order-1">
           <Kicker dark center>{d.hero.eyebrow}</Kicker>
         </div>
         <h1
-          className="font-display animate-rise mt-8 max-w-[15ch] text-[2.4rem] leading-[1.16] font-bold tracking-[-0.05em] text-balance min-[400px]:text-[2.7rem] sm:max-w-none sm:text-[4rem] lg:text-[4.75rem]"
+          className="font-display animate-rise order-2 mt-6 max-w-[15ch] text-[2.25rem] sm:mt-8 leading-[1.16] font-bold tracking-[-0.05em] text-balance min-[400px]:text-[2.7rem] sm:max-w-none sm:text-[4rem] lg:text-[4.75rem]"
           style={{ animationDelay: "120ms" }}
         >
           <span className="block">{d.hero.title1}</span>
           <span className="block">{d.hero.title2}</span>
         </h1>
         <p
-          className="animate-rise mt-7 max-w-[36rem] text-[16px] leading-[1.85] font-light text-paper/70 sm:text-[17px]"
+          className="animate-rise order-4 mt-9 max-w-[36rem] text-[16px] sm:order-3 sm:mt-7 leading-[1.85] font-light text-paper/70 sm:text-[17px]"
           style={{ animationDelay: "240ms" }}
         >
           {d.hero.lead}
         </p>
         {/* 폰에서는 첫 화면에 보이도록 설명 바로 아래에 띠를 둬요. */}
-        <LegendsMarquee legends={LEGENDS} locale={locale} caption={d.hero.legendsCaption} note={d.hero.legendsNote} className="animate-rise -mx-6 mt-9 w-[calc(100%+3rem)] sm:hidden" />
-        <div className="animate-rise mt-11 flex w-full flex-col items-center" style={{ animationDelay: "360ms" }}>
+        <LegendsMarquee legends={LEGENDS} locale={locale} caption={d.hero.legendsCaption} note={d.hero.legendsNote} className="animate-rise order-5 -mx-6 mt-9 w-[calc(100%+3rem)] sm:hidden" />
+        <div className="animate-rise order-3 mt-7 flex w-full flex-col items-center sm:order-5 sm:mt-11" style={{ animationDelay: "200ms" }}>
           <GoalStart label={d.hero.inputLabel} placeholder={d.hero.inputPh} cta={d.hero.inputCta} note={d.hero.inputNote} />
           <Link
             href="/principles"
