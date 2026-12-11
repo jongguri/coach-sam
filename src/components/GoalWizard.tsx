@@ -157,7 +157,7 @@ export function GoalWizard({
       </div>
 
       {/* 가운데: 질문 하나 */}
-      <div ref={stage} key={looking ? "looking" : id} className={`mx-auto w-full max-w-xl flex-1 px-6 pt-[9vh] sm:pt-[14vh] ${dir === "next" ? "step-next" : "step-prev"}`}>
+      <div ref={stage} key={looking ? "looking" : id} className={`mx-auto w-full max-w-xl flex-1 px-6 pt-[6vh] pb-6 sm:pt-[14vh] ${dir === "next" ? "step-next" : "step-prev"}`}>
         {looking ? (
           <Looking label={w.finding} query={query} />
         ) : (

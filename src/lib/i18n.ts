@@ -368,9 +368,9 @@ const en: Dict = {
       metricOptions: ["Monthly revenue", "Operating profit", "Margin", "Customers"],
       metricOther: "Other",
       metricOtherPh: "e.g. Repeat purchase rate",
-      valuesQ: "2. Where are you now, and where do you want to be?",
-      nowLabel: "{m} now",
-      goalLabel: "Target {m}",
+      valuesQ: "2. Where are you now, and where to?",
+      nowLabel: "Now",
+      goalLabel: "Target",
       metricFallback: "Number",
       deadlineQ: "3. By when?",
       deadlineOptions: [
