@@ -77,14 +77,14 @@ export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; i
                 role="radio"
                 aria-checked={on}
                 onClick={() => setPicked(i)}
-                className={`flex h-full min-h-32 w-full flex-col rounded-[20px] border p-4 text-left transition sm:p-5 ${
+                className={`flex h-full min-h-28 w-full flex-col rounded-[20px] border p-4 text-left transition sm:p-5 ${
                   on ? "border-wine bg-wine text-paper shadow-lg" : "border-line bg-white/70 hover:border-ink/40"
                 }`}
               >
                 <span className={`text-[0.68rem] tracking-[0.12em] uppercase ${on ? "text-brass" : "text-brand"}`}>
                   {String(i + 1).padStart(2, "0")} · {methodName(p.method, locale)}
                 </span>
-                <span className="font-display mt-2.5 text-[0.98rem] leading-snug font-bold sm:text-lg">{p.question}</span>
+                <span className="font-display mt-2.5 text-[1.08rem] leading-snug font-bold sm:text-xl">{p.question}</span>
               </button>
             </li>
           );
