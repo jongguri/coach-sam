@@ -5,17 +5,18 @@ import { useEffect, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { choosePlan, getOrCreatePlans, regeneratePlans } from "./actions";
 import { to } from "@/lib/i18n-onboard";
-import type { Plan } from "@/lib/plans";
+import { methodName } from "@/lib/methods";
+import type { PlanSet } from "@/lib/plans";
 import type { Locale } from "@/lib/types";
 
-export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; initial: Plan[] | null; chosenIndex: number }) {
+export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; initial: PlanSet | null; chosenIndex: number }) {
   const d = to(locale).plan;
-  const [plans, setPlans] = useState<Plan[] | null>(initial);
+  const [plans, setPlans] = useState<PlanSet | null>(initial);
   const [failed, setFailed] = useState(false);
   const [picked, setPicked] = useState(chosenIndex);
   const [pending, start] = useTransition();
 
-  function load(fn: () => Promise<Plan[] | null>) {
+  function load(fn: () => Promise<PlanSet | null>) {
     setFailed(false);
     setPicked(-1);
     start(async () => {
@@ -58,15 +59,19 @@ export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; i
     );
   }
 
-  const sel = picked >= 0 ? plans[picked] : null;
+  const sel = picked >= 0 ? plans.plans[picked] : null;
 
   return (
     <div className="mt-8">
+      <p className="mb-5 border-l-2 border-brass pl-3 text-[0.95rem] leading-relaxed text-ink">
+        <span className="mr-1.5 text-xs tracking-[0.14em] text-brand uppercase">{d.diagnosis}</span>
+        {plans.diagnosis}
+      </p>
       <ul className="grid grid-cols-2 gap-3 sm:gap-4" role="radiogroup" aria-label={d.title}>
-        {plans.map((p, i) => {
+        {plans.plans.map((p, i) => {
           const on = i === picked;
           return (
-            <li key={p.track}>
+            <li key={p.method}>
               <button
                 type="button"
                 role="radio"
@@ -76,13 +81,10 @@ export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; i
                   on ? "border-wine bg-wine text-paper shadow-lg" : "border-line bg-white/70 hover:border-ink/40"
                 }`}
               >
-                <span className={`text-[0.68rem] tracking-[0.14em] uppercase ${on ? "text-brass" : "text-brand"}`}>
-                  {String(i + 1).padStart(2, "0")} · {d.tracks[p.track]}
+                <span className={`text-[0.68rem] tracking-[0.12em] uppercase ${on ? "text-brass" : "text-brand"}`}>
+                  {String(i + 1).padStart(2, "0")} · {methodName(p.method, locale)}
                 </span>
-                <span className="font-display mt-2 text-[1.05rem] leading-snug font-bold sm:text-xl">{p.title}</span>
-                <span className={`mt-1.5 line-clamp-3 text-[0.8rem] leading-snug sm:text-sm ${on ? "text-paper/80" : "text-sub"}`}>
-                  {p.summary}
-                </span>
+                <span className="font-display mt-2.5 text-[0.98rem] leading-snug font-bold sm:text-lg">{p.question}</span>
               </button>
             </li>
           );
@@ -90,21 +92,14 @@ export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; i
       </ul>
 
       {sel ? (
-        <details className="mt-4 rounded-[20px] bg-soft px-4 py-3 text-sm sm:px-5">
-          <summary className="cursor-pointer font-semibold">{d.details(sel.title)}</summary>
-          <ol className="mt-3 space-y-1.5">
-            {sel.steps.map((s, k) => (
-              <li key={k} className="flex gap-2">
-                <span className="text-mute tabular-nums">{k + 1}.</span>
-                <span>{s}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3">
+        <div className="mt-4 rounded-[20px] bg-soft px-4 py-3.5 text-sm sm:px-5">
+          <p className="font-display text-base font-bold">{sel.title}</p>
+          <p className="mt-1 text-sub">{sel.why}</p>
+          <p className="mt-2.5">
             <span className="mr-1 font-semibold">{d.firstWeek}</span>
-            {sel.firstWeek}
+            {sel.firstMove}
           </p>
-        </details>
+        </div>
       ) : null}
 
       <div className="sticky bottom-4 z-10 mt-5">

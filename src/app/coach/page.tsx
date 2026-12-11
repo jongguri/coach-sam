@@ -8,6 +8,7 @@ import { getUser } from "@/lib/supabase/server";
 import { requestLocale } from "@/lib/locale";
 import { findCoach } from "@/lib/coaches";
 import { isPlan } from "@/lib/plans";
+import { methodName } from "@/lib/methods";
 import { to } from "@/lib/i18n-onboard";
 import { voiceConfigured } from "@/lib/voice/config";
 import type { Profile } from "@/lib/types";
@@ -46,13 +47,16 @@ async function CoachScreen() {
 
         <section className="card space-y-2">
           <p className="text-xs tracking-[0.16em] text-brand uppercase">
-            {d.plan} · {o.plan.tracks[plan.track]}
+            {d.plan} · {methodName(plan.method, locale)}
           </p>
-          <h2 className="font-display text-xl font-bold">{plan.title}</h2>
-          <p className="text-sm text-sub">{plan.summary}</p>
+          <h2 className="font-display text-xl leading-snug font-bold">{plan.question}</h2>
+          <p className="text-sm text-sub">
+            <span className="mr-1 font-semibold text-ink">{plan.title}</span>
+            {plan.why}
+          </p>
           <p className="pt-1 text-sm">
             <span className="mr-1 font-semibold">{o.plan.firstWeek}</span>
-            {plan.firstWeek}
+            {plan.firstMove}
           </p>
           <Link href="/plan" className="inline-block pt-2 text-sm text-sub underline-offset-4 hover:text-ink hover:underline">
             {d.changePlan}
