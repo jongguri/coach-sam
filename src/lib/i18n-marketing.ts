@@ -219,7 +219,7 @@ const en: MarketingDict = {
   nav: { how: "How it works", principles: "Principles", pricing: "Pricing", faq: "FAQ", login: "Log in", start: "Start free" },
   hero: {
     eyebrow: "AI business coach for founders",
-    title1: "Business coaching from legends.",
+    title1: "Business Coaching from legends.",
     title2: "Open 24/7.",
     lead: "Flat revenue, thin margins, the next stage of scale. Coach Sam draws on the principles and playbooks legendary founders shared in public, applies them to your numbers and goals, and coaches you on Telegram any time you ask.",
     legendsCaption: "Legendary founders Coach Sam learns from",
