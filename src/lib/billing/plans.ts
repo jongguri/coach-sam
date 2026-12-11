@@ -16,3 +16,7 @@ export const PAID_STATUSES = ["ACTIVE"] as const;
 export function isPaidStatus(status: string | null | undefined) {
   return status === "ACTIVE";
 }
+
+/** 구독 전 무료 체험 콜: 한 번에 몇 초, 모두 몇 번까지. */
+export const TRIAL_SECONDS = 60;
+export const TRIAL_CALLS = 3;

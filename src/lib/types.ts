@@ -16,6 +16,10 @@ export type Profile = {
   telegram_username?: string | null;
   weekly_reminder?: boolean;
   locale?: Locale;
+  /** 온보딩 뒤 만든 4가지 플랜, 고른 플랜, 배정된 코치 (migration 0007) */
+  plan_options?: unknown;
+  plan?: unknown;
+  coach_id?: string | null;
 };
 
 export type GoalCategory = "revenue" | "margin" | "customers" | "growth" | "team" | "other";

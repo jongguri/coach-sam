@@ -48,10 +48,25 @@ async function createSubscription(): Promise<{ subscriptionId: string }> {
   return { subscriptionId: data.subscriptionId };
 }
 
-export function PayPalSubscribe({ clientId, sdkUrl, locale }: { clientId: string; sdkUrl: string; locale: Locale }) {
+export function PayPalSubscribe({
+  clientId,
+  sdkUrl,
+  locale,
+  onApproved,
+}: {
+  clientId: string;
+  sdkUrl: string;
+  locale: Locale;
+  /** 결제 승인 뒤 할 일(예: 멈춘 통화 이어가기). 없으면 화면을 새로 고쳐요. */
+  onApproved?: () => void;
+}) {
   const d = tm(locale).billing;
   const router = useRouter();
   const buttonRef = useRef<HTMLElement>(null);
+  const approvedRef = useRef(onApproved);
+  useEffect(() => {
+    approvedRef.current = onApproved;
+  }, [onApproved]);
   const [state, setState] = useState<"loading" | "ready" | "notEligible" | "working">("loading");
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -77,7 +92,8 @@ export function PayPalSubscribe({ clientId, sdkUrl, locale }: { clientId: string
               body: JSON.stringify({ subscriptionId }),
             });
             setMsg(res.ok ? d.success : d.error);
-            router.refresh();
+            if (res.ok && approvedRef.current) approvedRef.current();
+            else router.refresh();
           },
           onCancel() {
             setMsg(d.canceledByUser);

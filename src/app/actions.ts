@@ -136,7 +136,8 @@ export async function saveGoalLadder(formData: FormData) {
     await setWeeklyGoal(supabase, user.id, { title: text("week_title"), target_value: opt("week_target") });
   }
   revalidatePath("/", "layout");
-  redirect(formData.get("welcome") ? "/?welcome=1" : "/?saved=1");
+  // 첫 설정을 마치면 목표에 닿는 4가지 플랜을 고르러 가요.
+  redirect(formData.get("welcome") ? "/plan" : "/?saved=1");
 }
 
 export async function saveThisWeekGoal(formData: FormData) {
