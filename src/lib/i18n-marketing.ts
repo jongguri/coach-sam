@@ -8,16 +8,16 @@ const trial = PRO_PLAN.trialDays;
 
 const ko = {
   meta: {
-    title: "Coach Sam | 창업가를 위한 AI 비즈니스 코치",
+    title: "Coach Sam | 전설적인 창업가들의 지혜로, 24시간 비즈니스 코칭",
     description:
-      "대표님의 비즈니스 목표를 실제 성과로. 매출 성장과 마진 개선을 위해 매주 코칭하고 실행을 끝까지 추적하는 AI 비즈니스 코치.",
+      "같은 벽을 먼저 넘은 창업가들이 남긴 원칙과 플레이북을 바탕으로, 대표님의 숫자와 목표에 맞춰 텔레그램에서 언제든 코칭하는 AI 비즈니스 코치.",
   },
   nav: { how: "작동 방식", principles: "코칭 원칙", pricing: "요금", faq: "FAQ", login: "로그인", start: "무료로 시작하기" },
   hero: {
     eyebrow: "창업가·대표를 위한 AI 비즈니스 코치",
-    title1: "대표님의 비즈니스 목표를",
-    title2: "실제 성과로 바꾸는 코칭",
-    lead: "매출 성장, 마진 개선, 다음 단계로의 확장. Coach Sam은 대표님이 정한 사업 목표에서 출발해 매주 코칭하고, 실행을 끝까지 추적해 숫자로 결과를 만들도록 돕는 AI 비즈니스 코치예요.",
+    title1: "전설적인 창업가들의 지혜로",
+    title2: "24시간 비즈니스 코칭",
+    lead: "매출 정체, 얇은 마진, 다음 단계로의 확장. 같은 벽을 먼저 넘은 창업가들이 공개적으로 남긴 원칙과 플레이북을 바탕으로, Coach Sam이 대표님의 숫자와 목표를 보고 텔레그램에서 언제든 코칭해요.",
     inputLabel: "대표님의 비즈니스 목표는 무엇인가요?",
     inputPh: "예: 2027년 6월까지 월 매출 1억원",
     inputCta: "무료로 코칭 시작하기",
@@ -210,16 +210,16 @@ export type MarketingDict = typeof ko;
 
 const en: MarketingDict = {
   meta: {
-    title: "Coach Sam | AI business coach for founders",
+    title: "Coach Sam | Business coaching from legends. Open 24/7.",
     description:
-      "An AI business coach for founders with revenue, margin and growth goals. Weekly coaching on Telegram that tracks your goals and follow-through.",
+      "An AI business coach built on the principles and playbooks legendary founders shared in public, applied to your numbers and goals, on Telegram any time you ask.",
   },
   nav: { how: "How it works", principles: "Principles", pricing: "Pricing", faq: "FAQ", login: "Log in", start: "Start free" },
   hero: {
     eyebrow: "AI business coach for founders",
-    title1: "Turn your business goals",
-    title2: "into real results",
-    lead: "Revenue growth, healthier margins, the next stage of scale. Coach Sam starts from the goal you set, coaches you every week and tracks your follow-through, so the numbers actually move.",
+    title1: "Business coaching from legends.",
+    title2: "Open 24/7.",
+    lead: "Flat revenue, thin margins, the next stage of scale. Coach Sam draws on the principles and playbooks legendary founders shared in public, applies them to your numbers and goals, and coaches you on Telegram any time you ask.",
     inputLabel: "What's your business goal?",
     inputPh: "e.g. $80k monthly revenue by June 2027",
     inputCta: "Start coaching free",
