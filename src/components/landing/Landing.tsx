@@ -130,7 +130,7 @@ function Hero({ locale }: { locale: Locale }) {
     <section className="grain relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-wine text-paper">
       <Nav locale={locale} />
       <Sunrise className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full sm:h-[68%]" />
-      <div className={`${wrap} flex flex-1 flex-col items-center pt-24 pb-12 text-center sm:pt-40 sm:pb-36`}>
+      <div className={`${wrap} flex flex-1 flex-col items-center pt-24 pb-12 text-center sm:pt-40 sm:pb-48`}>
         {/* 폰에서는 제목 바로 아래에 목표 입력칸을 둬서 첫 화면에서 바로 적을 수 있게 하고, 설명은 그 아래로 내려요. */}
         <div className="animate-rise order-1">
           <Kicker dark center>{d.hero.eyebrow}</Kicker>
