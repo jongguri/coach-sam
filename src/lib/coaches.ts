@@ -24,15 +24,18 @@ export type Coach = {
   style: CoachStyle;
   /** 이 코치에게 배정할 플랜 방향 */
   tracks: Track[];
-  /** 음성 콜 목소리 (ElevenLabs voice_id). 없으면 에이전트 기본 목소리 */
+  /** 음성 콜 목소리 (ElevenLabs 에서 코치 본인 목소리로 만든 voice_id). 없으면 에이전트 기본 목소리 */
   voiceId?: string;
+  /** 음성 콜 얼굴 영상 (코치 본인 사진으로 만든 Simli face_id). 없으면 사진만 보여줘요 */
+  simliFaceId?: string;
 };
 
 /** 코치 명단. 비어 있으면 플랜만 고르고 기본 Coach Sam 으로 이어져요. */
 export const COACHES: Coach[] = [];
 
+/** 배정된 코치. 아직 배정 전이면(또는 명단에서 빠졌으면) 명단의 첫 코치가 맡아요. */
 export function findCoach(id: string | null | undefined): Coach | null {
-  return COACHES.find((c) => c.id === id) ?? null;
+  return COACHES.find((c) => c.id === id) ?? COACHES[0] ?? null;
 }
 
 /** 고른 플랜 방향에 맞는 코치. 그 방향을 맡은 코치가 없으면 명단의 첫 코치. */

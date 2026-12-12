@@ -196,7 +196,7 @@ function InCall({
         </p>
       )}
       {/* 배정된 코치가 있으면 그 코치의 사진을 보여줘요(기본 아바타 영상은 다른 얼굴이라 쓰지 않아요). */}
-      {videoTrack && !coach ? (
+      {videoTrack ? (
         <VideoTrack trackRef={videoTrack} className="mx-auto aspect-square w-full max-w-sm rounded-2xl object-cover" />
       ) : (
         <CoachFace speaking={state === "speaking" && !paused} coach={coach} />
