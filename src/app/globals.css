@@ -228,3 +228,49 @@ body {
     animation: none;
   }
 }
+
+/* 코칭 원칙 페이지의 나침반 (PrinciplesCompass) */
+@keyframes pc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pc-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(2.2);
+    opacity: 0.35;
+  }
+}
+.pc-spin {
+  animation: pc-spin 120s linear infinite;
+}
+.pc-pulse {
+  animation: pc-pulse 3s ease-in-out infinite;
+}
+.pc-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sweep 1.2s var(--ease-out-quint) forwards;
+}
+.pc-node circle {
+  transition: fill 0.3s;
+}
+.pc-node:hover circle,
+.pc-node:focus-visible circle {
+  fill: #5a1a28;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-spin,
+  .pc-pulse {
+    animation: none;
+  }
+  .pc-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
