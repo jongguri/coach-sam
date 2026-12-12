@@ -168,13 +168,14 @@ async def entrypoint(ctx: JobContext) -> None:
 
     # 2단계(아바타): SIMLI_API_KEY 와 SIMLI_FACE_ID 가 있으면 얼굴 영상을 붙여요.
     # 배정된 코치가 있으면 웹이 그 코치 사진을 보여주므로, 다른 사람 얼굴인 기본 아바타는 띄우지 않아요(avatar=false).
-    if start.get("avatar", True) and os.environ.get("SIMLI_API_KEY") and os.environ.get("SIMLI_FACE_ID"):
+    face_id = coach.get("face_id") or os.environ.get("SIMLI_FACE_ID")
+    if start.get("avatar", True) and os.environ.get("SIMLI_API_KEY") and face_id:
         from livekit.plugins import simli
 
         avatar = simli.AvatarSession(
             simli_config=simli.SimliConfig(
                 api_key=os.environ["SIMLI_API_KEY"],
-                face_id=os.environ["SIMLI_FACE_ID"],
+                face_id=face_id,
             )
         )
         await avatar.start(session, room=ctx.room)
