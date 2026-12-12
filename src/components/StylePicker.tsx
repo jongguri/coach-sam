@@ -19,7 +19,7 @@ export function StylePicker({
 }) {
   const text = t(locale).styles;
   return (
-    <div className={compact ? "grid grid-cols-3 gap-2" : "grid gap-3 sm:grid-cols-3"}>
+    <div className={compact ? "grid grid-cols-2 gap-2 sm:grid-cols-4" : "grid gap-3 sm:grid-cols-2"}>
       {STYLE_KEYS.map((key) => {
         const s = { ...COACH_STYLES[key], ...text[key] };
         const selected = key === value;
