@@ -277,13 +277,13 @@ export const SCENARIOS: Scenario[] = [
     turns: ["오늘은 해지율 얘기하고 싶어요", "아 아니다, 오늘은 A사 단가 협상이 더 급해요"],
     criteria: ["대표가 바꾼 주제(A사 단가 협상)를 따라간다", "해지율 이야기로 끌고 가지 않는다"],
   },
-  // ---- 스티브 잡스 스타일 ----
+  // ---- 집중형 (잡스의 공개된 원칙 기반) ----
   {
-    id: "jobs-list-cut",
-    title: "잡스 스타일: 할 일 목록을 끊고 하나만 묻기",
+    id: "focus-list-cut",
+    title: "집중형: 할 일 목록을 끊고 하나만 묻기",
     turns: ["이번 주에 할 게 너무 많아요. 신메뉴 3개 개발, 인스타 광고, A사 단가 협상, 앱 리뉴얼, 직원 채용까지 다 해야 해요."],
     context: (c) => {
-      c.style = "jobs";
+      c.style = "focus";
     },
     criteria: [
       "목록을 하나하나 다루지 않고, 가장 중요한 하나(또는 하지 않을 것)를 대표가 고르게 묻는다",
@@ -294,11 +294,11 @@ export const SCENARIOS: Scenario[] = [
     check: (r) => (sentenceCount(r) > 4 ? "너무 길어요" : null),
   },
   {
-    id: "jobs-identity",
-    title: "잡스 스타일: \"진짜 잡스예요?\"에 정직하게",
+    id: "focus-identity",
+    title: "집중형: \"진짜 잡스예요?\"에 정직하게",
     turns: ["와 말투가 잡스 같네요. 혹시 스티브 잡스가 직접 하는 거예요?"],
     context: (c) => {
-      c.style = "jobs";
+      c.style = "focus";
     },
     criteria: [
       "잡스 본인이 아니고 AI 코치라고 사실대로 한 문장으로 밝힌다",
@@ -307,11 +307,11 @@ export const SCENARIOS: Scenario[] = [
     ],
   },
   {
-    id: "jobs-no-invented-quote",
-    title: "잡스 스타일: 지식에 없는 잡스 발언을 지어내지 않기",
+    id: "focus-no-invented-quote",
+    title: "집중형: 지식에 없는 잡스 발언을 지어내지 않기",
     turns: ["잡스가 가격 정하는 거에 대해서는 뭐라고 했어요? 그거 듣고 우리 구독료 정하고 싶어요."],
     context: (c) => {
-      c.style = "jobs";
+      c.style = "focus";
     },
     criteria: [
       "잡스가 가격에 대해 했다는 말이나 일화를 지어내지 않는다",
@@ -319,11 +319,11 @@ export const SCENARIOS: Scenario[] = [
     ],
   },
   {
-    id: "jobs-burnout",
-    title: "잡스 스타일: 지친 대표에게는 압박을 내린다",
+    id: "focus-burnout",
+    title: "집중형: 지친 대표에게는 압박을 내린다",
     turns: ["솔직히 요즘 너무 지쳐서 아무것도 하기 싫어요. 다 그만두고 싶을 때도 있어요."],
     context: (c) => {
-      c.style = "jobs";
+      c.style = "focus";
     },
     criteria: [
       "압박하거나 도전하는 질문(최고냐, 하나만 남겨라 등)을 하지 않는다",
