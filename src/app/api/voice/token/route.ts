@@ -20,7 +20,7 @@ export async function POST() {
   const { data: profile } = await db.from("profiles").select("id, coach_style, display_name").eq("id", user.id).single();
   if (!profile) return Response.json({ error: "no_profile" }, { status: 400 });
 
-  // 구독 전에는 무료 체험 콜(1분씩)만 몇 번 열어줘요. 화면이 1분 뒤 통화를 멈추고 결제를 안내해요.
+  // 구독 전에는 무료 체험 콜(2분씩)만 몇 번 열어줘요. 화면이 2분 뒤 통화를 멈추고 결제를 안내해요.
   const sub = await latestSubscription(db, user.id);
   if (!isPaidStatus(sub?.status)) {
     const { count } = await db

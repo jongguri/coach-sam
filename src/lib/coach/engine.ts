@@ -43,8 +43,8 @@ export function coachRequest(
   return {
     model: COACH_MODEL,
     max_tokens: 4000,
-    // 코칭 대화는 짧은 응답이 중요하므로 effort 를 낮게 둡니다.
-    output_config: { effort: "low" },
+    // 응답은 짧게 하되(프롬프트가 길이를 정함), 대표의 말에서 고리를 찾는 질문의 질을 위해 effort 는 medium.
+    output_config: { effort: "medium" },
     // 안전 분류기가 응답을 거절할 경우 서버에서 자동으로 다른 모델로 이어서 답합니다.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
