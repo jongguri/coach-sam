@@ -129,12 +129,12 @@ function CoachFace({ speaking = false, coach = null }: { speaking?: boolean; coa
   return (
     <div className="flex flex-col items-center gap-2">
       <Image
-        src={coach?.photo ?? "/coach-sam-avatar.jpg"}
+        src={coach?.photo ?? "/coaches/coach-sam-caricature.jpg"}
         alt={coach?.name ?? "Coach Sam"}
-        width={160}
-        height={160}
+        width={224}
+        height={224}
         priority
-        className={`h-40 w-40 rounded-full object-cover transition-shadow ${speaking ? "shadow-[0_0_0_6px_rgba(201,162,106,0.45)]" : ""}`}
+        className={`h-56 w-56 rounded-full object-cover transition-shadow ${speaking ? "shadow-[0_0_0_6px_rgba(201,162,106,0.45)]" : ""}`}
       />
       {coach && <p className="font-display text-lg font-bold">{coach.name}</p>}
     </div>

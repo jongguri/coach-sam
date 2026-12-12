@@ -75,7 +75,7 @@ export async function voiceStartPayload(db: SupabaseClient, session: CoachingSes
     kickoff: KICKOFF_VOICE,
     // 배정된 실제 코치의 AI 분신: 그 코치의 목소리를 쓰고, 다른 사람 얼굴(기본 아바타)은 띄우지 않아요.
     coach: coach ? { id: coach.id, name: coach.name[ctx.locale], voice_id: coach.voiceId ?? null, face_id: coach.simliFaceId ?? null } : null,
-    // 코치가 있으면 그 코치 본인 얼굴(face_id)이 있을 때만 영상을 띄워요. 다른 사람 얼굴은 쓰지 않아요.
-    avatar: coach ? !!coach.simliFaceId : true,
+    // 움직이는 얼굴 영상은 코치 전용 face_id 가 있을 때만 띄워요. 없으면 화면은 코치 캐리커처(정지 이미지)와 목소리만.
+    avatar: !!coach?.simliFaceId,
   };
 }
