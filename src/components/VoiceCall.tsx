@@ -131,10 +131,10 @@ function CoachFace({ speaking = false, coach = null }: { speaking?: boolean; coa
       <Image
         src={coach?.photo ?? "/coaches/coach-sam-caricature.jpg"}
         alt={coach?.name ?? "Coach Sam"}
-        width={224}
-        height={224}
+        width={768}
+        height={768}
         priority
-        className={`h-56 w-56 rounded-full object-cover transition-shadow ${speaking ? "shadow-[0_0_0_6px_rgba(201,162,106,0.45)]" : ""}`}
+        className={`aspect-square w-full max-w-sm rounded-2xl object-cover transition-shadow ${speaking ? "shadow-[0_0_0_6px_rgba(201,162,106,0.45)]" : ""}`}
       />
       {coach && <p className="font-display text-lg font-bold">{coach.name}</p>}
     </div>
