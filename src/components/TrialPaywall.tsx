@@ -6,7 +6,7 @@ import { PayPalSubscribe } from "@/app/billing/PayPalSubscribe";
 import { to } from "@/lib/i18n-onboard";
 import type { Locale } from "@/lib/types";
 
-/** 무료 체험 1분이 끝나 통화를 멈췄을 때 덮는 결제 안내. 결제가 승인되면 onApproved 로 통화를 이어가요. */
+/** 무료 체험 2분이 끝나 통화를 멈췄을 때 덮는 결제 안내. 결제가 승인되면 onApproved 로 통화를 이어가요. */
 export function TrialPaywall({
   locale,
   coach,

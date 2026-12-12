@@ -36,7 +36,7 @@ async function Call({ searchParams }: { searchParams: SP }) {
   const locale = await requestLocale(profile?.locale);
   const d = t(locale).call;
   const coach = findCoach(profile?.coach_id);
-  // 구독 전이면 1분 체험. 운영자는 ?trial=1 로 체험 화면을 미리 볼 수 있어요.
+  // 구독 전이면 2분 체험. 운영자는 ?trial=1 로 체험 화면을 미리 볼 수 있어요.
   const trial = !isPaidStatus(sub?.status) || (preview === "1" && (await isOwner(user)));
   const payReady = trial && paypalConfigured() && Boolean(await planId().catch(() => null));
   const name = coach?.name[locale];

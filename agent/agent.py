@@ -46,7 +46,7 @@ AGENT_SECRET = os.environ.get("VOICE_AGENT_SECRET", "")
 
 # 대화 중 답변 모델. 빠른 첫 응답을 위해 기본은 Sonnet 5.5(생각 끄기), 비교용으로 Opus 5.5 로 바꿀 수 있어요.
 VOICE_MODEL = os.environ.get("VOICE_MODEL", "claude-sonnet-5-5")
-VOICE_EFFORT = os.environ.get("VOICE_EFFORT", "low")
+VOICE_EFFORT = os.environ.get("VOICE_EFFORT", "medium")
 
 # ElevenLabs 목소리. 대시보드 Voice Library 에서 고른 voice_id 를 넣어요.
 ELEVEN_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "")
