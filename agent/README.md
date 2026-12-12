@@ -52,4 +52,5 @@ python agent.py dev             # 실행. 이제 웹 /call 에서 통화하면 �
 
 - `VOICE_MODEL`: 대화 중 모델. 기본 `claude-sonnet-5-5`(생각 끄기, 빠름). `claude-opus-5-5` 로 바꾸면 더 깊지만 첫 응답이 느릴 수 있어요.
 - `ELEVENLABS_VOICE_ID`: Coach Sam 목소리. 비우면 ElevenLabs 기본 목소리.
+- `ELEVENLABS_VOICE_ID_EN`: 영어 통화용 목소리(영어 녹음으로 만든 복제). 비우면 `ELEVENLABS_VOICE_ID` 사용.
 - `SIMLI_API_KEY`, `SIMLI_FACE_ID`: 2단계 아바타. 둘 다 넣으면 통화 화면에 코치 얼굴 영상이 나와요.

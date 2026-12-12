@@ -50,6 +50,8 @@ VOICE_EFFORT = os.environ.get("VOICE_EFFORT", "medium")
 
 # ElevenLabs 목소리. 대시보드 Voice Library 에서 고른 voice_id 를 넣어요.
 ELEVEN_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "")
+# 영어 통화용 목소리(같은 사람을 영어 녹음으로 복제한 것). 비어 있으면 위 목소리를 써요.
+ELEVEN_VOICE_ID_EN = os.environ.get("ELEVENLABS_VOICE_ID_EN", "")
 ELEVEN_MODEL = os.environ.get("ELEVENLABS_MODEL", "eleven_flash_v2_5")
 
 
@@ -103,7 +105,8 @@ async def entrypoint(ctx: JobContext) -> None:
     lang = "en" if locale == "en" else "ko"
     # 배정된 실제 코치(AI 분신)가 있으면 그 코치의 목소리를 써요. 없으면 기본 목소리.
     coach = start.get("coach") or {}
-    voice_id = coach.get("voice_id") or ELEVEN_VOICE_ID
+    default_voice = (ELEVEN_VOICE_ID_EN or ELEVEN_VOICE_ID) if lang == "en" else ELEVEN_VOICE_ID
+    voice_id = coach.get("voice_id") or default_voice
 
     session = AgentSession(
         vad=ctx.proc.userdata["vad"],
