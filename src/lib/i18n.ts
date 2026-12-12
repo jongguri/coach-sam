@@ -651,11 +651,13 @@ ko.styles = {
   warm: { label: "따뜻한 공감형", tagline: "지친 대표의 마음부터 챙기며 함께 가요", description: "대표의 부담과 노력을 먼저 알아주고, 감당할 수 있는 속도로 사업 이야기를 풀어가요. 번아웃이 오거나 결정이 무거울 때 잘 맞아요." },
   balanced: { label: "균형형", tagline: "공감과 도전을 상황에 맞게", description: "들어줄 때와 숫자로 직면할 때를 상황에 맞게 섞어요. 처음이라면 이 스타일을 추천해요." },
   challenging: { label: "날카로운 도전형", tagline: "핑계 대신 숫자와 본질을 묻는 질문", description: "가정과 핑계를 정면으로 질문하고, 매출과 마진 기준으로 더 높은 목표를 요구해요. 정체돼 있거나 실행력이 필요할 때 잘 맞아요." },
+  focus: { label: "집중형", tagline: "본질 하나만 남기는 짧고 단호한 질문", description: "스티브 잡스가 강연·인터뷰로 공개적으로 남긴 원칙(집중은 '아니'라고 말하는 것, 단순함, 최고 수준의 제품)을 렌즈로 삼아 본질을 물어요. 할 일과 제품이 너무 많을 때 잘 맞아요. 잡스 본인이 아닌 AI 코치이고, 애플이나 잡스 측과 관계없어요." },
 };
 en.styles = {
   warm: { label: "Warm & supportive", tagline: "Takes care of the founder first", description: "Acknowledges your load and effort first, then works through the business at a pace you can handle. Good for burnout or heavy decisions." },
   balanced: { label: "Balanced", tagline: "Support and challenge as needed", description: "Mixes listening and confronting the numbers depending on the moment. Recommended to start." },
   challenging: { label: "Sharp challenger", tagline: "Numbers and essentials, not excuses", description: "Questions assumptions and excuses head-on and pushes for bigger goals on revenue and margin. Good when you're stuck or need execution." },
+  focus: { label: "Focused", tagline: "Short, decisive questions down to the one thing", description: "Uses the principles Steve Jobs shared publicly in talks and interviews (focus means saying no, simplicity, truly great products) as lenses to get to the essence. Good when you have too many tasks or products. An AI coach, not Jobs himself, and not affiliated with Apple or the Jobs estate." },
 };
 ko.categories = {
   revenue: { label: "매출", example: "6월까지 월 매출 5천만원 달성", metric: "월 매출" },

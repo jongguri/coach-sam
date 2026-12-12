@@ -1,4 +1,4 @@
-export type CoachStyle = "warm" | "balanced" | "challenging";
+export type CoachStyle = "warm" | "balanced" | "challenging" | "focus";
 
 export type Profile = {
   id: string;
