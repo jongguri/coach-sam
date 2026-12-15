@@ -76,8 +76,8 @@ export const COACHES: Coach[] = [
       ko: "창업자·CTO 출신으로 스타트업 리더를 500시간 이상 코칭한 코치",
       en: "A co-founder and former CTO who has coached startup leaders for 500+ hours",
     },
-    // Jun 목소리 클론을 만들면 여기에 넣어요. 그 전에는 Jun과의 음성 콜은 열지 않아요(다른 사람 목소리로 말하지 않게).
-    voiceId: {},
+    // ElevenLabs 클론 "FounderCoach Jun (en)" (영어 녹음으로 만듦). 한국어 콜도 같은 목소리로 말해요.
+    voiceId: { ko: "Kp1MPhPOsOUzo293Ur3O", en: "Kp1MPhPOsOUzo293Ur3O" },
   },
 ];
 
