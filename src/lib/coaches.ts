@@ -31,23 +31,29 @@ export type Coach = {
 /** FounderCoach 유튜브 채널 주소. 대표님이 알려주면 넣어요(추측해서 넣지 않아요). 비어 있으면 링크를 숨겨요. */
 export const CHANNEL_URL: string | null = null;
 
-const FOUNDERCOACH: Record<Locale, string> = {
-  ko: "FounderCoach 유튜브 채널 공동 진행",
-  en: "Co-host of the FounderCoach YouTube channel",
-};
-
-/** 코치 명단. 대표는 이 중 한 명을 골라 코칭받아요. 첫 코치가 기본값이에요. */
+/** 코치 정보 출처: https://foundercoach.kr (2026-12-15 확인, 대표님이 사용 허락) */
 export const COACHES: Coach[] = [
   {
     id: "sam",
     name: { ko: "Sam", en: "Sam" },
     photo: "/coaches/sam.jpg",
     career: {
-      ko: ["CPCC 코치 (Co-Active Training Institute 인증)", FOUNDERCOACH.ko],
-      en: ["CPCC coach (Co-Active Training Institute)", FOUNDERCOACH.en],
+      ko: [
+        "PO, 토스 · CPO, 닥터나우 · CGO, 두어스",
+        "CEO & Founder, 부스터즈컴퍼니 · Growth Coach, Bass Ventures",
+        "CPCC(Certified Professional Co-Active Coach) 과정 수료",
+      ],
+      en: [
+        "PO at Toss · CPO at Doctornow · CGO at Doers",
+        "CEO & Founder of Boosters Company · Growth Coach at Bass Ventures",
+        "Completed CPCC (Certified Professional Co-Active Coach) training",
+      ],
     },
-    styleLine: { ko: "FounderCoach의 Sam이 코칭하는 방식을 바탕으로 만든 AI 코치", en: "An AI coach built on how Sam coaches on FounderCoach" },
-    // 2026-12-12 대표님이 만든 ElevenLabs 클론 (ko·en)
+    styleLine: {
+      ko: "다양한 초기 회사를 직간접적으로 겪은 창업자 출신 그로스 코치",
+      en: "A founder turned growth coach who has worked in and alongside many early-stage companies",
+    },
+    // 2026-12-12 대표님(Sam)이 만든 ElevenLabs 클론 (ko·en)
     voiceId: { ko: "00gZEU1JVikwNgOoENf6", en: "euOa7854LTrM0jQ4jFKq" },
   },
   {
@@ -55,10 +61,21 @@ export const COACHES: Coach[] = [
     name: { ko: "Jun", en: "Jun" },
     photo: "/coaches/jun.jpg",
     career: {
-      ko: ["CPCC 코치 (Co-Active Training Institute 인증)", FOUNDERCOACH.ko],
-      en: ["CPCC coach (Co-Active Training Institute)", FOUNDERCOACH.en],
+      ko: [
+        "Co-Founder, Fractalyze · CTO, KODA(한국디지털에셋)",
+        "Tech Lead, ShardLab(Hashed) · Head of Engineering, Haechi Labs",
+        "CPCC 자격, Co-Active Leadership Program 수료 · 스타트업·중견기업 리더 30곳 이상 500시간 이상 코칭",
+      ],
+      en: [
+        "Co-Founder at Fractalyze · CTO at KODA (Korea Digital Asset)",
+        "Tech Lead at ShardLab (Hashed) · Head of Engineering at Haechi Labs",
+        "CPCC certified, Co-Active Leadership Program · 500+ hours coaching leaders at 30+ startups and mid-sized companies",
+      ],
     },
-    styleLine: { ko: "FounderCoach의 Jun이 코칭하는 방식을 바탕으로 만든 AI 코치", en: "An AI coach built on how Jun coaches on FounderCoach" },
+    styleLine: {
+      ko: "창업자·CTO 출신으로 스타트업 리더를 500시간 이상 코칭한 코치",
+      en: "A co-founder and former CTO who has coached startup leaders for 500+ hours",
+    },
     // Jun 목소리 클론을 만들면 여기에 넣어요. 그 전에는 Jun과의 음성 콜은 열지 않아요(다른 사람 목소리로 말하지 않게).
     voiceId: {},
   },
