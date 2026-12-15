@@ -62,23 +62,23 @@ export async function ensureWebhook() {
 let profileSetUp = false;
 
 /**
- * 모든 사용자에게 똑같이 보이는 Coach Sam의 이름·소개·사진. 바꾸면 다음 서버 시작 때 텔레그램에 반영돼요.
+ * 모든 사용자에게 똑같이 보이는 FounderCoach의 이름·소개·사진. 바꾸면 다음 서버 시작 때 텔레그램에 반영돼요.
  * 텔레그램 앱 언어가 한국어인 사람에게는 ko, 그 밖의 사람에게는 en(기본) 문구가 보여요.
  */
 export const BOT_IDENTITY = {
-  name: "Coach Sam",
+  name: "FounderCoach",
   ko: {
-    shortDescription: "창업가·대표를 위한 AI 비즈니스 코치 Coach Sam. 최종 사업 목표를 향해 매주 목표를 달성해요.",
+    shortDescription: "FounderCoach 유튜브의 코치 Sam·Jun의 AI 분신에게 받는 비즈니스 코칭. 최종 사업 목표를 향해 매주 목표를 달성해요.",
     description:
-      "안녕하세요, AI 비즈니스 코치 Coach Sam이에요.\n\n최종 사업 목표를 정하고, 매주 이번 주 목표를 달성하며 함께 나아가요. 답을 알려주기보다 좋은 질문으로 대표님이 스스로 답을 찾도록 돕고, 코칭이 끝날 때마다 목표와 코칭 요약을 웹에 자동으로 정리해요.\n\n시작하려면 웹에서 가입하고 \"텔레그램으로 코칭받기\"를 눌러 주세요.",
+      "안녕하세요, FounderCoach예요. FounderCoach 유튜브의 두 코치 Sam과 Jun 중 한 명을 고르면 그 코치의 AI 분신이 코칭해요.\n\n최종 사업 목표를 정하고, 매주 이번 주 목표를 달성하며 함께 나아가요. 답을 알려주기보다 좋은 질문으로 대표님이 스스로 답을 찾도록 돕고, 코칭이 끝날 때마다 목표와 코칭 요약을 웹에 자동으로 정리해요.\n\n시작하려면 웹에서 가입하고 \"텔레그램으로 코칭받기\"를 눌러 주세요.",
   },
   en: {
-    shortDescription: "Coach Sam, an AI business coach for founders. Hit a goal every week on the way to your ultimate business goal.",
+    shortDescription: "Business coaching from AI twins of Sam & Jun of FounderCoach. Hit one goal every week.",
     description:
-      "Hi, I'm Coach Sam, an AI business coach.\n\nSet your ultimate business goal, then hit one goal every week on the way there. I help you find your own answers through good questions, and after every session I update your goals and coaching summary on the web.\n\nTo start, sign up on the web and tap \"Get coached on Telegram\".",
+      "Hi, this is FounderCoach. Pick Sam or Jun from the FounderCoach YouTube channel, and that coach's AI twin coaches you.\n\nSet your ultimate business goal, then hit one goal every week on the way there. I help you find your own answers through good questions, and after every session I update your goals and coaching summary on the web.\n\nTo start, sign up on the web and tap \"Get coached on Telegram\".",
   },
   /** 사진 파일(public/coach-sam-avatar.jpg)을 바꾸면 이 값도 올려 주세요. */
-  photoVersion: "2026-12-06-bubble-growth",
+  photoVersion: "2026-12-15-foundercoach-sam-jun",
 };
 
 /** 명령어·이름·소개·사진을 맞춥니다. 서버 인스턴스마다 한 번, 이미 같으면 건너뛰어요. */

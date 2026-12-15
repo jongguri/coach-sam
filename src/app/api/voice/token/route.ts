@@ -46,7 +46,7 @@ export async function POST() {
     ttl: "2h",
   });
   at.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true });
-  // 방이 열리면 Coach Sam 음성 에이전트를 이 세션 정보와 함께 바로 부릅니다.
+  // 방이 열리면 FounderCoach 음성 에이전트를 이 세션 정보와 함께 바로 부릅니다.
   at.roomConfig = new RoomConfiguration({
     agents: [new RoomAgentDispatch({ agentName: VOICE_AGENT_NAME, metadata: JSON.stringify({ session_id: session.id }) })],
   });

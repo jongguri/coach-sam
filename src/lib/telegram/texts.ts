@@ -11,9 +11,9 @@ const STATUS = {
 
 export const TG = {
   ko: {
-    help: (site: string) => `Coach Sam 사용법
+    help: (site: string) => `FounderCoach 사용법
 
-Coach Sam은 AI 비즈니스 코치예요. 사람이 실시간으로 읽고 답하지 않아요.
+FounderCoach는 AI 비즈니스 코치예요. 사람이 실시간으로 읽고 답하지 않아요.
 
 최종 사업 목표를 향해, 매주 이번 주 목표를 정하고 달성해 나가요. 그냥 메시지를 보내면 코칭이 시작돼요.
 
@@ -28,9 +28,9 @@ Coach Sam은 AI 비즈니스 코치예요. 사람이 실시간으로 읽고 답�
 
 웹: ${site}`,
     welcome: (name: string) =>
-      `${name}님, 연결됐어요! 📈\n\n저는 AI 비즈니스 코치 Coach Sam이에요. 사람이 실시간으로 답하는 게 아니라 AI가 답해요.\n\n최종 사업 목표를 향해 매주 목표를 하나씩 달성해 나가요. 지금 사업에서 가장 신경 쓰이는 걸 한 줄로 보내주시면 바로 시작할게요.\n\n목표 보기는 /goal, 사용법은 /help.`,
+      `${name}님, 연결됐어요! 📈\n\nFounderCoach예요. 웹에서 고른 코치(Sam 또는 Jun)의 AI 분신이 코칭해요. 사람이 실시간으로 답하는 게 아니라 AI가 답해요. 코치는 /coach 로 바꿀 수 있어요.\n\n최종 사업 목표를 향해 매주 목표를 하나씩 달성해 나가요. 지금 사업에서 가장 신경 쓰이는 걸 한 줄로 보내주시면 바로 시작할게요.\n\n목표 보기는 /goal, 사용법은 /help.`,
     notLinked: (site: string) =>
-      `안녕하세요, AI 비즈니스 코치 Coach Sam이에요. 📈\n\n먼저 웹에서 가입하고 최종 사업 목표를 정한 뒤, "텔레그램으로 코칭받기"를 눌러 주세요. 그러면 여기서 바로 코칭을 시작할 수 있어요.\n${site}`,
+      `안녕하세요, FounderCoach예요. FounderCoach 유튜브의 두 코치 Sam과 Jun의 AI 분신이 코칭해요. 📈\n\n먼저 웹에서 가입하고 최종 사업 목표를 정한 뒤, "텔레그램으로 코칭받기"를 눌러 주세요. 그러면 여기서 바로 코칭을 시작할 수 있어요.\n${site}`,
     linkExpired: (site: string) => `연결 링크가 만료됐어요. 웹의 설정에서 다시 "텔레그램으로 코칭받기"를 눌러 주세요.\n${site}/settings`,
     textOnly: "지금은 글로만 코칭할 수 있어요. 텍스트로 보내주세요.",
     settings: (site: string) => `사업 프로필, 목표, 코치 스타일, 언어, 알림은 웹에서 관리해요.\n${site}/settings`,
@@ -112,9 +112,9 @@ Coach Sam은 AI 비즈니스 코치예요. 사람이 실시간으로 읽고 답�
     ],
   },
   en: {
-    help: (site: string) => `How Coach Sam works
+    help: (site: string) => `How FounderCoach works
 
-Coach Sam is an AI business coach. No human reads or replies in real time.
+FounderCoach is an AI business coach. No human reads or replies in real time.
 
 You work toward your ultimate business goal by setting and hitting one goal every week. Just send a message to start coaching.
 
@@ -129,9 +129,9 @@ You work toward your ultimate business goal by setting and hitting one goal ever
 
 Web: ${site}`,
     welcome: (name: string) =>
-      `You're connected, ${name}! 📈\n\nI'm Coach Sam, an AI business coach. Replies come from AI, not a person reading in real time.\n\nWe'll move toward your ultimate business goal one weekly goal at a time. Send me one line about what's on your mind in the business and we'll start.\n\nSee your goals with /goal, or /help for more.`,
+      `You're connected, ${name}! 📈\n\nThis is FounderCoach. The AI twin of the coach you picked (Sam or Jun) coaches you here. Replies come from AI, not a person reading in real time. Switch coaches with /coach.\n\nWe'll move toward your ultimate business goal one weekly goal at a time. Send me one line about what's on your mind in the business and we'll start.\n\nSee your goals with /goal, or /help for more.`,
     notLinked: (site: string) =>
-      `Hi, I'm Coach Sam, an AI business coach. 📈\n\nFirst sign up on the web, set your ultimate business goal, then tap "Get coached on Telegram". You can start coaching here right after.\n${site}`,
+      `Hi, this is FounderCoach. AI twins of Sam and Jun, the coaches of the FounderCoach YouTube channel, coach you here. 📈\n\nFirst sign up on the web, set your ultimate business goal, then tap "Get coached on Telegram". You can start coaching here right after.\n${site}`,
     linkExpired: (site: string) => `That link has expired. Tap "Get coached on Telegram" again in your web settings.\n${site}/settings`,
     textOnly: "I can only coach by text for now. Please send a text message.",
     settings: (site: string) => `Manage your business profile, goals, coach style, language and reminders on the web.\n${site}/settings`,

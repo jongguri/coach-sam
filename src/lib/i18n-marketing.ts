@@ -8,18 +8,18 @@ const trial = PRO_PLAN.trialDays;
 
 const ko = {
   meta: {
-    title: "Coach Sam | 전설적인 창업가들의 지혜로, 24시간 비즈니스 코칭",
+    title: "FounderCoach | Sam·Jun 코치의 AI 분신과 24시간 비즈니스 코칭",
     description:
-      "같은 벽을 먼저 넘은 창업가들이 남긴 원칙과 플레이북을 바탕으로, 대표님의 숫자와 목표에 맞춰 텔레그램에서 언제든 코칭하는 AI 비즈니스 코치.",
+      "FounderCoach 유튜브에서 창업가를 코칭하는 Sam과 Jun. 두 코치의 AI 분신 중 한 명을 골라, 대표님의 숫자와 목표에 맞춰 텔레그램과 음성 콜에서 언제든 코칭받아요.",
   },
   nav: { how: "작동 방식", principles: "코칭 원칙", pricing: "요금", faq: "FAQ", login: "로그인", start: "무료로 시작하기" },
   hero: {
     eyebrow: "창업가·대표를 위한 AI 비즈니스 코치",
-    title1: "전설적인 창업가들의 지혜로",
+    title1: "FounderCoach의 Sam·Jun에게",
     title2: "24시간 비즈니스 코칭",
-    lead: "매출 정체, 얇은 마진, 다음 단계로의 확장. 같은 벽을 먼저 넘은 창업가들이 공개적으로 남긴 원칙과 플레이북을 바탕으로, Coach Sam이 대표님의 숫자와 목표를 보고 텔레그램에서 언제든 코칭해요.",
-    legendsCaption: "Coach Sam이 배우는 전설적인 창업가들",
-    legendsNote: "역사 속 인물의 공개된 저술과 기록에서 배워요. 오늘 가치는 미국 소비자물가로 환산한 2025년 달러 추정치예요. 이 인물들과 제휴하거나 보증받은 서비스가 아니에요.",
+    lead: "매출 정체, 얇은 마진, 다음 단계로의 확장. FounderCoach 유튜브에서 창업가를 코칭하는 두 코치 Sam과 Jun의 코칭 방식으로 만든 AI 분신이, 대표님의 숫자와 목표를 보고 텔레그램과 음성 콜에서 언제든 코칭해요.",
+    coachesCaption: "한 명을 골라 코칭받아요",
+    coachesNote: "실제 코치 본인의 동의를 받아 만든 AI 분신이에요. 실제 사람이 실시간으로 답하지는 않아요.",
     inputLabel: "대표님의 비즈니스 목표는 무엇인가요?",
     inputPh: "예: 2027년 6월까지 월 매출 1억원",
     inputCta: "무료로 코칭 시작하기",
@@ -34,7 +34,7 @@ const ko = {
     week: "재구매 제안 20건, 5건 성사",
   },
   chat: {
-    title: "Coach Sam",
+    title: "Sam 코치 · AI 분신",
     status: "텔레그램, 월요일 오전 9:00",
     msgs: [
       { me: false, text: "지난주 목표는 '재구매 제안 20명, 5건 성사'였죠. 결과는 어땠나요?" },
@@ -59,7 +59,7 @@ const ko = {
     ],
   },
   pillars: {
-    kicker: "Coach Sam이 다른 점",
+    kicker: "FounderCoach가 다른 점",
     title: "목표, 질문, 기억, 리듬. 코칭의 네 기둥",
     items: [
       {
@@ -87,7 +87,7 @@ const ko = {
   week: {
     kicker: "코칭의 한 주",
     title: "매주 같은 리듬으로, 목표에 한 칸씩",
-    lead: "Coach Sam은 한 번의 대화로 끝나지 않아요. 한 주 단위로 목표를 세우고, 실행하고, 돌아보는 흐름이 쌓여요.",
+    lead: "FounderCoach는 한 번의 대화로 끝나지 않아요. 한 주 단위로 목표를 세우고, 실행하고, 돌아보는 흐름이 쌓여요.",
     steps: [
       { day: "월요일", t: "이번 주 목표 체크인", d: "텔레그램으로 먼저 찾아가요. 최종 목표에서 출발해 이번 주에 증명할 결과 하나를 정해요." },
       { day: "주중", t: "필요할 때 바로 코칭", d: "막히는 순간 메신저로 말을 걸어요. 답 대신 질문으로 대표님의 다음 수를 함께 찾아요." },
@@ -98,7 +98,7 @@ const ko = {
   showcase: {
     kicker: "세션을 넘어 이어지는 기억",
     title: "코치가 대표님의 사업을 기억해요",
-    lead: "세션이 끝날 때마다 Coach Sam이 코칭 요약을 고쳐 써요. 사업 현황, 핵심 문제, 반복되는 패턴, 다음에 다룰 초점까지. 대표님은 웹에서 언제든 보고 직접 고칠 수 있어요.",
+    lead: "세션이 끝날 때마다 FounderCoach가 코칭 요약을 고쳐 써요. 사업 현황, 핵심 문제, 반복되는 패턴, 다음에 다룰 초점까지. 대표님은 웹에서 언제든 보고 직접 고칠 수 있어요.",
     points: ["매 세션 자동 업데이트, 버전 이력 보관", "직접 고친 내용도 다음 세션에 반영", "목표와 액션은 대화에 맞춰 자동 정리"],
     docTitle: "코칭 요약",
     docUpdated: "3분 전 자동 업데이트",
@@ -121,7 +121,7 @@ const ko = {
   ladder: {
     kicker: "목표 사다리",
     title: "이번 주의 한 걸음이 최종 목표로 이어지게",
-    lead: "Coach Sam은 이번 주 목표가 최종 목표에 어떻게 연결되는지 늘 확인해요. 바쁜 한 주가 성장하는 한 주가 되도록요.",
+    lead: "FounderCoach는 이번 주 목표가 최종 목표에 어떻게 연결되는지 늘 확인해요. 바쁜 한 주가 성장하는 한 주가 되도록요.",
     ultimate: "최종 목표",
     ultimateEx: "2027년 6월까지 월 매출 1억원",
     week: "이번 주 목표",
@@ -131,8 +131,8 @@ const ko = {
   },
   compare: {
     kicker: "비교",
-    title: "Coach Sam은 이런 자리에 있어요",
-    cols: ["", "범용 AI 챗봇", "1:1 비즈니스 코칭", "Coach Sam"],
+    title: "FounderCoach는 이런 자리에 있어요",
+    cols: ["", "범용 AI 챗봇", "1:1 비즈니스 코칭", "FounderCoach"],
     rows: [
       ["접근 방식", "답을 바로 제시", "질문으로 스스로 찾게", "질문으로 스스로 찾게"],
       ["목표·액션 추적", "매번 처음부터", "코치가 기록", "자동 기록, 웹에서 확인"],
@@ -145,7 +145,7 @@ const ko = {
   principles: {
     kicker: "코칭 원칙",
     title: "모든 대화는 8가지 원칙을 따라요",
-    lead: "국제코칭연맹(ICF) 핵심 역량을 바탕으로 목표 중심 비즈니스 코칭에 맞게 세웠어요. Coach Sam은 AI임을 숨기지 않고, 할 수 없는 약속은 하지 않아요.",
+    lead: "국제코칭연맹(ICF) 핵심 역량을 바탕으로 목표 중심 비즈니스 코칭에 맞게 세웠어요. FounderCoach는 AI임을 숨기지 않고, 할 수 없는 약속은 하지 않아요.",
     link: "8가지 원칙 전체 보기",
   },
   pricing: {
@@ -170,7 +170,7 @@ const ko = {
   faq: {
     title: "자주 묻는 질문",
     items: [
-      { q: "사람 코치인가요?", a: "아니요. Coach Sam은 AI 코치이고, 물어보면 언제나 솔직하게 AI라고 답해요. 대신 국제코칭연맹(ICF) 핵심 역량을 바탕으로 한 코칭 원칙에 따라 대화해요." },
+      { q: "사람 코치인가요?", a: "아니요. FounderCoach는 AI 코치이고, 물어보면 언제나 솔직하게 AI라고 답해요. 대신 국제코칭연맹(ICF) 핵심 역량을 바탕으로 한 코칭 원칙에 따라 대화해요." },
       { q: "컨설팅처럼 정답을 알려주나요?", a: "정답을 처방하지 않는 것이 원칙이에요. 대표님의 목표와 숫자에서 출발해 질문으로 선택지를 넓히고, 결정과 액션은 대표님이 정해요. 정보가 필요하면 요청하실 때 관점을 나누기도 해요." },
       { q: "왜 텔레그램인가요?", a: "대표님은 바빠요. 앱을 새로 열 필요 없이 메신저에서 바로 이어 코칭받을 수 있게 했어요. 웹에서는 목표, 액션, 코칭 요약을 확인하고 관리해요." },
       { q: "제 사업 정보는 안전한가요?", a: "대화와 사업 정보는 대표님의 코칭에만 써요. 코치 답변을 만들 때 AI 모델(Anthropic Claude)로 전달되고, 다른 회원과 공유하지 않아요. 코칭 요약은 웹에서 직접 보고 고칠 수 있어요." },
@@ -180,13 +180,13 @@ const ko = {
   },
   final: {
     title: "이번 주, 대표님의 사업에 가장 중요한 질문은 무엇인가요?",
-    lead: "목표 하나만 적으면 Coach Sam이 첫 질문을 드릴게요.",
+    lead: "목표 하나만 적으면 FounderCoach가 첫 질문을 드릴게요.",
     cta: "무료로 시작하기",
   },
   footer: { tagline: "창업가를 위한 AI 비즈니스 코치", principles: "코칭 원칙", login: "로그인" },
   billing: {
     title: "요금제",
-    lead: "Coach Sam Pro로 매주 코칭을 이어가요.",
+    lead: "FounderCoach Pro로 매주 코칭을 이어가요.",
     trialNote: `처음 ${trial}일은 무료예요. 체험 기간 안에 해지하면 결제되지 않아요.`,
     statusActive: "구독 중",
     statusSuspended: "결제가 멈췄어요",
@@ -212,18 +212,18 @@ export type MarketingDict = typeof ko;
 
 const en: MarketingDict = {
   meta: {
-    title: "Coach Sam | Business coaching from legends. Open 24/7.",
+    title: "FounderCoach | Business coaching from Sam & Jun's AI twins. Open 24/7.",
     description:
-      "An AI business coach built on the principles and playbooks legendary founders shared in public, applied to your numbers and goals, on Telegram any time you ask.",
+      "Sam and Jun coach founders on the FounderCoach YouTube channel. Pick one of their AI twins and get coached on your numbers and goals, on Telegram and voice calls, any time.",
   },
   nav: { how: "How it works", principles: "Principles", pricing: "Pricing", faq: "FAQ", login: "Log in", start: "Start free" },
   hero: {
     eyebrow: "AI business coach for founders",
-    title1: "Business Coaching from legends.",
+    title1: "Get coached by Sam & Jun.",
     title2: "Open 24/7.",
-    lead: "Flat revenue, thin margins, the next stage of scale. Coach Sam draws on the principles and playbooks legendary founders shared in public, applies them to your numbers and goals, and coaches you on Telegram any time you ask.",
-    legendsCaption: "Legendary founders Coach Sam learns from",
-    legendsNote: "Learned from their public writings and records. Today's values are estimates in 2025 dollars, adjusted by US consumer prices. Not affiliated with or endorsed by the people pictured.",
+    lead: "Flat revenue, thin margins, the next stage of scale. Sam and Jun coach founders on the FounderCoach YouTube channel. Their AI twins, built on how they coach, look at your numbers and goals and coach you on Telegram and voice calls, any time you ask.",
+    coachesCaption: "Pick one to coach you",
+    coachesNote: "AI twins made with each coach's own consent. No real person replies in real time.",
     inputLabel: "What's your business goal?",
     inputPh: "e.g. $80k monthly revenue by June 2027",
     inputCta: "Start coaching free",
@@ -238,7 +238,7 @@ const en: MarketingDict = {
     week: "Pitch 20 reorders, close 5",
   },
   chat: {
-    title: "Coach Sam",
+    title: "Sam · AI twin",
     status: "Telegram, Monday 9:00 AM",
     msgs: [
       { me: false, text: "Last week's goal was 'pitch a reorder to 20 customers, close 5'. How did it go?" },
@@ -263,7 +263,7 @@ const en: MarketingDict = {
     ],
   },
   pillars: {
-    kicker: "What makes Coach Sam different",
+    kicker: "What makes FounderCoach different",
     title: "Goals, questions, memory, rhythm",
     items: [
       { icon: "🎯", t: "Goal ladder", d: "One ultimate business goal with a number and a deadline, and a weekly goal that ladders up to it. Every conversation starts there." },
@@ -275,9 +275,9 @@ const en: MarketingDict = {
   week: {
     kicker: "A week of coaching",
     title: "One rhythm, every week, one step closer",
-    lead: "Coach Sam isn't a one-off chat. Goals, action and reflection compound week after week.",
+    lead: "FounderCoach isn't a one-off chat. Goals, action and reflection compound week after week.",
     steps: [
-      { day: "Monday", t: "Weekly goal check-in", d: "Coach Sam reaches out on Telegram. Starting from your ultimate goal, you pick one result to prove this week." },
+      { day: "Monday", t: "Weekly goal check-in", d: "FounderCoach reaches out on Telegram. Starting from your ultimate goal, you pick one result to prove this week." },
       { day: "Midweek", t: "Coaching when you need it", d: "Message the moment you're stuck. Questions, not prescriptions, help you find your next move." },
       { day: "Wrap-up", t: "Actions you chose", d: "When a session ends, the actions and deadlines you chose are logged and show up on your dashboard." },
       { day: "Next week", t: "Start from the results", d: "Begin with 'how did it go?', review the numbers, and carry what you learned into the next goal." },
@@ -286,7 +286,7 @@ const en: MarketingDict = {
   showcase: {
     kicker: "Memory across sessions",
     title: "Your coach remembers your business",
-    lead: "After every session Coach Sam rewrites your coaching summary: business snapshot, key challenges, recurring patterns and the next focus. View and edit it on the web anytime.",
+    lead: "After every session FounderCoach rewrites your coaching summary: business snapshot, key challenges, recurring patterns and the next focus. View and edit it on the web anytime.",
     points: ["Auto-updated every session, with version history", "Your own edits carry into the next session", "Goals and actions kept in sync with the conversation"],
     docTitle: "Coaching summary",
     docUpdated: "Auto-updated 3 minutes ago",
@@ -309,7 +309,7 @@ const en: MarketingDict = {
   ladder: {
     kicker: "Goal ladder",
     title: "This week's step leads to the ultimate goal",
-    lead: "Coach Sam keeps checking how this week's goal connects to your ultimate goal, so a busy week becomes a week of growth.",
+    lead: "FounderCoach keeps checking how this week's goal connects to your ultimate goal, so a busy week becomes a week of growth.",
     ultimate: "Ultimate goal",
     ultimateEx: "$80k monthly revenue by June 2027",
     week: "This week's goal",
@@ -319,8 +319,8 @@ const en: MarketingDict = {
   },
   compare: {
     kicker: "Compare",
-    title: "Where Coach Sam fits",
-    cols: ["", "General AI chatbot", "1:1 business coaching", "Coach Sam"],
+    title: "Where FounderCoach fits",
+    cols: ["", "General AI chatbot", "1:1 business coaching", "FounderCoach"],
     rows: [
       ["Approach", "Gives answers right away", "Questions that help you find yours", "Questions that help you find yours"],
       ["Goal & action tracking", "Starts over each time", "Coach takes notes", "Tracked automatically, visible on the web"],
@@ -328,12 +328,12 @@ const en: MarketingDict = {
       ["Rhythm", "Only when you ask", "Booked every 2-4 weeks", "Weekly, anytime in the messenger"],
       ["Cost", "Free to monthly plans", "Per-session fees (typically higher)", `${price} / month`],
     ],
-    note: "1:1 coaching fees vary widely by coach and region. Coach Sam is built to fill the weekly execution rhythm, not to replace a human coach.",
+    note: "1:1 coaching fees vary widely by coach and region. FounderCoach is built to fill the weekly execution rhythm, not to replace a human coach.",
   },
   principles: {
     kicker: "Principles",
     title: "Every conversation follows eight principles",
-    lead: "Built on the ICF Core Competencies and adapted for goal-centered business coaching. Coach Sam never hides that it's an AI and never promises what it can't do.",
+    lead: "Built on the ICF Core Competencies and adapted for goal-centered business coaching. FounderCoach never hides that it's an AI and never promises what it can't do.",
     link: "Read all eight principles",
   },
   pricing: {
@@ -358,7 +358,7 @@ const en: MarketingDict = {
   faq: {
     title: "FAQ",
     items: [
-      { q: "Is this a human coach?", a: "No. Coach Sam is an AI coach and will always tell you so if you ask. It follows coaching principles built on the ICF Core Competencies." },
+      { q: "Is this a human coach?", a: "No. FounderCoach is an AI coach and will always tell you so if you ask. It follows coaching principles built on the ICF Core Competencies." },
       { q: "Will it tell me what to do, like a consultant?", a: "Not prescribing answers is a core principle. It starts from your goal and your numbers, widens your options with questions, and leaves the decisions and actions to you. If you ask for input, it can share perspectives." },
       { q: "Why Telegram?", a: "Founders are busy. You can pick up coaching right in your messenger without opening another app. The web is where you see and manage goals, actions and your coaching summary." },
       { q: "Is my business information safe?", a: "Your conversations and business details are used only for your coaching. They are sent to an AI model (Anthropic Claude) to generate replies and are never shared with other members. You can view and edit your coaching summary on the web." },
@@ -368,13 +368,13 @@ const en: MarketingDict = {
   },
   final: {
     title: "What's the most important question for your business this week?",
-    lead: "Write down one goal and Coach Sam will ask the first question.",
+    lead: "Write down one goal and FounderCoach will ask the first question.",
     cta: "Start free",
   },
   footer: { tagline: "AI business coach for founders", principles: "Principles", login: "Log in" },
   billing: {
     title: "Plan",
-    lead: "Keep your weekly coaching going with Coach Sam Pro.",
+    lead: "Keep your weekly coaching going with FounderCoach Pro.",
     trialNote: `Your first ${trial} days are free. Cancel within the trial and you won't be charged.`,
     statusActive: "Active",
     statusSuspended: "Payment paused",

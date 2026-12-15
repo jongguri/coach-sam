@@ -1,10 +1,10 @@
 /**
- * Coach Sam 요금제. 가격을 바꾸면 운영자 화면(/admin/billing)에서 PayPal 플랜을 새로 만들어야 실제 결제 금액이 바뀌어요.
+ * FounderCoach 요금제. 가격을 바꾸면 운영자 화면(/admin/billing)에서 PayPal 플랜을 새로 만들어야 실제 결제 금액이 바뀌어요.
  * PayPal은 원화(KRW)를 지원하지 않아 달러로 받습니다.
  */
 export const PRO_PLAN = {
   code: "pro_monthly",
-  name: "Coach Sam Pro",
+  name: "FounderCoach Pro",
   priceUsd: "19",
   currency: "USD",
   trialDays: 7,

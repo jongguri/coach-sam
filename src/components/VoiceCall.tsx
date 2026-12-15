@@ -31,7 +31,7 @@ export function VoiceCall({
   paypal = null,
 }: {
   locale: Locale;
-  /** 배정된 실제 코치(AI 분신). 없으면 기본 Coach Sam */
+  /** 배정된 실제 코치(AI 분신). 없으면 기본 FounderCoach */
   coach?: CoachView;
   /** 구독 전 무료 체험 길이(초). null 이면 제한 없음 */
   trialSeconds?: number | null;
@@ -129,8 +129,8 @@ function CoachFace({ speaking = false, coach = null }: { speaking?: boolean; coa
   return (
     <div className="flex flex-col items-center gap-2">
       <Image
-        src={coach?.photo ?? "/coaches/coach-sam-caricature.jpg"}
-        alt={coach?.name ?? "Coach Sam"}
+        src={coach?.photo ?? "/coaches/sam.jpg"}
+        alt={coach?.name ?? "FounderCoach"}
         width={768}
         height={768}
         priority
@@ -185,7 +185,7 @@ function InCall({
     localParticipant.setMicrophoneEnabled(true).catch(() => {});
   }
 
-  const name = coach?.name ?? "Coach Sam";
+  const name = coach?.name ?? "FounderCoach";
 
   return (
     <>
