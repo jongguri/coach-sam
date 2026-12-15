@@ -21,6 +21,7 @@ Coach Sam은 AI 비즈니스 코치예요. 사람이 실시간으로 읽고 답�
 /new 새 세션 시작
 /end 세션 마무리 (이번 주 목표·액션·요약 저장)
 /actions 이번 주 액션 보기
+/coach 코치 바꾸기 (Sam / Jun)
 /style 코치 스타일 바꾸기
 /language 언어 바꾸기 (한국어/English)
 /settings 사업 정보·목표 설정 (웹)
@@ -48,6 +49,8 @@ Coach Sam은 AI 비즈니스 코치예요. 사람이 실시간으로 읽고 답�
     dropped: "내려놓았어요",
     doneLabel: "✅ 완료함",
     droppedLabel: "내려놓음",
+    coachNow: (name: string) => `지금 코치: ${name} (AI 분신)\nFounderCoach의 Sam과 Jun 중 누구에게 코칭받을까요?`,
+    coachSet: (name: string) => `이제 ${name} 코치의 AI 분신이 코칭할게요.`,
     styleNow: (label: string) => `지금 코치 스타일: ${label}\n어떤 코치와 이야기할까요?`,
     styleSet: (label: string) => `이제 ${label} 코치로 이야기할게요.`,
     styleToast: (label: string) => `${label}(으)로 바꿨어요`,
@@ -101,6 +104,7 @@ Coach Sam은 AI 비즈니스 코치예요. 사람이 실시간으로 읽고 답�
       { command: "new", description: "새 코칭 세션 시작" },
       { command: "end", description: "세션 마무리하고 목표·액션 저장" },
       { command: "actions", description: "이번 주 내 액션 보기" },
+      { command: "coach", description: "코치 바꾸기 (Sam / Jun)" },
       { command: "style", description: "코치 스타일 바꾸기" },
       { command: "language", description: "언어 바꾸기 (한국어/English)" },
       { command: "settings", description: "사업 정보·목표 설정 (웹)" },
@@ -118,6 +122,7 @@ You work toward your ultimate business goal by setting and hitting one goal ever
 /new Start a new session
 /end Wrap up (saves this week's goal, actions and summary)
 /actions See this week's actions
+/coach Switch coach (Sam / Jun)
 /style Change coach style
 /language Change language (한국어/English)
 /settings Business info & goals (web)
@@ -145,6 +150,8 @@ Web: ${site}`,
     dropped: "Dropped",
     doneLabel: "✅ Done",
     droppedLabel: "Dropped",
+    coachNow: (name: string) => `Your coach: ${name} (AI twin)\nWho do you want to be coached by, Sam or Jun from FounderCoach?`,
+    coachSet: (name: string) => `${name}'s AI twin will coach you from now on.`,
     styleNow: (label: string) => `Current coach style: ${label}\nWhich coach would you like?`,
     styleSet: (label: string) => `Switched to the ${label} coach.`,
     styleToast: (label: string) => `Switched to ${label}`,
@@ -198,6 +205,7 @@ Web: ${site}`,
       { command: "new", description: "Start a new coaching session" },
       { command: "end", description: "Wrap up and save goal & actions" },
       { command: "actions", description: "See this week's actions" },
+      { command: "coach", description: "Switch coach (Sam / Jun)" },
       { command: "style", description: "Change coach style" },
       { command: "language", description: "Change language (한국어/English)" },
       { command: "settings", description: "Business info & goals (web)" },

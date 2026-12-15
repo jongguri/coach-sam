@@ -5,6 +5,7 @@ import { livekitConfig, VOICE_AGENT_NAME, voiceConfigured } from "@/lib/voice/co
 import { createVideoSession, wrapLeftoverVideoSessions } from "@/lib/voice/session";
 import { latestSubscription } from "@/lib/billing/subscription";
 import { isPaidStatus, TRIAL_CALLS } from "@/lib/billing/plans";
+import { coachVoice, findCoach } from "@/lib/coaches";
 import type { Profile } from "@/lib/types";
 
 export const maxDuration = 300;
@@ -17,8 +18,11 @@ export async function POST() {
   if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
 
   const db = getAdmin();
-  const { data: profile } = await db.from("profiles").select("id, coach_style, display_name").eq("id", user.id).single();
+  const { data: profile } = await db.from("profiles").select("id, coach_style, display_name, locale, coach_id").eq("id", user.id).single();
   if (!profile) return Response.json({ error: "no_profile" }, { status: 400 });
+  // 고른 코치 본인의 목소리가 이 언어로 아직 없으면 통화를 열지 않아요(다른 코치 목소리로 말하지 않게).
+  const locale = (profile as Profile).locale === "en" ? "en" : "ko";
+  if (!coachVoice(findCoach((profile as Profile).coach_id), locale)) return Response.json({ error: "no_voice" }, { status: 409 });
 
   // 구독 전에는 무료 체험 콜(2분씩)만 몇 번 열어줘요. 화면이 2분 뒤 통화를 멈추고 결제를 안내해요.
   const sub = await latestSubscription(db, user.id);

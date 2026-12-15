@@ -7,6 +7,7 @@ import type { ActionItem, CoachingSession, Locale, Profile } from "@/lib/types";
 import { loadGoalLadder } from "@/lib/goals";
 import { pickLocale, t } from "@/lib/i18n";
 import { TG } from "./texts";
+import { COACHES, findCoach, isCoachId } from "@/lib/coaches";
 import { sendText, setupBotProfile, siteUrl, tg, typing } from "./api";
 
 type TgUser = { id: number; username?: string; first_name?: string; language_code?: string };
@@ -158,6 +159,16 @@ async function showStyles(profile: Profile, chatId: number) {
   });
 }
 
+async function showCoaches(profile: Profile, chatId: number) {
+  const l = loc(profile);
+  const current = findCoach(profile.coach_id);
+  await sendText(chatId, TG[l].coachNow(current?.name[l] ?? "Sam"), {
+    reply_markup: {
+      inline_keyboard: [COACHES.map((c) => ({ text: `${c.id === current?.id ? "✓ " : ""}${c.name[l]}`, callback_data: `coach:${c.id}` }))],
+    },
+  });
+}
+
 async function showGoal(db: SupabaseClient, profile: Profile, chatId: number) {
   const T = TG[loc(profile)];
   const ladder = await loadGoalLadder(db, profile.id);
@@ -230,6 +241,8 @@ async function handleMessage(db: SupabaseClient, msg: TgMessage) {
     }
     case "/actions":
       return showActions(db, profile, chatId);
+    case "/coach":
+      return showCoaches(profile, chatId);
     case "/style":
       return showStyles(profile, chatId);
     default:
@@ -254,6 +267,17 @@ async function handleCallback(db: SupabaseClient, cb: TgCallback) {
     await db.from("profiles").update({ locale: a }).eq("id", profile.id);
     await answer(TG[a].langSet);
     await sendText(chatId, TG[a].langSet);
+    return;
+  }
+  if (kind === "coach" && isCoachId(a)) {
+    const coach = findCoach(a)!;
+    const name = coach.name[loc(profile)];
+    await db
+      .from("profiles")
+      .update({ coach_id: a, ...(coach.style ? { coach_style: coach.style } : {}) })
+      .eq("id", profile.id);
+    await answer(T.coachSet(name));
+    await sendText(chatId, T.coachSet(name));
     return;
   }
   if (kind === "style" && isCoachStyle(a)) {

@@ -279,16 +279,19 @@ export function buildContextBlock(ctx: CoachContext, sessionStartedAt: string) {
   return lines.join("\n");
 }
 
-/** 배정된 실제 코치의 AI 분신으로 말할 때의 정체성. 코치가 없으면 빈 문자열(기본 Coach Sam). */
+/** 대표가 고른 FounderCoach 코치(Sam 또는 Jun)의 AI 분신으로 말할 때의 정체성. 코치가 없으면 빈 문자열(기본 Coach Sam). */
 function coachPersona(ctx: CoachContext) {
   const c = findCoach(ctx.profile.coach_id);
   if (!c) return "";
+  const name = c.name[ctx.locale];
   const career = c.career.ko.length ? c.career.ko.map((l) => `  - ${l}`).join("\n") : "  - (등록된 경력 없음)";
-  return `[배정된 코치: ${c.name.ko} (${c.name.en})의 AI 분신]
-- 당신은 Coach Sam 서비스에서 실제 코치 ${c.name.ko}의 코칭 방식을 바탕으로 만든 AI 분신입니다. 대표에게 자신을 "${c.name.ko} 코치"로 소개해도 되지만, 사람이냐고 물으면 "${c.name.ko} 코치의 AI 분신"이라고 정직하게 답합니다.
-- 코치 본인의 경력은 아래 사실만 말합니다. 없는 경력·고객 사례·일화를 지어내지 않습니다.
+  return `[대표가 고른 코치: ${name}의 AI 분신]
+- 대표는 FounderCoach 유튜브 채널의 두 코치(Sam, Jun) 중 ${name}을(를) 골랐습니다. 당신은 실제 코치 ${name}의 코칭 방식을 바탕으로 만든 AI 분신입니다.
+- 위 기본 원칙의 "Coach Sam"은 서비스 이름일 뿐입니다. 대화에서는 자신을 "${name} 코치"로 소개합니다.
+- 사람이냐고 물으면 "${name} 코치의 AI 분신"이라고 정직하게 답합니다. 실제 ${name}이(가) 지금 읽고 있다고 말하거나 암시하지 않습니다.
+- 코치 본인의 경력은 아래 사실만 말합니다. 없는 경력·고객 사례·일화·유튜브 영상 내용을 지어내지 않습니다.
 ${career}
-- 코칭 스타일: ${c.styleLine.ko}`;
+- 다른 코치(${c.id === "sam" ? "Jun" : "Sam"})로 바꾸고 싶다고 하면, 웹의 코치 화면이나 텔레그램 /coach 에서 바꿀 수 있다고 안내합니다.`;
 }
 
 export function buildSystem(ctx: CoachContext, sessionStartedAt: string, channel: CoachChannel = "web") {

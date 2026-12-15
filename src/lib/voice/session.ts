@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadCoachContext } from "@/lib/coach/context";
 import { buildSystem, KICKOFF_VOICE } from "@/lib/coach/prompt";
-import { findCoach } from "@/lib/coaches";
+import { coachVoice, findCoach } from "@/lib/coaches";
 import { wrapSession } from "@/lib/coach/wrap";
 import type { CoachingSession, Profile } from "@/lib/types";
 
@@ -74,7 +74,7 @@ export async function voiceStartPayload(db: SupabaseClient, session: CoachingSes
     system,
     kickoff: KICKOFF_VOICE,
     // 배정된 실제 코치의 AI 분신: 그 코치의 목소리를 쓰고, 다른 사람 얼굴(기본 아바타)은 띄우지 않아요.
-    coach: coach ? { id: coach.id, name: coach.name[ctx.locale], voice_id: coach.voiceId ?? null, face_id: coach.simliFaceId ?? null } : null,
+    coach: coach ? { id: coach.id, name: coach.name[ctx.locale], voice_id: coachVoice(coach, ctx.locale), face_id: coach.simliFaceId ?? null } : null,
     // 움직이는 얼굴 영상은 코치 전용 face_id 가 있을 때만 띄워요. 없으면 화면은 코치 캐리커처(정지 이미지)와 목소리만.
     avatar: !!coach?.simliFaceId,
   };
