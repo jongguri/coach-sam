@@ -41,12 +41,12 @@ export const COACHES: Coach[] = [
       ko: [
         "PO, 토스 · CPO, 닥터나우 · CGO, 두어스",
         "CEO & Founder, 부스터즈컴퍼니 · Growth Coach, Bass Ventures",
-        "CPCC(Certified Professional Co-Active Coach) 과정 수료",
+        "CPCC(Certified Professional Co-Active Coach) 인증 코치",
       ],
       en: [
         "PO at Toss · CPO at Doctornow · CGO at Doers",
         "CEO & Founder of Boosters Company · Growth Coach at Bass Ventures",
-        "Completed CPCC (Certified Professional Co-Active Coach) training",
+        "CPCC (Certified Professional Co-Active Coach) certified",
       ],
     },
     styleLine: {
