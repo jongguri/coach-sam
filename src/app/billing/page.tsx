@@ -58,7 +58,7 @@ async function Billing() {
         <section className="card space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-lg font-bold text-brand">Coach Sam {d.pricing.planName}</p>
+              <p className="text-lg font-bold text-brand">FounderCoach {d.pricing.planName}</p>
               <p className="mt-1 flex items-end gap-1">
                 <span className="text-4xl font-extrabold">${PRO_PLAN.priceUsd}</span>
                 <span className="mb-1 text-sub">{d.pricing.perMonth}</span>

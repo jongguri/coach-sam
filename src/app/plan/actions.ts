@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { loadGoalLadder } from "@/lib/goals";
-import { generatePlans, planTrack, readPlanSet, type PlanSet } from "@/lib/plans";
-import { coachForTrack } from "@/lib/coaches";
+import { generatePlans, readPlanSet, type PlanSet } from "@/lib/plans";
 import { requestLocale } from "@/lib/locale";
 import type { Profile } from "@/lib/types";
 
@@ -33,7 +32,7 @@ export async function regeneratePlans(): Promise<PlanSet | null> {
   return getOrCreatePlans();
 }
 
-/** 플랜을 고르면 그 방향을 맡은 코치를 바로 배정하고 코치 소개로 가요. */
+/** 플랜을 고르면 코치 고르기(Sam 또는 Jun)로 가요. 이미 고른 코치가 있으면 그대로 두고 코치 화면으로 가요. */
 export async function choosePlan(formData: FormData) {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
@@ -41,16 +40,7 @@ export async function choosePlan(formData: FormData) {
   const { data } = await supabase.from("profiles").select("plan_options").eq("id", user.id).single();
   const plan = readPlanSet(data?.plan_options)?.plans[index];
   if (!plan) redirect("/plan");
-  const coach = coachForTrack(planTrack(plan));
-  await supabase
-    .from("profiles")
-    .update({
-      plan,
-      coach_id: coach?.id ?? null,
-      ...(coach ? { coach_style: coach.style } : {}),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", user.id);
+  await supabase.from("profiles").update({ plan, updated_at: new Date().toISOString() }).eq("id", user.id);
   revalidatePath("/", "layout");
   redirect("/coach");
 }

@@ -1,6 +1,6 @@
 /**
  * 떠오르는 해 모티프: 아래 중앙에서 퍼지는 동심원 호와 방사선.
- * "한 주씩 쌓여 올라가는 성장"을 상징하는 Coach Sam 고유 장식이에요.
+ * "한 주씩 쌓여 올라가는 성장"을 상징하는 FounderCoach 고유 장식이에요.
  */
 export function Sunrise({ className = "", animate = true }: { className?: string; animate?: boolean }) {
   const cx = 600;

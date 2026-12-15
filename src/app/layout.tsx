@@ -5,13 +5,13 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://coach-sam.vercel.app"),
-  title: "Coach Sam | 전설적인 창업가들의 지혜로, 24시간 비즈니스 코칭",
+  title: "FounderCoach | Sam·Jun 코치의 AI 분신과 24시간 비즈니스 코칭",
   description:
-    "같은 벽을 먼저 넘은 창업가들이 남긴 원칙과 플레이북을 바탕으로, 대표님의 숫자와 목표에 맞춰 텔레그램에서 언제든 코칭하는 AI 비즈니스 코치.",
+    "FounderCoach 유튜브에서 창업가를 코칭하는 Sam과 Jun. 두 코치의 AI 분신 중 한 명을 골라, 대표님의 숫자와 목표에 맞춰 텔레그램과 음성 콜에서 언제든 코칭받아요.",
   openGraph: {
-    title: "Coach Sam | 전설적인 창업가들의 지혜로, 24시간 비즈니스 코칭",
+    title: "FounderCoach | Sam·Jun 코치의 AI 분신과 24시간 비즈니스 코칭",
     description: "대표님의 다음 성장은 더 좋은 질문에서 시작돼요. 텔레그램에서 매주 받는 목표 중심 비즈니스 코칭.",
-    siteName: "Coach Sam",
+    siteName: "FounderCoach",
     type: "website",
   },
 };

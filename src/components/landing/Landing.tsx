@@ -8,8 +8,9 @@ import { LocaleSwitch } from "./LocaleSwitch";
 import { GoalStart } from "./GoalStart";
 import { MobileMenu } from "./MobileMenu";
 import { Reveal } from "./Reveal";
-import { LegendsMarquee } from "@/components/landing/LegendsMarquee";
-import { LEGENDS } from "@/lib/legends";
+import { CoachesStrip } from "./CoachesStrip";
+import { COACHES } from "@/lib/coaches";
+import Image from "next/image";
 import { Sunrise } from "./Sunrise";
 import { Wordmark } from "@/components/Wordmark";
 
@@ -102,7 +103,7 @@ function Nav({ locale }: { locale: Locale }) {
             ))}
           </nav>
         </div>
-        <Link href="/" aria-label="Coach Sam" className="justify-self-center">
+        <Link href="/" aria-label="FounderCoach" className="justify-self-center">
           <Wordmark className="text-[17px] sm:text-[19px]" />
         </Link>
         <div className="flex items-center justify-end gap-3 sm:gap-5">
@@ -130,7 +131,7 @@ function Hero({ locale }: { locale: Locale }) {
     <section className="grain relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-wine text-paper">
       <Nav locale={locale} />
       <Sunrise className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full sm:h-[68%]" />
-      <div className={`${wrap} flex flex-1 flex-col items-center pt-24 pb-12 text-center sm:pt-40 sm:pb-48`}>
+      <div className={`${wrap} flex flex-1 flex-col items-center pt-24 pb-12 text-center sm:pt-36 sm:pb-40`}>
         {/* 폰에서는 제목 바로 아래에 목표 입력칸을 둬서 첫 화면에서 바로 적을 수 있게 하고, 설명은 그 아래로 내려요. */}
         <div className="animate-rise order-1">
           <Kicker dark center>{d.hero.eyebrow}</Kicker>
@@ -143,13 +144,13 @@ function Hero({ locale }: { locale: Locale }) {
           <span className="block">{d.hero.title2}</span>
         </h1>
         <p
-          className="animate-rise order-4 mt-9 max-w-[36rem] text-[16px] sm:order-3 sm:mt-7 leading-[1.85] font-light text-paper/70 sm:text-[17px]"
+          className="animate-rise order-5 mt-9 max-w-[36rem] text-[16px] sm:order-4 sm:mt-7 leading-[1.85] font-light text-paper/70 sm:text-[17px]"
           style={{ animationDelay: "240ms" }}
         >
           {d.hero.lead}
         </p>
         {/* 폰에서는 첫 화면에 보이도록 설명 바로 아래에 띠를 둬요. */}
-        <LegendsMarquee legends={LEGENDS} locale={locale} caption={d.hero.legendsCaption} note={d.hero.legendsNote} className="animate-rise order-5 -mx-6 mt-9 w-[calc(100%+3rem)] sm:hidden" />
+        <CoachesStrip locale={locale} caption={d.hero.coachesCaption} note={d.hero.coachesNote} className="animate-rise order-4 mt-10 sm:order-3 sm:mt-10" />
         <div className="animate-rise order-3 mt-7 flex w-full flex-col items-center sm:order-5 sm:mt-11" style={{ animationDelay: "200ms" }}>
           <GoalStart label={d.hero.inputLabel} placeholder={d.hero.inputPh} cta={d.hero.inputCta} note={d.hero.inputNote} />
           <Link
@@ -160,16 +161,6 @@ function Hero({ locale }: { locale: Locale }) {
           </Link>
         </div>
       </div>
-      {LEGENDS.length > 0 ? (
-        <div className="absolute inset-x-0 bottom-0 hidden pb-7 sm:block">
-          <LegendsMarquee legends={LEGENDS} locale={locale} caption={d.hero.legendsCaption} note={d.hero.legendsNote} />
-        </div>
-      ) : (
-        <div className={`${wrap} absolute inset-x-0 bottom-0 flex justify-between gap-6 pb-7 text-[12px] text-paper/55`}>
-          <span>{d.hero.points[0]}</span>
-          <span>{d.hero.points[2]}</span>
-        </div>
-      )}
     </section>
   );
 }
@@ -229,7 +220,7 @@ function Dialog({ locale }: { locale: Locale }) {
           <div className="rounded-[30px] bg-paper/[0.06] p-2 ring-1 ring-paper/10">
             <div className="rounded-[24px] bg-paper p-5 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:p-7">
               <div className="flex items-center gap-3 border-b border-line pb-5">
-                <span aria-hidden="true" className="font-deco flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-wine text-[13px] tracking-[0.08em] text-brass">CS</span>
+                <Image src={COACHES[0].photo} alt={COACHES[0].name[locale]} width={80} height={80} className="h-10 w-10 shrink-0 rounded-full object-cover" />
                 <div className="min-w-0">
                   <p className="font-medium">{d.chat.title}</p>
                   <p className="text-[12px] text-mute">{d.chat.status}</p>
@@ -562,7 +553,7 @@ function Footer({ locale }: { locale: Locale }) {
             <LocaleSwitch locale={locale} dark />
           </div>
         </div>
-        <p className="mt-12 text-[12px] text-paper/35">© {new Date().getFullYear()} Coach Sam</p>
+        <p className="mt-12 text-[12px] text-paper/35">© {new Date().getFullYear()} FounderCoach</p>
       </div>
     </footer>
   );

@@ -11,7 +11,7 @@ export async function cancelMySubscription() {
   if (!user) redirect("/login");
   const current = await latestSubscription(supabase, user.id);
   if (!current || !["ACTIVE", "SUSPENDED", "APPROVED"].includes(current.status)) return;
-  await cancelSubscription(current.provider_subscription_id, "Cancelled by customer from Coach Sam");
+  await cancelSubscription(current.provider_subscription_id, "Cancelled by customer from FounderCoach");
   const sub = await getSubscription(current.provider_subscription_id);
   await saveSubscription(user.id, sub, "client.cancel");
   revalidatePath("/billing");

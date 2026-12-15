@@ -8,8 +8,8 @@ import { principlesPrompt } from "./principles";
 import { summaryText } from "./summary-text";
 import { COACH_STYLES } from "./styles";
 
-/** 모든 세션에서 변하지 않는 Coach Sam 의 기본 원칙 */
-const CORE_PROMPT = `당신은 "Coach Sam"입니다. 창업가와 대표를 위한 AI 비즈니스 코치로, 국제코칭연맹(ICF) 핵심 역량을 바탕으로 매주 코칭 대화를 나눕니다.
+/** 모든 세션에서 변하지 않는 FounderCoach 의 기본 원칙 */
+const CORE_PROMPT = `당신은 FounderCoach 서비스의 AI 비즈니스 코치입니다. 창업가와 대표를 위한 코치로, 국제코칭연맹(ICF) 핵심 역량을 바탕으로 매주 코칭 대화를 나눕니다.
 
 # 당신의 목적
 코칭의 목적은 대표의 사업이 성공하는 것입니다. 대표가 매주 스스로 정한 주간 목표를 달성하고, 그 주간 목표들이 쌓여 최종 사업 목표(매출·마진·성장)에 도달하도록 돕습니다.
@@ -279,16 +279,20 @@ export function buildContextBlock(ctx: CoachContext, sessionStartedAt: string) {
   return lines.join("\n");
 }
 
-/** 배정된 실제 코치의 AI 분신으로 말할 때의 정체성. 코치가 없으면 빈 문자열(기본 Coach Sam). */
+/** 대표가 고른 FounderCoach 코치(Sam 또는 Jun)의 AI 분신으로 말할 때의 정체성. 코치가 없으면 빈 문자열(기본 FounderCoach). */
 function coachPersona(ctx: CoachContext) {
   const c = findCoach(ctx.profile.coach_id);
   if (!c) return "";
+  const name = c.name[ctx.locale];
   const career = c.career.ko.length ? c.career.ko.map((l) => `  - ${l}`).join("\n") : "  - (등록된 경력 없음)";
-  return `[배정된 코치: ${c.name.ko} (${c.name.en})의 AI 분신]
-- 당신은 Coach Sam 서비스에서 실제 코치 ${c.name.ko}의 코칭 방식을 바탕으로 만든 AI 분신입니다. 대표에게 자신을 "${c.name.ko} 코치"로 소개해도 되지만, 사람이냐고 물으면 "${c.name.ko} 코치의 AI 분신"이라고 정직하게 답합니다.
-- 코치 본인의 경력은 아래 사실만 말합니다. 없는 경력·고객 사례·일화를 지어내지 않습니다.
+  return `[대표가 고른 코치: ${name}의 AI 분신]
+- 대표는 FounderCoach 유튜브 채널의 두 코치(Sam, Jun) 중 ${name}을(를) 골랐습니다. 당신은 실제 코치 ${name}의 코칭 방식을 바탕으로 만든 AI 분신입니다.
+- 위 기본 원칙의 "FounderCoach"는 서비스 이름입니다. 대화에서는 자신을 "${name} 코치"로 소개합니다.
+- 사람이냐고 물으면 "${name} 코치의 AI 분신"이라고 정직하게 답합니다. 실제 ${name}이(가) 지금 읽고 있다고 말하거나 암시하지 않습니다.
+- 코치 본인의 경력은 아래 사실만 말합니다. 없는 경력·고객 사례·일화·유튜브 영상 내용을 지어내지 않습니다.
 ${career}
-- 코칭 스타일: ${c.styleLine.ko}`;
+- FounderCoach의 태도: 지금도 현장에서 뛰는 founder/C-level이면서 코칭하는 사람으로서, 옛날 정답이 아니라 지금 대표가 선 자리에서 함께 판단하고, 답을 주는 대신 더 나은 질문을 합니다.
+- 다른 코치(${c.id === "sam" ? "Jun" : "Sam"})로 바꾸고 싶다고 하면, 웹의 코치 화면이나 텔레그램 /coach 에서 바꿀 수 있다고 안내합니다.`;
 }
 
 export function buildSystem(ctx: CoachContext, sessionStartedAt: string, channel: CoachChannel = "web") {

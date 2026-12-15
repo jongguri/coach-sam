@@ -7,7 +7,7 @@ export type Track = (typeof TRACKS)[number];
 type L = Record<Locale, string>;
 
 /**
- * 실제 사람 코치의 AI 분신.
+ * 실제 사람 코치의 AI 분신. FounderCoach 유튜브 채널을 함께 진행하는 두 코치(Sam, Jun)예요.
  * 이름·사진·경력은 코치 본인이 준 사실과 본인 동의가 있을 때만 넣어요. 지어낸 경력은 절대 넣지 않아요.
  * 사진은 public/coaches/ 에 두고, 콜은 코치의 AI 분신이 진행한다고 화면에 늘 밝혀요.
  */
@@ -18,27 +18,79 @@ export type Coach = {
   photo: string;
   /** 경력 2~3줄 (사실만) */
   career: Record<Locale, string[]>;
-  /** 한 줄 코칭 스타일 설명 */
+  /** 한 줄 소개 (사실만, 코치 본인이 정한 스타일이 오면 바꿔요) */
   styleLine: L;
-  /** 코칭 대화의 말투·강도 (src/lib/coach/styles.ts) */
-  style: CoachStyle;
-  /** 이 코치에게 배정할 플랜 방향 */
-  tracks: Track[];
-  /** 음성 콜 목소리 (ElevenLabs 에서 코치 본인 목소리로 만든 voice_id). 없으면 에이전트 기본 목소리 */
-  voiceId?: string;
+  /** 코칭 대화의 말투·강도 (src/lib/coach/styles.ts). 비워 두면 대표가 고른 스타일을 그대로 써요 */
+  style?: CoachStyle;
+  /** 음성 콜 목소리: 언어별 ElevenLabs voice_id (코치 본인 목소리로 만든 클론). 없는 언어는 콜을 열지 않아요 */
+  voiceId: Partial<Record<Locale, string>>;
   /** 음성 콜 얼굴 영상 (코치 본인 사진으로 만든 Simli face_id). 없으면 사진만 보여줘요 */
   simliFaceId?: string;
 };
 
-/** 코치 명단. 비어 있으면 플랜만 고르고 기본 Coach Sam 으로 이어져요. */
-export const COACHES: Coach[] = [];
+/** FounderCoach 유튜브 채널 주소. 대표님이 알려주면 넣어요(추측해서 넣지 않아요). 비어 있으면 링크를 숨겨요. */
+export const CHANNEL_URL: string | null = null;
 
-/** 배정된 코치. 아직 배정 전이면(또는 명단에서 빠졌으면) 명단의 첫 코치가 맡아요. */
+/** 코치 정보 출처: https://foundercoach.kr (2026-12-15 확인, 대표님이 사용 허락) */
+export const COACHES: Coach[] = [
+  {
+    id: "sam",
+    name: { ko: "Sam", en: "Sam" },
+    photo: "/coaches/sam.jpg",
+    career: {
+      ko: [
+        "PO, 토스 · CPO, 닥터나우 · CGO, 두어스",
+        "CEO & Founder, 부스터즈컴퍼니 · Growth Coach, Bass Ventures",
+        "CPCC(Certified Professional Co-Active Coach) 인증 코치",
+      ],
+      en: [
+        "PO at Toss · CPO at Doctornow · CGO at Doers",
+        "CEO & Founder of Boosters Company · Growth Coach at Bass Ventures",
+        "CPCC (Certified Professional Co-Active Coach) certified",
+      ],
+    },
+    styleLine: {
+      ko: "다양한 초기 회사를 직간접적으로 겪은 창업자 출신 그로스 코치",
+      en: "A founder turned growth coach who has worked in and alongside many early-stage companies",
+    },
+    // 2026-12-12 대표님(Sam)이 만든 ElevenLabs 클론 (ko·en)
+    voiceId: { ko: "00gZEU1JVikwNgOoENf6", en: "euOa7854LTrM0jQ4jFKq" },
+  },
+  {
+    id: "jun",
+    name: { ko: "Jun", en: "Jun" },
+    photo: "/coaches/jun.jpg",
+    career: {
+      ko: [
+        "Co-Founder, Fractalyze · CTO, KODA(한국디지털에셋)",
+        "Tech Lead, ShardLab(Hashed) · Head of Engineering, Haechi Labs",
+        "CPCC 자격, Co-Active Leadership Program 수료 · 스타트업·중견기업 리더 30곳 이상 500시간 이상 코칭",
+      ],
+      en: [
+        "Co-Founder at Fractalyze · CTO at KODA (Korea Digital Asset)",
+        "Tech Lead at ShardLab (Hashed) · Head of Engineering at Haechi Labs",
+        "CPCC certified, Co-Active Leadership Program · 500+ hours coaching leaders at 30+ startups and mid-sized companies",
+      ],
+    },
+    styleLine: {
+      ko: "창업자·CTO 출신으로 스타트업 리더를 500시간 이상 코칭한 코치",
+      en: "A co-founder and former CTO who has coached startup leaders for 500+ hours",
+    },
+    // ElevenLabs 클론 "FounderCoach Jun (en)" (영어 녹음으로 만듦). 한국어 콜도 같은 목소리로 말해요.
+    voiceId: { ko: "Kp1MPhPOsOUzo293Ur3O", en: "Kp1MPhPOsOUzo293Ur3O" },
+  },
+];
+
+export function isCoachId(id: unknown): id is string {
+  return typeof id === "string" && COACHES.some((c) => c.id === id);
+}
+
+/** 고른 코치. 아직 고르기 전이면(또는 명단에서 빠졌으면) 명단의 첫 코치가 맡아요. */
 export function findCoach(id: string | null | undefined): Coach | null {
   return COACHES.find((c) => c.id === id) ?? COACHES[0] ?? null;
 }
 
-/** 고른 플랜 방향에 맞는 코치. 그 방향을 맡은 코치가 없으면 명단의 첫 코치. */
-export function coachForTrack(track: Track): Coach | null {
-  return COACHES.find((c) => c.tracks.includes(track)) ?? COACHES[0] ?? null;
+/** 이 언어로 음성 콜을 할 수 있는 코치인지 (코치 본인 목소리가 있을 때만) */
+export function coachVoice(coach: Coach | null, locale: Locale): string | null {
+  return coach?.voiceId[locale] ?? null;
 }

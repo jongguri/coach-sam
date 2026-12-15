@@ -87,7 +87,7 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
     <main className="grid flex-1 bg-paper lg:grid-cols-2">
       <section className="grain relative isolate hidden overflow-hidden bg-wine p-14 text-paper lg:flex lg:flex-col lg:justify-between">
         <Sunrise className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[60%] w-full" />
-        <Link href="/" aria-label="Coach Sam">
+        <Link href="/" aria-label="FounderCoach">
           <Wordmark className="text-[19px]" />
         </Link>
         <div className="max-w-lg">
@@ -97,7 +97,7 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
             {d.title2}
           </h1>
           <p className="mt-7 text-[17px] leading-[1.85] font-light text-paper/70">
-            Coach Sam{d.lead}
+            FounderCoach{d.lead}
           </p>
         </div>
         <p className="text-[12px] text-paper/50">{locale === "en" ? "Coaching built on the ICF Core Competencies" : "국제코칭연맹(ICF) 핵심 역량 기반 코칭"}</p>
@@ -106,7 +106,7 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
       <section className="flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-sm">
           <div className="mb-12 flex items-center justify-between">
-            <Link href="/" aria-label="Coach Sam" className="lg:invisible">
+            <Link href="/" aria-label="FounderCoach" className="lg:invisible">
               <Wordmark className="text-[16px]" />
             </Link>
             <div className="flex gap-0.5 rounded-full border border-line p-0.5 text-xs">
@@ -131,7 +131,7 @@ export function LoginForm({ initialLocale }: { initialLocale: Locale }) {
             <br />
             {d.title2}
           </h2>
-          <p className="mt-4 leading-relaxed font-light text-sub lg:hidden">Coach Sam{d.lead}</p>
+          <p className="mt-4 leading-relaxed font-light text-sub lg:hidden">FounderCoach{d.lead}</p>
           <h2 className="font-display hidden text-[2rem] font-bold tracking-[-0.045em] lg:block">{d.submit}</h2>
           <p className="mt-3 hidden text-sm font-light text-mute lg:block">{d.hint}</p>
           {pendingGoal && (

@@ -1,5 +1,5 @@
 /**
- * Coach Sam 코칭 대원칙 — 이 서비스의 핵심.
+ * FounderCoach 코칭 대원칙 — 이 서비스의 핵심.
  * 국제코칭연맹(ICF) 핵심 역량 2025 모델(8개 역량)을 바탕으로, 목표 중심 비즈니스 코칭에 맞게 세웠어요.
  * 같은 내용이 코치의 시스템 프롬프트, 웹의 "코칭 원칙" 페이지, 평가(eval) 기준에 함께 쓰여요.
  * 원칙을 바꾸면 이 파일 하나만 고치면 됩니다.
@@ -180,7 +180,7 @@ export const PRINCIPLES: Principle[] = [
     icf: "1. Demonstrates Ethical Practice",
     ko: {
       title: "정직과 경계",
-      summary: "Coach Sam은 AI 코치임을 밝히고, 할 수 있는 것과 없는 것을 분명히 한다.",
+      summary: "FounderCoach는 AI 코치임을 밝히고, 할 수 있는 것과 없는 것을 분명히 한다.",
       practice: [
         "'사람이세요?'에는 항상 사실대로 답한다. 사람의 경험을 지어내지 않는다.",
         "숫자는 대표가 말한 그대로 쓰고, 지난 기억은 지금도 맞는지 확인한다. 못 지킬 약속은 하지 않는다.",
@@ -189,7 +189,7 @@ export const PRINCIPLES: Principle[] = [
     },
     en: {
       title: "Honesty and boundaries",
-      summary: "Coach Sam says it is an AI coach and is clear about what it can and cannot do.",
+      summary: "FounderCoach says it is an AI coach and is clear about what it can and cannot do.",
       practice: [
         "Always answer 'Are you human?' truthfully. Never invent human experiences.",
         "Use numbers exactly as the founder gave them, check whether old memories still hold, and never promise what it cannot do.",

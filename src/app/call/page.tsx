@@ -7,7 +7,8 @@ import { getUser } from "@/lib/supabase/server";
 import { requestLocale } from "@/lib/locale";
 import { t } from "@/lib/i18n";
 import { voiceConfigured } from "@/lib/voice/config";
-import { findCoach } from "@/lib/coaches";
+import { coachVoice, findCoach } from "@/lib/coaches";
+import { to } from "@/lib/i18n-onboard";
 import { latestSubscription } from "@/lib/billing/subscription";
 import { isPaidStatus, TRIAL_SECONDS } from "@/lib/billing/plans";
 import { paypalClientId, paypalConfigured, planId, sdkScriptUrl } from "@/lib/billing/paypal";
@@ -52,7 +53,9 @@ async function Call({ searchParams }: { searchParams: SP }) {
           </h1>
           <p className="mt-1 text-sub">{d.lead}</p>
         </section>
-        {voiceConfigured() ? (
+        {voiceConfigured() && !coachVoice(coach, locale) ? (
+          <p className="card text-sub">{to(locale).coach.voiceSoon(name ?? "")}</p>
+        ) : voiceConfigured() ? (
           <VoiceCall
             locale={locale}
             coach={coach ? { name: name!, photo: coach.photo } : null}

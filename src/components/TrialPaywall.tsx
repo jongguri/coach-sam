@@ -21,7 +21,7 @@ export function TrialPaywall({
   onEnd: () => void;
 }) {
   const o = to(locale).trial;
-  const name = coach?.name ?? "Coach Sam";
+  const name = coach?.name ?? "FounderCoach";
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="paywall-title" className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-y-auto bg-wine px-6 py-8 text-center text-paper">
         {coach && (
