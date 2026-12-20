@@ -33,7 +33,7 @@ function ResultForm({ goal, locale }: { goal: WeeklyGoal; locale: Locale }) {
       <input type="hidden" name="id" value={goal.id} />
       <input name="result_value" defaultValue={goal.result_value ?? ""} placeholder={d.ladder.resultPh} className="input w-auto flex-1 py-2 text-sm" />
       {(["achieved", "partial", "missed"] as const).map((st) => (
-        <button key={st} name="status" value={st} className="rounded-full bg-soft px-3 py-2 text-sm text-sub hover:bg-line">
+        <button key={st} name="status" value={st} className="min-h-10 cursor-pointer rounded-full border border-line bg-white px-3.5 py-2 text-sm text-ink hover:border-ink">
           {d.weekStatus[st]}
         </button>
       ))}
@@ -41,7 +41,7 @@ function ResultForm({ goal, locale }: { goal: WeeklyGoal; locale: Locale }) {
   );
 }
 
-export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale: Locale }) {
+export function GoalLadderCard({ ladder, locale, hideUltimate = false }: { ladder: GoalLadder; locale: Locale; hideUltimate?: boolean }) {
   const d = t(locale);
   const L = ladder;
   const u = L.ultimate;
@@ -51,11 +51,11 @@ export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale:
 
   return (
     <section className="card space-y-5">
-      {u && (
+      {u && !hideUltimate && (
         <div>
           <div className="flex items-start justify-between gap-3">
             <p className="text-sm font-semibold text-brand">{d.ladder.ultimate}</p>
-            <Link href="/goals" className="shrink-0 text-sm text-mute hover:text-sub">
+            <Link href="/goals" className="link shrink-0 text-sm">
               {d.ladder.editGoals}
             </Link>
           </div>
@@ -84,11 +84,11 @@ export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale:
         </div>
       )}
 
-      <div className="rounded-2xl bg-brand-soft p-4">
+      <div className="rounded-2xl border border-brand/20 bg-brand-soft p-5">
         <p className="text-sm font-semibold text-brand">{d.ladder.thisWeek(weekLabel(L.currentWeek, locale))}</p>
         {L.thisWeek ? (
           <>
-            <p className="mt-1 flex gap-2 text-lg font-semibold leading-snug">
+            <p className="font-display mt-2 flex gap-2.5 text-[1.3rem] leading-snug font-bold">
               <Dot status={L.thisWeek.status} />
               {L.thisWeek.title}
             </p>
@@ -101,7 +101,7 @@ export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale:
             )}
             {L.thisWeek.status === "active" ? (
               <details className="mt-2">
-                <summary className="cursor-pointer text-sm text-mute">{d.ladder.markResult}</summary>
+                <summary className="mt-1 inline-flex min-h-10 cursor-pointer items-center rounded-full border border-brand/30 bg-white/70 px-4 text-sm font-medium text-brand hover:border-brand">{d.ladder.markResult}</summary>
                 <ResultForm goal={L.thisWeek} locale={locale} />
               </details>
             ) : (
@@ -124,7 +124,7 @@ export function GoalLadderCard({ ladder, locale }: { ladder: GoalLadder; locale:
 
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-sm font-semibold text-mute">{d.ladder.history}</p>
+          <p className="text-sm font-semibold text-sub">{d.ladder.history}</p>
           {reviewed.length > 0 && <p className="text-sm text-sub">{d.ladder.rate(hits, reviewed.length)}</p>}
         </div>
         {past.length === 0 ? (

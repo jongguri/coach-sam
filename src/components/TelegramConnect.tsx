@@ -11,13 +11,17 @@ export function TelegramConnect({
   configured,
   compact = false,
   locale,
+  tone = "light",
 }: {
   linked: boolean;
   username: string | null;
   configured: boolean;
   compact?: boolean;
   locale: Locale;
+  /** 어두운 면(와인) 위에 놓일 때 */
+  tone?: "light" | "dark";
 }) {
+  const dark = tone === "dark";
   const d = t(locale).telegram;
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +42,7 @@ export function TelegramConnect({
   }
 
   if (!configured) {
-    return <p className="text-sm text-mute">{d.preparing}</p>;
+    return <p className={`text-sm ${dark ? "text-paper/80" : "text-sub"}`}>{d.preparing}</p>;
   }
 
   return (
@@ -46,7 +50,7 @@ export function TelegramConnect({
       <button
         type="button"
         disabled={pending}
-        className="btn-primary w-full"
+        className={dark ? "btn-light w-full" : "btn-primary w-full"}
         onClick={() =>
           start(async () => {
             setError(null);
@@ -58,8 +62,8 @@ export function TelegramConnect({
       >
         {pending ? d.connecting : d.connect}
       </button>
-      <p className="mt-2 text-xs text-mute">{d.connectHint}</p>
-      {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+      <p className={`mt-2 text-[12.5px] leading-relaxed ${dark ? "text-paper/75" : "text-sub"}`}>{d.connectHint}</p>
+      {error && <p role="alert" className={`mt-2 text-sm ${dark ? "text-[#ffc9b8]" : "text-danger"}`}>{error}</p>}
     </div>
   );
 }

@@ -144,6 +144,13 @@ body {
   .btn-ghost {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-field bg-transparent px-5 py-2.5 font-medium text-ink transition-colors hover:border-ink hover:bg-white/70 active:bg-soft disabled:cursor-not-allowed disabled:opacity-60;
   }
+  /* 어두운 면 위의 주 버튼(밝은 종이색)과 보조 버튼(테두리) */
+  .btn-light {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-paper px-6 py-3 font-semibold text-ink transition-[background-color,transform] duration-300 hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70;
+  }
+  .btn-outline-light {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-paper/40 px-6 py-3 font-medium text-paper transition-colors hover:border-paper hover:bg-paper/10 disabled:cursor-not-allowed disabled:opacity-70;
+  }
   .link {
     @apply font-medium text-brand underline decoration-brand/35 underline-offset-4 transition-colors hover:text-brand-dark hover:decoration-brand;
   }
