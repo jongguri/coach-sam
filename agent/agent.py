@@ -88,6 +88,7 @@ async def api(path: str, payload: dict[str, Any], *, timeout: float = 15.0) -> d
             json=payload,
             headers={"Authorization": f"Bearer {AGENT_SECRET}"},
         )
+        logger.info("api %s -> %s", path, res.status_code)
         res.raise_for_status()
         return res.json()
 
@@ -163,6 +164,7 @@ async def entrypoint(ctx: JobContext) -> None:
     @session.on("conversation_item_added")
     def _on_item(ev: ConversationItemAddedEvent) -> None:
         item = ev.item
+        logger.info("conversation item: %s %s", type(item).__name__, getattr(item, "role", None))
         if not isinstance(item, llm.ChatMessage) or item.role not in ("user", "assistant"):
             return
         text = (item.text_content or "").strip()
