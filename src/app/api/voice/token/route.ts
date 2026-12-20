@@ -27,12 +27,15 @@ export async function POST() {
   // 구독 전에는 무료 체험 콜(2분씩)만 몇 번 열어줘요. 화면이 2분 뒤 통화를 멈추고 결제를 안내해요.
   const sub = await latestSubscription(db, user.id);
   if (!isPaidStatus(sub?.status)) {
-    const { count } = await db
-      .from("coaching_sessions")
-      .select("id", { count: "exact", head: true })
+    // 코치가 실제로 말한 통화만 체험 횟수로 세요(연결 실패로 코치가 못 들어온 통화는 빼요).
+    const { data: spoken } = await db
+      .from("messages")
+      .select("session_id, coaching_sessions!inner(channel)")
       .eq("user_id", user.id)
-      .eq("channel", "video");
-    if ((count ?? 0) >= TRIAL_CALLS) return Response.json({ error: "trial_used" }, { status: 402 });
+      .eq("role", "assistant")
+      .eq("coaching_sessions.channel", "video");
+    const used = new Set((spoken ?? []).map((m) => (m as { session_id: string }).session_id)).size;
+    if (used >= TRIAL_CALLS) return Response.json({ error: "trial_used" }, { status: 402 });
   }
 
   // 이전 통화가 정리되지 않고 남아 있으면 먼저 정리해요(장기 기억이 최신이어야 새 통화의 코치가 기억해요).
