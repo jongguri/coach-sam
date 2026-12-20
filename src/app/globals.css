@@ -18,8 +18,12 @@
   --color-brand-soft: #f1e6d6;
   --color-gold: #c9a26a;
   --color-sub: #5a5249;
-  --color-mute: #8c8376;
-  --color-line: #dcd4c5;
+  /* mute: 종이 바탕 위 작은 글씨도 WCAG AA(4.5:1)를 넘도록 짙게 (예전 #8c8376 은 3.6:1) */
+  --color-mute: #6e655a;
+  --color-line: #d8cfbf;
+  /* 입력칸 테두리처럼 "눌러야 하는 것"의 경계: 바탕 대비 3:1 이상 */
+  --color-field: #8f8478;
+  --color-danger: #a3321f;
   --color-soft: #ede8de;
   --color-paper: #f6f3ec;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
@@ -51,6 +55,10 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 3px;
+}
+/* 어두운 면(와인·에스프레소) 위에서는 구리색 포커스 링이 묻혀서 황동색으로 바꿔요. */
+.on-dark :focus-visible {
+  outline-color: var(--color-brass);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -124,16 +132,33 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-line bg-white/80 p-6;
+    @apply rounded-2xl border border-line bg-white/85 p-6 shadow-[0_1px_0_rgba(23,18,14,0.03),0_12px_32px_-24px_rgba(23,18,14,0.25)];
+  }
+  /* 카드 안 소제목 위 작은 머리표 */
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.14em] text-brand uppercase;
   }
   .btn-primary {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-full bg-ink px-6 py-3 font-medium text-paper transition-[background-color,transform] duration-300 hover:bg-wine active:scale-[0.98] disabled:opacity-50;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-paper transition-[background-color,transform,box-shadow] duration-300 hover:bg-wine focus-visible:shadow-[0_0_0_4px_var(--color-paper)] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-ink/60 disabled:active:scale-100;
   }
   .btn-ghost {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-full border border-line bg-transparent px-5 py-2.5 font-medium text-sub transition-colors hover:border-ink hover:text-ink disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-field bg-transparent px-5 py-2.5 font-medium text-ink transition-colors hover:border-ink hover:bg-white/70 active:bg-soft disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  /* 어두운 면 위의 주 버튼(밝은 종이색)과 보조 버튼(테두리) */
+  .btn-light {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-paper px-6 py-3 font-semibold text-ink transition-[background-color,transform] duration-300 hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70;
+  }
+  .btn-outline-light {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-paper/40 px-6 py-3 font-medium text-paper transition-colors hover:border-paper hover:bg-paper/10 disabled:cursor-not-allowed disabled:opacity-70;
+  }
+  .link {
+    @apply font-medium text-brand underline decoration-brand/35 underline-offset-4 transition-colors hover:text-brand-dark hover:decoration-brand;
   }
   .input {
-    @apply w-full rounded-xl border border-line bg-white px-4 py-3 outline-none transition-colors focus:border-ink;
+    @apply w-full rounded-xl border border-field bg-white px-4 py-3 text-ink outline-none transition-[border-color,box-shadow] placeholder:text-mute hover:border-ink/60 focus:border-ink focus:shadow-[0_0_0_3px_rgba(138,85,39,0.18)] aria-[invalid=true]:border-danger;
+  }
+  .input:focus-visible {
+    outline: none;
   }
 }
 
@@ -189,13 +214,13 @@ body {
 
 @layer components {
   .wz-input {
-    @apply block w-full rounded-none border-0 border-b-2 border-line bg-transparent px-0 py-3 text-[1.35rem] leading-snug text-ink outline-none transition-colors placeholder:text-mute/60 focus:border-ink;
+    @apply block w-full rounded-none border-0 border-b-2 border-field bg-transparent px-0 py-3 text-[1.35rem] leading-snug text-ink outline-none transition-colors placeholder:text-mute/80 focus:border-ink;
   }
   .wz-sm {
     @apply text-[1.1rem];
   }
   .wz-label {
-    @apply mb-1 block text-xs font-medium tracking-[0.08em] text-mute;
+    @apply mb-1 block text-[13px] font-medium tracking-[0.04em] text-sub;
   }
 }
 /* 밑줄 색이 포커스 표시라 바깥 테두리는 빼요(전역 :focus-visible 보다 구체적). */

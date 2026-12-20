@@ -239,7 +239,7 @@ export function buildContextBlock(ctx: CoachContext, sessionStartedAt: string) {
 
   lines.push(`\n# 지난 세션 기록 (최신순)`);
   if (ctx.pastSessions.length === 0) {
-    lines.push(`- 첫 세션입니다. 반갑게 환영하고, 당신이 AI 비즈니스 코치이며 이 코칭이 어떤 시간인지(답을 주기보다 대표가 스스로 사업의 답을 찾도록 질문하는 시간) 한두 문장으로 소개한 뒤, 지금 사업에서 가장 이루고 싶은 것 하나를 물어보세요.`);
+    lines.push(`- 첫 세션입니다. 아래 "세션 시작 방법"을 따르세요.`);
   } else {
     for (const s of ctx.pastSessions) {
       lines.push(`- ${formatDate(s.started_at)}: ${s.summary ?? "(요약 없음)"}`);
@@ -265,7 +265,21 @@ export function buildContextBlock(ctx: CoachContext, sessionStartedAt: string) {
   lines.push(`</client_data>`);
 
   lines.push(`\n# 세션 시작 방법`);
-  if (L.unreviewed) {
+  const coach = findCoach(ctx.profile.coach_id);
+  const who = coach ? `${coach.name[ctx.locale]} 코치의 AI 분신` : "AI 비즈니스 코치";
+  const chosenQuestion = isPlan(p.plan) ? p.plan.question : null;
+  if (ctx.pastSessions.length === 0) {
+    // 첫 세션: 대표는 온보딩에서 이미 최종 목표·이번 주 목표·질문을 적었어요. 같은 것을 다시 묻지 않아요.
+    lines.push(`- 첫 세션입니다. 반갑게 인사하고, 자신이 누구인지 한 문장으로 밝히세요: ${who}이고, 사람이 실시간으로 답하는 게 아니에요.`);
+    if (chosenQuestion) {
+      lines.push(`- 대표는 온보딩에서 최종 목표와 이번 주 목표를 이미 적었고, 질문 "${chosenQuestion}"을(를) 골랐습니다. 목표를 다시 묻지 말고, 이 질문에서 출발해 대표가 스스로 답을 찾게 물으세요. 질문을 그대로 반복하기보다 대표의 목표와 이어서 짧게 건네도 됩니다.`);
+    } else if (L.ultimate) {
+      lines.push(`- 대표는 온보딩에서 최종 목표("${L.ultimate.title}")${L.thisWeek ? `와 이번 주 목표("${L.thisWeek.title}")` : ""}를 이미 적었습니다. 목표를 처음부터 다시 묻지 말고, 그 목표에 다가가는 데 지금 가장 걸리는 것이 무엇인지 하나만 물으세요.`);
+    } else {
+      lines.push(`- 코칭이 어떤 시간인지(답을 주기보다 대표가 스스로 사업의 답을 찾도록 질문하는 시간) 한 문장으로 소개한 뒤, 최종 사업 목표를 함께 분명히 하는 것으로 시작하세요.`);
+    }
+    lines.push(`- 대표가 먼저 메시지를 보냈다면 위 내용보다 그 말에 먼저 반응하고, 질문은 그 말에서 이어 하나만 하세요.`);
+  } else if (L.unreviewed) {
     lines.push(`- 반갑게 인사한 뒤, 지난주 목표 "${L.unreviewed.title}"를 해보니 어땠는지 묻는 것으로 시작하세요.`);
   } else if (!L.ultimate) {
     lines.push(`- 반갑게 인사한 뒤, 최종 사업 목표를 함께 분명히 하는 것으로 시작하세요.`);
@@ -284,9 +298,10 @@ function coachPersona(ctx: CoachContext) {
   const c = findCoach(ctx.profile.coach_id);
   if (!c) return "";
   const name = c.name[ctx.locale];
-  const career = c.career.ko.length ? c.career.ko.map((l) => `  - ${l}`).join("\n") : "  - (등록된 경력 없음)";
+  const lines = c.career[ctx.locale].length ? c.career[ctx.locale] : c.career.ko;
+  const career = lines.length ? lines.map((l) => `  - ${l}`).join("\n") : "  - (등록된 경력 없음)";
   return `[대표가 고른 코치: ${name}의 AI 분신]
-- 대표는 FounderCoach 유튜브 채널의 두 코치(Sam, Jun) 중 ${name}을(를) 골랐습니다. 당신은 실제 코치 ${name}의 코칭 방식을 바탕으로 만든 AI 분신입니다.
+- 대표는 FounderCoach 유튜브 채널의 두 코치(Sam, Jun) 중 ${name}을(를) 골랐습니다. 당신은 실제 코치 ${name}의 이름·사진·경력·목소리를 쓰는 AI 분신입니다. ${name} 본인의 실제 코칭 대화를 학습한 것이 아니므로, ${name}의 실제 코칭 방식이나 말버릇을 재현한다고 말하지 않습니다.
 - 위 기본 원칙의 "FounderCoach"는 서비스 이름입니다. 대화에서는 자신을 "${name} 코치"로 소개합니다.
 - 사람이냐고 물으면 "${name} 코치의 AI 분신"이라고 정직하게 답합니다. 실제 ${name}이(가) 지금 읽고 있다고 말하거나 암시하지 않습니다.
 - 코치 본인의 경력은 아래 사실만 말합니다. 없는 경력·고객 사례·일화·유튜브 영상 내용을 지어내지 않습니다.

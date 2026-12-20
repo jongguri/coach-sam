@@ -8,6 +8,7 @@ import { loadGoalLadder } from "@/lib/goals";
 import { pickLocale, t } from "@/lib/i18n";
 import { TG } from "./texts";
 import { COACHES, findCoach, isCoachId } from "@/lib/coaches";
+import { isPlan } from "@/lib/plans";
 import { sendText, setupBotProfile, siteUrl, tg, typing } from "./api";
 
 type TgUser = { id: number; username?: string; first_name?: string; language_code?: string };
@@ -98,9 +99,13 @@ async function linkAccount(db: SupabaseClient, msg: TgMessage, code: string) {
     .eq("id", link.user_id);
   await db.from("telegram_link_codes").update({ used_at: new Date().toISOString() }).eq("code", code);
 
-  const { data: profile } = await db.from("profiles").select("display_name, locale").eq("id", link.user_id).single();
-  const T = TG[profile?.locale === "en" ? "en" : "ko"];
-  await sendText(chatId, T.welcome(profile?.display_name ?? T.defaultName), linkButton(T.goalsButton, "/goals"));
+  const { data: profile } = await db.from("profiles").select("display_name, locale, coach_id, plan").eq("id", link.user_id).single();
+  const loc = profile?.locale === "en" ? "en" : "ko";
+  const T = TG[loc];
+  // 온보딩에서 고른 코치와 질문을 이어 받아, 첫 메시지가 웹에서 하던 이야기에서 바로 출발하게 해요.
+  const coach = findCoach(profile?.coach_id);
+  const question = isPlan(profile?.plan) ? profile.plan.question : null;
+  await sendText(chatId, T.welcome(profile?.display_name ?? T.defaultName, coach?.name[loc] ?? null, question), linkButton(T.goalsButton, "/goals"));
 }
 
 async function coachTurn(db: SupabaseClient, profile: Profile, chatId: number, text: string | null) {

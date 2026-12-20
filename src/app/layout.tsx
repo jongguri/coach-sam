@@ -1,7 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@fontsource/poiret-one";
 import "./globals.css";
+import { HtmlLang } from "@/components/HtmlLang";
+
+/**
+ * 안드로이드 크롬에서 키보드가 열리면 화면(레이아웃)을 줄여서, 아래에 붙은 버튼이 키보드 위로 올라오고
+ * 입력칸이 버튼에 가리지 않게 해요. (iOS 사파리는 이 값을 무시하고 원래대로 동작해요.)
+ */
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://coach-sam.vercel.app"),
@@ -19,7 +26,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <HtmlLang />
+        {children}
+      </body>
     </html>
   );
 }

@@ -9,8 +9,8 @@ import { t } from "@/lib/i18n";
 import { voiceConfigured } from "@/lib/voice/config";
 import { coachVoice, findCoach } from "@/lib/coaches";
 import { to } from "@/lib/i18n-onboard";
-import { latestSubscription } from "@/lib/billing/subscription";
-import { isPaidStatus, TRIAL_SECONDS } from "@/lib/billing/plans";
+import { grantsPaidAccess, latestSubscription } from "@/lib/billing/subscription";
+import { TRIAL_SECONDS } from "@/lib/billing/plans";
 import { paypalClientId, paypalConfigured, planId, sdkScriptUrl } from "@/lib/billing/paypal";
 import { isOwner } from "@/lib/owner";
 import type { Profile } from "@/lib/types";
@@ -38,7 +38,7 @@ async function Call({ searchParams }: { searchParams: SP }) {
   const d = t(locale).call;
   const coach = findCoach(profile?.coach_id);
   // 구독 전이면 2분 체험. 운영자는 ?trial=1 로 체험 화면을 미리 볼 수 있어요.
-  const trial = !isPaidStatus(sub?.status) || (preview === "1" && (await isOwner(user)));
+  const trial = !grantsPaidAccess(sub) || (preview === "1" && (await isOwner(user)));
   const payReady = trial && paypalConfigured() && Boolean(await planId().catch(() => null));
   const name = coach?.name[locale];
 

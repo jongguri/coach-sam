@@ -3,8 +3,8 @@ import { getUser } from "@/lib/supabase/server";
 import { getAdmin } from "@/lib/supabase/admin";
 import { livekitConfig, VOICE_AGENT_NAME, voiceConfigured } from "@/lib/voice/config";
 import { createVideoSession, wrapLeftoverVideoSessions } from "@/lib/voice/session";
-import { latestSubscription } from "@/lib/billing/subscription";
-import { isPaidStatus, TRIAL_CALLS } from "@/lib/billing/plans";
+import { grantsPaidAccess, latestSubscription } from "@/lib/billing/subscription";
+import { TRIAL_CALLS } from "@/lib/billing/plans";
 import { coachVoice, findCoach } from "@/lib/coaches";
 import type { Profile } from "@/lib/types";
 
@@ -24,9 +24,9 @@ export async function POST() {
   const locale = (profile as Profile).locale === "en" ? "en" : "ko";
   if (!coachVoice(findCoach((profile as Profile).coach_id), locale)) return Response.json({ error: "no_voice" }, { status: 409 });
 
-  // 구독 전에는 무료 체험 콜(2분씩)만 몇 번 열어줘요. 화면이 2분 뒤 통화를 멈추고 결제를 안내해요.
+  // 유료 권한(실결제 ACTIVE 구독)이 없으면 무료 체험 콜(2분씩)만 몇 번 열어줘요. 샌드박스(테스트) 구독은 유료 권한이 아니에요. 화면이 2분 뒤 통화를 멈추고 결제를 안내해요.
   const sub = await latestSubscription(db, user.id);
-  if (!isPaidStatus(sub?.status)) {
+  if (!grantsPaidAccess(sub)) {
     // 코치가 실제로 말한 통화만 체험 횟수로 세요(연결 실패로 코치가 못 들어온 통화는 빼요).
     const { data: spoken } = await db
       .from("messages")
