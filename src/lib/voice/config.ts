@@ -1,7 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 
 /** 음성 에이전트가 LiveKit 에서 등록하는 이름. agent/agent.py 의 AGENT_NAME 과 같아야 해요. */
-export const VOICE_AGENT_NAME = "coach-sam";
+// 직접 돌리는 에이전트(맥 등)를 쓸 때는 Vercel 환경변수 VOICE_AGENT_NAME 으로 이름을 바꿔요.
+export const VOICE_AGENT_NAME = process.env.VOICE_AGENT_NAME || "coach-sam";
 
 export function livekitConfig() {
   const url = process.env.LIVEKIT_URL;

@@ -54,7 +54,8 @@ async function Dashboard() {
   const summary = summaryRes.data as ClientSummary | null;
   const openActions = actions.filter((a) => a.status === "open");
   const recentDone = actions.filter((a) => a.status !== "open").slice(0, 5);
-  const active = sessions.find((s) => s.status === "active");
+  // "텔레그램에서 진행 중" 안내는 텔레그램 세션에만 띄워요(끝나지 않은 음성 콜 세션은 다음 통화 때 정리돼요).
+  const active = sessions.find((s) => s.status === "active" && s.channel !== "video");
   const completed = sessions.filter((s) => s.status === "completed");
   const name = profile?.display_name ?? (locale === "en" ? "there" : "대표");
   const hasBusiness = Boolean(profile?.business_name || profile?.monthly_revenue || profile?.biggest_challenge);

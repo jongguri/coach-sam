@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BarVisualizer,
   LiveKitRoom,
@@ -18,6 +18,11 @@ import { t } from "@/lib/i18n";
 import { to } from "@/lib/i18n-onboard";
 import { TrialPaywall } from "@/components/TrialPaywall";
 import type { Locale } from "@/lib/types";
+
+/** 코치(음성 에이전트)가 방에 들어오기를 기다리는 최대 시간. 보통 몇 초 안에 들어와요. */
+const AGENT_JOIN_TIMEOUT_MS = 30_000;
+/** 무료 체험이 끝나고 결제 안내가 뜬 뒤, 통화를 열어둔 채 기다리는 최대 시간. */
+const PAYWALL_IDLE_MS = 180_000;
 
 type Conn = { serverUrl: string; token: string };
 type Phase = "idle" | "connecting" | "live" | "ended";
@@ -43,9 +48,12 @@ export function VoiceCall({
   const [phase, setPhase] = useState<Phase>("idle");
   const [conn, setConn] = useState<Conn | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // 코치(음성 에이전트)가 끝내 들어오지 않아 끊은 경우: "통화 끝" 화면 대신 처음 화면에 안내를 보여줘요.
+  const noAgentRef = useRef(false);
 
   async function start() {
     setError(null);
+    noAgentRef.current = false;
     setPhase("connecting");
     try {
       const res = await fetch("/api/voice/token", { method: "POST" });
@@ -112,7 +120,12 @@ export function VoiceCall({
       video={false}
       onDisconnected={() => {
         setConn(null);
-        setPhase("ended");
+        if (noAgentRef.current) {
+          setError(d.noAgent);
+          setPhase("idle");
+        } else {
+          setPhase("ended");
+        }
       }}
       onError={(e) => {
         console.error(e);
@@ -120,7 +133,15 @@ export function VoiceCall({
       }}
       className="card relative space-y-4 overflow-hidden"
     >
-      <InCall locale={locale} coach={coach} trialSeconds={trialSeconds} paypal={paypal} />
+      <InCall
+        locale={locale}
+        coach={coach}
+        trialSeconds={trialSeconds}
+        paypal={paypal}
+        onNoAgent={() => {
+          noAgentRef.current = true;
+        }}
+      />
     </LiveKitRoom>
   );
 }
@@ -151,11 +172,13 @@ function InCall({
   coach,
   trialSeconds,
   paypal,
+  onNoAgent,
 }: {
   locale: Locale;
   coach: CoachView;
   trialSeconds: number | null;
   paypal: PayPalConf;
+  onNoAgent: () => void;
 }) {
   const d = t(locale).call;
   const o = to(locale).trial;
@@ -170,6 +193,20 @@ function InCall({
   const joined = Boolean(agent);
   const paused = limit !== null && elapsed >= limit;
 
+  // 코치가 정해진 시간 안에 들어오지 않으면 무한 대기 대신 통화를 끊고 다시 시도하도록 안내해요.
+  const onNoAgentRef = useRef(onNoAgent);
+  useEffect(() => {
+    onNoAgentRef.current = onNoAgent;
+  }, [onNoAgent]);
+  useEffect(() => {
+    if (joined) return;
+    const id = setTimeout(() => {
+      onNoAgentRef.current();
+      room.disconnect();
+    }, AGENT_JOIN_TIMEOUT_MS);
+    return () => clearTimeout(id);
+  }, [joined, room]);
+
   useEffect(() => {
     if (!joined || limit === null || paused) return;
     const id = setInterval(() => setElapsed((e) => e + 1), 1000);
@@ -179,6 +216,13 @@ function InCall({
   useEffect(() => {
     if (paused) localParticipant.setMicrophoneEnabled(false).catch(() => {});
   }, [paused, localParticipant]);
+
+  // 체험이 끝난 뒤 결제 안내에서 한동안 아무것도 안 하면 통화를 끝내요(코치가 방에 계속 남아 있지 않게).
+  useEffect(() => {
+    if (!paused) return;
+    const id = setTimeout(() => room.disconnect(), PAYWALL_IDLE_MS);
+    return () => clearTimeout(id);
+  }, [paused, room]);
 
   function resume() {
     setLimit(null);

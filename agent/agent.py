@@ -39,7 +39,8 @@ load_dotenv()
 logger = logging.getLogger("coach-sam-voice")
 
 # Next.js 의 VOICE_AGENT_NAME(src/lib/voice/config.ts)과 같아야 해요.
-AGENT_NAME = "coach-sam"
+# 직접 돌릴 때(LiveKit Cloud 배포가 아닌 맥·서버)는 AGENT_NAME 환경변수로 다른 이름을 써요.
+AGENT_NAME = os.environ.get("AGENT_NAME", "coach-sam")
 
 SITE_URL = os.environ.get("COACH_SAM_URL", "https://coach-sam.vercel.app").rstrip("/")
 AGENT_SECRET = os.environ.get("VOICE_AGENT_SECRET", "")
@@ -53,6 +54,12 @@ ELEVEN_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "")
 # 영어 통화용 목소리(같은 사람을 영어 녹음으로 복제한 것). 비어 있으면 위 목소리를 써요.
 ELEVEN_VOICE_ID_EN = os.environ.get("ELEVENLABS_VOICE_ID_EN", "")
 ELEVEN_MODEL = os.environ.get("ELEVENLABS_MODEL", "eleven_flash_v2_5")
+
+# 통화가 끝나지 않고 남아 에이전트 사용 시간을 계속 쓰는 걸 막아요(LiveKit 무료 한도 소진 방지).
+# 대표가 이만큼 아무 말도 없으면(무료 체험 뒤 결제 안내에서 탭을 열어둔 경우 등) 통화를 끝내요.
+IDLE_LIMIT_SEC = float(os.environ.get("VOICE_IDLE_LIMIT_SEC", "300"))
+# 한 통화의 최대 길이.
+MAX_CALL_SEC = float(os.environ.get("VOICE_MAX_CALL_SEC", "3600"))
 
 
 class CoachLLM(anthropic.LLM):
@@ -100,7 +107,18 @@ async def entrypoint(ctx: JobContext) -> None:
         logger.error("job without session_id")
         return
 
-    start = await api("start", {"session_id": session_id})
+    # 코치 프롬프트를 받아 와요. 일시적인 네트워크 오류면 한 번 더 시도하고, 그래도 안 되면
+    # 방에 들어가지 않고 끝내요(웹 화면이 30초 뒤 "코치가 들어오지 못했어요"로 안내해요).
+    start: dict[str, Any] | None = None
+    for attempt in range(2):
+        try:
+            start = await api("start", {"session_id": session_id})
+            break
+        except Exception:
+            logger.exception("start failed for %s (attempt %d)", session_id, attempt + 1)
+            await asyncio.sleep(1.0)
+    if start is None:
+        return
     locale = start.get("locale") or "ko"
     lang = "en" if locale == "en" else "ko"
     # 배정된 실제 코치(AI 분신)가 있으면 그 코치의 목소리를 써요. 없으면 기본 목소리.
@@ -167,6 +185,24 @@ async def entrypoint(ctx: JobContext) -> None:
             logger.exception("end failed for %s", session_id)
 
     ctx.add_shutdown_callback(_finish)
+
+    # 대표가 말이 없는 채로 오래 있거나 통화가 너무 길어지면 통화를 끝내요.
+    idle_timer: list[asyncio.TimerHandle | None] = [None]
+    loop = asyncio.get_running_loop()
+
+    def _end(reason: str) -> None:
+        logger.info("ending call %s: %s", session_id, reason)
+        ctx.shutdown(reason=reason)
+
+    @session.on("user_state_changed")
+    def _on_user_state(ev: Any) -> None:
+        if idle_timer[0]:
+            idle_timer[0].cancel()
+            idle_timer[0] = None
+        if ev.new_state == "away":
+            idle_timer[0] = loop.call_later(IDLE_LIMIT_SEC, _end, "user idle")
+
+    loop.call_later(MAX_CALL_SEC, _end, "max call length")
     await ctx.connect()
 
     # 2단계(아바타): SIMLI_API_KEY 와 SIMLI_FACE_ID 가 있으면 얼굴 영상을 붙여요.
