@@ -59,6 +59,7 @@ export function GoalWizard({
   const stage = useRef<HTMLDivElement>(null);
   const id = STEPS[step];
   const last = step === STEPS.length - 1;
+  const stepLabel = w.stepOf.replace("{n}", String(step + 1)).replace("{t}", String(STEPS.length)).replace("{s}", w.steps[step]);
 
   const set = (k: keyof Values) => (e: { target: { value: string } }) => {
     setV((p) => ({ ...p, [k]: e.target.value }));
@@ -146,8 +147,6 @@ export function GoalWizard({
     }
   }
 
-  const progress = ((step + (looking ? 0.5 : 0)) / (STEPS.length - 1)) * 100;
-
   return (
     <form
       action={saveGoalLadder}
@@ -155,7 +154,7 @@ export function GoalWizard({
       onSubmit={(e) => {
         if (!valid()) e.preventDefault();
       }}
-      className="flex min-h-[100dvh] flex-col overflow-x-clip bg-paper text-ink"
+      className="flex min-h-[100dvh] flex-col overflow-x-clip bg-paper text-ink lg:pr-[min(40vw,520px)]"
     >
       <input type="hidden" name="welcome" value="1" />
       {fromGoalId && <input type="hidden" name="from_goal_id" value={fromGoalId} />}
@@ -193,9 +192,20 @@ export function GoalWizard({
             )}
           </span>
         </div>
-        <div className="h-[2px] w-full bg-line/70">
-          <div className="h-full bg-wine transition-[width] duration-700 ease-[var(--ease-out-quint)]" style={{ width: `${progress}%` }} />
-        </div>
+        <ol className="mx-auto flex w-full max-w-xl gap-1.5 px-5 pb-3" aria-label={stepLabel}>
+          {STEPS.map((s, i) => (
+            <li key={s} className="min-w-0 flex-1" aria-current={i === step ? "step" : undefined}>
+              <span className="block h-1 overflow-hidden rounded-full bg-line">
+                <span
+                  className="block h-full rounded-full bg-wine transition-[width] duration-700 ease-[var(--ease-out-quint)]"
+                  style={{ width: i < step ? "100%" : i === step ? (looking ? "60%" : "35%") : "0%" }}
+                />
+              </span>
+              <span className={`mt-1.5 hidden truncate text-[11px] sm:block ${i === step ? "font-semibold text-ink" : i < step ? "text-sub" : "text-mute"}`}>{w.steps[i]}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="sr-only" aria-live="polite">{stepLabel}</p>
       </div>
 
       {/* 가운데: 질문 하나 */}
@@ -250,6 +260,13 @@ export function GoalWizard({
               </Q>
             )}
 
+            {(id === "numbers" || id === "week") && v.ultimate_title.trim() && (
+              <div className="mb-8 rounded-2xl border border-brand/20 bg-brand-soft px-4 py-3 lg:hidden">
+                <p className="text-[11px] font-semibold tracking-[0.14em] text-brand uppercase">{w.preview.goal}</p>
+                <p className="font-display mt-1 line-clamp-2 text-[15px] leading-snug font-bold">{v.ultimate_title}</p>
+              </div>
+            )}
+
             {id === "numbers" && (
               <Q title={w.numbersQ} hint={w.numbersHint}>
                 <Numbers v={v} setV={setV} w={w} locale={locale} />
@@ -263,10 +280,13 @@ export function GoalWizard({
               </Q>
             )}
 
-            {error && <p className="mt-4 text-sm text-brand" role="alert">{error}</p>}
+            {error && <p className="mt-4 text-sm font-medium text-danger" role="alert">{error}</p>}
           </>
         )}
       </div>
+
+      {/* 데스크톱: 답할수록 채워지는 목표 사다리 */}
+      <Preview v={v} step={id} w={w} locale={locale} />
 
       {/* 아래: 다음 버튼 */}
       <div className="sticky bottom-0 bg-gradient-to-t from-paper via-paper to-paper/0 pt-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
@@ -287,6 +307,44 @@ export function GoalWizard({
         </div>
       </div>
     </form>
+  );
+}
+
+/** 데스크톱 오른쪽 와인색 패널: 지금까지의 답을 목표 사다리로 보여줘요. */
+function Preview({ v, step, w, locale }: { v: Values; step: StepId; w: Dict["goals"]["wizard"]; locale: Locale }) {
+  const p = w.preview;
+  const nums = v.ultimate_current || v.ultimate_target
+    ? `${v.ultimate_metric ? `${v.ultimate_metric} · ` : ""}${v.ultimate_current || "?"} → ${v.ultimate_target || "?"}`
+    : "";
+  const deadline = v.ultimate_deadline
+    ? new Date(`${v.ultimate_deadline}T00:00:00`).toLocaleDateString(locale === "en" ? "en-US" : "ko-KR", { year: "numeric", month: "long", day: "numeric" })
+    : "";
+  const rows: { key: string; label: string; value: string; on: boolean; big?: boolean }[] = [
+    { key: "name", label: p.name, value: v.display_name, on: step === "name" },
+    { key: "biz", label: p.biz, value: [v.business_name, v.industry].filter(Boolean).join(" · "), on: step === "biz" || step === "confirm" },
+    { key: "goal", label: p.goal, value: v.ultimate_title, on: step === "goal", big: true },
+    { key: "numbers", label: p.numbers, value: [nums, deadline && `${p.deadline} ${deadline}`].filter(Boolean).join("  ·  "), on: step === "numbers" },
+    { key: "week", label: p.week, value: [v.week_title, v.week_target].filter(Boolean).join(" · "), on: step === "week" },
+  ];
+  return (
+    <aside aria-hidden className="grain on-dark fixed inset-y-0 right-0 hidden w-[min(40vw,520px)] flex-col justify-center overflow-hidden bg-wine px-12 text-paper lg:flex">
+      <svg className="pointer-events-none absolute -right-40 -bottom-40 h-[560px] w-[560px] text-brass/15" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="0.6">
+        {[30, 50, 70, 90].map((r) => <circle key={r} cx="100" cy="100" r={r} />)}
+      </svg>
+      <p className="text-[12px] font-semibold tracking-[0.18em] text-brass uppercase">{p.title}</p>
+      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-paper/80">{p.lead}</p>
+      <ol className="relative mt-10 space-y-7 border-l border-paper/20 pl-7">
+        {rows.map((r) => (
+          <li key={r.key} className="relative">
+            <span className={`absolute top-1.5 -left-[33px] h-3 w-3 rounded-full border-2 transition-colors ${r.value ? "border-brass bg-brass" : r.on ? "border-brass bg-wine" : "border-paper/30 bg-wine"}`} />
+            <p className={`text-[12px] tracking-[0.12em] uppercase ${r.on ? "text-brass" : "text-paper/60"}`}>{r.label}</p>
+            <p className={`mt-1 break-words transition-colors ${r.big ? "font-display text-[1.45rem] leading-snug font-bold" : "text-[15px] leading-relaxed"} ${r.value ? "text-paper" : "text-paper/35"}`}>
+              {r.value || p.empty}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </aside>
   );
 }
 

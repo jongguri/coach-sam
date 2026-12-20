@@ -107,50 +107,54 @@ function CoachPicker({ locale, current }: { locale: Locale; current: string | nu
   const d = to(locale).coach;
   return (
     <>
-      <Header locale={locale} />
-      <main className="mx-auto w-full max-w-4xl space-y-8 px-5 py-10">
-        <section className="max-w-2xl">
-          <p className="text-xs tracking-[0.18em] text-brand uppercase">{d.pickKicker}</p>
-          <h1 className="font-display mt-3 text-[1.9rem] leading-tight font-bold sm:text-[2.4rem]">{d.pickTitle}</h1>
-          <p className="mt-3 text-sub">{d.pickLead}</p>
-        </section>
-
-        <div className="grid gap-5 sm:grid-cols-2">
+      <Header locale={locale} wide />
+      <section className="grain on-dark relative overflow-hidden bg-wine text-paper">
+        <div className="relative mx-auto w-full max-w-5xl px-5 pt-10 pb-24 sm:px-8 sm:pt-14 sm:pb-28">
+          <p className="text-[12px] font-semibold tracking-[0.18em] text-brass uppercase">{d.pickKicker}</p>
+          <h1 className="font-display mt-3 max-w-2xl text-[2rem] leading-[1.15] font-bold text-balance sm:text-[2.75rem]">{d.pickTitle}</h1>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-paper/80 sm:text-base">{d.pickLead}</p>
+        </div>
+      </section>
+      <main className="mx-auto w-full max-w-5xl px-5 pb-12 sm:px-8">
+        <div className="relative z-10 -mt-16 grid gap-5 sm:grid-cols-2 sm:gap-6">
           {COACHES.map((c) => {
             const name = c.name[locale];
             const isCurrent = c.id === current;
             return (
-              <form key={c.id} action={chooseCoach} className={`card flex flex-col gap-4 ${isCurrent ? "ring-2 ring-brass" : ""}`}>
+              <form
+                key={c.id}
+                action={chooseCoach}
+                className={`flex flex-col overflow-hidden rounded-[24px] border bg-white shadow-[0_24px_48px_-28px_rgba(23,18,14,0.45)] ${isCurrent ? "border-brass ring-2 ring-brass" : "border-line"}`}
+              >
                 <input type="hidden" name="coach" value={c.id} />
-                <Image
-                  src={c.photo}
-                  alt={name}
-                  width={640}
-                  height={640}
-                  priority
-                  className="aspect-square w-full rounded-2xl object-cover"
-                />
-                <div className="space-y-2">
-                  <p className="font-display text-2xl font-bold">
-                    {name}
-                    <span className="ml-2 inline-block rounded-full border border-brass px-2 py-0.5 align-middle text-xs font-semibold text-brand">
-                      {d.twin}
-                    </span>
-                    {isCurrent && <span className="ml-2 align-middle text-xs font-semibold text-sub">{d.picked}</span>}
-                  </p>
-                  <ul className="space-y-1 text-sm text-sub">
+                <div className="relative">
+                  <Image src={c.photo} alt={name} width={720} height={720} priority className="aspect-[5/4] w-full object-cover sm:aspect-[4/3.4]" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" aria-hidden />
+                  <span className="absolute top-4 left-4 rounded-full bg-brass px-2.5 py-1 text-[11px] font-bold tracking-[0.06em] text-wine">{d.twin}</span>
+                  {isCurrent && (
+                    <span className="absolute top-4 right-4 rounded-full bg-paper/90 px-2.5 py-1 text-[11px] font-semibold text-ink">{d.picked}</span>
+                  )}
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-paper sm:p-6">
+                    <p className="font-display text-[2rem] leading-none font-bold">{name}</p>
+                    <p className="mt-2 text-[14px] text-paper/90">{c.headline[locale]}</p>
+                  </div>
+                </div>
+                <div className="flex flex-1 flex-col gap-5 p-5 sm:p-6">
+                  <ul className="space-y-1.5 text-[14px] leading-relaxed text-sub">
                     {c.career[locale].map((line, i) => (
-                      <li key={i} className="flex gap-2">
-                        <span aria-hidden className="mt-2 h-px w-3 shrink-0 bg-brass" />
+                      <li key={i} className="flex gap-2.5">
+                        <span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-brass" />
                         <span>{line}</span>
                       </li>
                     ))}
                   </ul>
+                  <div className="mt-auto space-y-3">
+                    <button type="submit" className="btn-primary w-full text-center">
+                      {d.pickButton(name)}
+                    </button>
+                    <p className="text-[12.5px] leading-relaxed text-sub">{d.twinNote(name)}</p>
+                  </div>
                 </div>
-                <button type="submit" className="btn-primary mt-auto text-center">
-                  {d.pickButton(name)}
-                </button>
-                <p className="text-xs text-mute">{d.twinNote(name)}</p>
               </form>
             );
           })}

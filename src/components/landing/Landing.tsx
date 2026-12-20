@@ -21,7 +21,7 @@ import { HtmlLang } from "@/components/HtmlLang";
  * SUIT 굵은 대형 제목, 황동 장식선, 넉넉한 여백과 헤어라인 구분선.
  * 읽기: 본문은 보통 굵기(400)와 충분한 대비(밝은 면 text-sub, 어두운 면 paper/80 이상)로 써요.
  */
-export function Landing({ locale, fromYoutube = false }: { locale: Locale; fromYoutube?: boolean }) {
+export function Landing({ locale, fromYoutube = false, paymentsLive = false }: { locale: Locale; fromYoutube?: boolean; paymentsLive?: boolean }) {
   return (
     <div className="bg-paper text-ink">
       <HtmlLang locale={locale} />
@@ -34,7 +34,7 @@ export function Landing({ locale, fromYoutube = false }: { locale: Locale; fromY
         <Showcase locale={locale} />
         <Compare locale={locale} />
         <Principles locale={locale} />
-        <Pricing locale={locale} />
+        <Pricing locale={locale} paymentsLive={paymentsLive} />
         <Faq locale={locale} />
         <FinalCta locale={locale} />
       </main>
@@ -456,7 +456,7 @@ function Principles({ locale }: { locale: Locale }) {
   );
 }
 
-function Pricing({ locale }: { locale: Locale }) {
+function Pricing({ locale, paymentsLive }: { locale: Locale; paymentsLive: boolean }) {
   const d = tm(locale).pricing;
   return (
     <section id="pricing" className="scroll-mt-6 py-28 sm:py-40">
@@ -465,6 +465,11 @@ function Pricing({ locale }: { locale: Locale }) {
           <Kicker>{d.kicker}</Kicker>
           <H2>{d.title}</H2>
           <p className="mt-7 text-[16px] leading-[1.85] text-sub">{d.lead}</p>
+          {!paymentsLive && (
+            <p role="note" className="mt-5 rounded-2xl border border-brand/25 bg-brand-soft px-4 py-3 text-[14px] leading-relaxed text-ink">
+              {d.notLive}
+            </p>
+          )}
           <div className="mt-12 border-t border-line pt-6">
             <p className="text-[13px] font-medium text-brand">{d.voiceTitle}</p>
             <p className="font-display mt-1.5 text-[17px] font-medium">{d.voice}</p>
@@ -492,7 +497,7 @@ function Pricing({ locale }: { locale: Locale }) {
                   ))}
                 </ul>
                 <PillCta href="/login" className="mt-10 w-full justify-between">
-                  {d.cta}
+                  {paymentsLive ? d.cta : d.ctaFree}
                 </PillCta>
               </div>
             </div>

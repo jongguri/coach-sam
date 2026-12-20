@@ -8,7 +8,8 @@ import { requestLocale } from "@/lib/locale";
 import { formatDay } from "@/lib/i18n";
 import { tm } from "@/lib/i18n-marketing";
 import { PRO_PLAN } from "@/lib/billing/plans";
-import { paypalClientId, paypalConfigured, planId, sdkScriptUrl } from "@/lib/billing/paypal";
+import { paypalClientId, paypalConfigured, paypalEnv, planId, sdkScriptUrl } from "@/lib/billing/paypal";
+import { isOwner } from "@/lib/owner";
 import { latestSubscription } from "@/lib/billing/subscription";
 import { PayPalSubscribe } from "./PayPalSubscribe";
 import { cancelMySubscription } from "./actions";
@@ -32,6 +33,9 @@ async function Billing() {
   const d = tm(locale);
   const b = d.billing;
   const ready = paypalConfigured() && Boolean(await planId().catch(() => null));
+  // PAYPAL_ENV 가 live 가 아니면(샌드박스) 실제 결제가 안 돼요. 방문자에게는 그 사실을 알리고, 버튼은 운영자 테스트용으로만 보여요.
+  const sandbox = paypalEnv() !== "live";
+  const owner = sandbox && ready ? await isOwner(user).catch(() => false) : false;
   const status = sub?.status ?? null;
   const live = status === "ACTIVE" || status === "SUSPENDED" || status === "APPROVED";
 
@@ -95,11 +99,21 @@ async function Billing() {
           ) : (
             <div className="space-y-3 border-t border-line pt-5">
               {(status === "CANCELLED" || status === "EXPIRED") && <p className="text-sm text-sub">{b.cancelled}</p>}
-              {!status && <p className="text-sm text-sub">{b.trialNote}</p>}
-              {ready ? (
-                <PayPalSubscribe clientId={paypalClientId()} sdkUrl={sdkScriptUrl()} locale={locale} />
+              {sandbox ? (
+                <div role="note" className="rounded-2xl border border-brand/25 bg-brand-soft p-4">
+                  <p className="font-semibold text-ink">{b.testTitle}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-sub">{b.test}</p>
+                </div>
               ) : (
-                <p className="text-sm text-mute">{b.notReady}</p>
+                !status && <p className="text-sm text-sub">{b.trialNote}</p>
+              )}
+              {ready && (!sandbox || owner) ? (
+                <>
+                  {sandbox && <p className="text-xs font-semibold text-brand">{b.ownerTest}</p>}
+                  <PayPalSubscribe clientId={paypalClientId()} sdkUrl={sdkScriptUrl()} locale={locale} />
+                </>
+              ) : (
+                !sandbox && <p className="text-sm text-mute">{b.notReady}</p>
               )}
             </div>
           )}

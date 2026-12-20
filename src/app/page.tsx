@@ -1,3 +1,4 @@
+import { paypalConfigured, paypalEnv } from "@/lib/billing/paypal";
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -45,7 +46,14 @@ function cameFromYoutube(sp: Record<string, string | string[] | undefined>) {
 async function Dashboard({ searchParams }: { searchParams: SP }) {
   const { supabase, user } = await getUser();
   // 로그인하지 않은 방문자에게는 공개 소개 페이지를 보여줘요.
-  if (!user) return <Landing locale={await requestLocale()} fromYoutube={cameFromYoutube(await searchParams)} />;
+  if (!user)
+    return (
+      <Landing
+        locale={await requestLocale()}
+        fromYoutube={cameFromYoutube(await searchParams)}
+        paymentsLive={paypalEnv() === "live" && paypalConfigured()}
+      />
+    );
 
   const [profileRes, goalsRes, sessionsRes, actionsRes, summaryRes, ladder] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
