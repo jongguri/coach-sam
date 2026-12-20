@@ -100,7 +100,18 @@ async def entrypoint(ctx: JobContext) -> None:
         logger.error("job without session_id")
         return
 
-    start = await api("start", {"session_id": session_id})
+    # 코치 프롬프트를 받아 와요. 일시적인 네트워크 오류면 한 번 더 시도하고, 그래도 안 되면
+    # 방에 들어가지 않고 끝내요(웹 화면이 30초 뒤 "코치가 들어오지 못했어요"로 안내해요).
+    start: dict[str, Any] | None = None
+    for attempt in range(2):
+        try:
+            start = await api("start", {"session_id": session_id})
+            break
+        except Exception:
+            logger.exception("start failed for %s (attempt %d)", session_id, attempt + 1)
+            await asyncio.sleep(1.0)
+    if start is None:
+        return
     locale = start.get("locale") or "ko"
     lang = "en" if locale == "en" else "ko"
     # 배정된 실제 코치(AI 분신)가 있으면 그 코치의 목소리를 써요. 없으면 기본 목소리.
