@@ -129,7 +129,8 @@ export function VoiceCall({
       }}
       onError={(e) => {
         console.error(e);
-        setError(d.error);
+        // 코치가 안 들어와서 우리가 끊은 경우엔 "코치가 들어오지 못했어요" 안내를 그대로 둬요.
+        if (!noAgentRef.current) setError(d.error);
       }}
       className="card relative space-y-4 overflow-hidden"
     >
