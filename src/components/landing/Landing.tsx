@@ -13,17 +13,20 @@ import { COACHES } from "@/lib/coaches";
 import Image from "next/image";
 import { Sunrise } from "./Sunrise";
 import { Wordmark } from "@/components/Wordmark";
+import { HtmlLang } from "@/components/HtmlLang";
 
 /**
  * 로그인하지 않은 방문자에게 보이는 공개 소개 페이지.
- * 디자인 방향: 에디토리얼 럭셔리. 와인과 에스프레소의 어두운 면, 크림 종이 바탕,
- * 얇은 세리프(마루 부리) 대형 제목, 황동 장식선, 넉넉한 여백과 헤어라인 구분선.
+ * 디자인 방향: 에디토리얼 럭셔리(a16z 결). 와인과 에스프레소의 어두운 면, 크림 종이 바탕,
+ * SUIT 굵은 대형 제목, 황동 장식선, 넉넉한 여백과 헤어라인 구분선.
+ * 읽기: 본문은 보통 굵기(400)와 충분한 대비(밝은 면 text-sub, 어두운 면 paper/80 이상)로 써요.
  */
-export function Landing({ locale }: { locale: Locale }) {
+export function Landing({ locale, fromYoutube = false }: { locale: Locale; fromYoutube?: boolean }) {
   return (
     <div className="bg-paper text-ink">
+      <HtmlLang locale={locale} />
       <main>
-        <Hero locale={locale} />
+        <Hero locale={locale} fromYoutube={fromYoutube} />
         <Statement locale={locale} />
         <Dialog locale={locale} />
         <Method locale={locale} />
@@ -95,7 +98,7 @@ function Nav({ locale }: { locale: Locale }) {
       <div className={`${wrap} grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-4`}>
         <div className="flex items-center">
           <MobileMenu items={items} login={d.login} start={d.start} />
-          <nav className="hidden items-center gap-7 text-[14px] text-paper/65 md:flex">
+          <nav className="hidden items-center gap-7 text-[14px] text-paper/80 md:flex">
             {items.map((it) => (
               <a key={it.href} href={it.href} className="transition-colors hover:text-paper">
                 {it.label}
@@ -125,37 +128,42 @@ function Nav({ locale }: { locale: Locale }) {
   );
 }
 
-function Hero({ locale }: { locale: Locale }) {
+function Hero({ locale, fromYoutube }: { locale: Locale; fromYoutube: boolean }) {
   const d = tm(locale);
   return (
-    <section className="grain relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-wine text-paper">
+    <section className="grain on-dark relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-wine text-paper">
       <Nav locale={locale} />
       <Sunrise className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full sm:h-[68%]" />
-      <div className={`${wrap} flex flex-1 flex-col items-center pt-24 pb-12 text-center sm:pt-36 sm:pb-40`}>
-        {/* 폰에서는 제목 바로 아래에 목표 입력칸을 둬서 첫 화면에서 바로 적을 수 있게 하고, 설명은 그 아래로 내려요. */}
+      <div className={`${wrap} flex flex-1 flex-col items-center pt-22 pb-14 text-center sm:pt-36 sm:pb-40`}>
+        {/* 폰: 제목 → 코치(누구인지, AI 분신이라는 것) → 목표 입력 → 설명. 넓은 화면: 제목 → 설명 → 코치 → 입력. */}
         <div className="animate-rise order-1">
-          <Kicker dark center>{d.hero.eyebrow}</Kicker>
+          <Kicker dark center>{fromYoutube ? d.hero.fromYoutube : d.hero.eyebrow}</Kicker>
         </div>
         <h1
-          className="font-display animate-rise order-2 mt-6 max-w-[15ch] text-[2.25rem] sm:mt-8 leading-[1.16] font-bold tracking-[-0.05em] text-balance min-[400px]:text-[2.7rem] sm:max-w-none sm:text-[4rem] lg:text-[4.75rem]"
+          className="font-display animate-rise order-2 mt-6 max-w-[15ch] text-[2.2rem] leading-[1.16] font-bold tracking-[-0.05em] text-balance min-[400px]:text-[2.55rem] sm:mt-8 sm:max-w-none sm:text-[4rem] lg:text-[4.6rem]"
           style={{ animationDelay: "120ms" }}
         >
           <span className="block">{d.hero.title1}</span>
           <span className="block">{d.hero.title2}</span>
         </h1>
         <p
-          className="animate-rise order-5 mt-9 max-w-[36rem] text-[16px] sm:order-4 sm:mt-7 leading-[1.85] font-light text-paper/70 sm:text-[17px]"
+          className="animate-rise order-5 mt-10 max-w-[36rem] text-[16px] leading-[1.8] text-paper/80 sm:order-3 sm:mt-7 sm:text-[17px]"
           style={{ animationDelay: "240ms" }}
         >
           {d.hero.lead}
         </p>
-        {/* 폰에서는 첫 화면에 보이도록 설명 바로 아래에 띠를 둬요. */}
-        <CoachesStrip locale={locale} caption={d.hero.coachesCaption} note={d.hero.coachesNote} className="animate-rise order-4 mt-10 sm:order-3 sm:mt-10" />
-        <div className="animate-rise order-3 mt-7 flex w-full flex-col items-center sm:order-5 sm:mt-11" style={{ animationDelay: "200ms" }}>
-          <GoalStart label={d.hero.inputLabel} placeholder={d.hero.inputPh} cta={d.hero.inputCta} note={d.hero.inputNote} />
+        <CoachesStrip
+          locale={locale}
+          caption={d.hero.coachesCaption}
+          note={d.hero.coachesNote}
+          twin={d.hero.twin}
+          className="animate-rise order-3 mt-6 sm:order-4 sm:mt-11"
+        />
+        <div className="animate-rise order-4 mt-7 flex w-full flex-col items-center sm:order-5 sm:mt-11" style={{ animationDelay: "200ms" }}>
+          <GoalStart label={d.hero.inputLabel} placeholder={d.hero.inputPh} cta={d.hero.inputCta} note={d.hero.inputNote} error={d.hero.inputError} />
           <Link
             href="/principles"
-            className="mt-7 text-[14px] text-paper/60 underline decoration-paper/25 underline-offset-[7px] transition-colors hover:text-paper hover:decoration-paper"
+            className="mt-6 inline-flex min-h-11 items-center text-[14px] text-paper/75 underline decoration-paper/35 underline-offset-[7px] transition-colors hover:text-paper hover:decoration-paper"
           >
             {d.hero.secondary}
           </Link>
@@ -178,7 +186,7 @@ function Statement({ locale }: { locale: Locale }) {
           {d.items.map((x, i) => (
             <Reveal key={x.t} delay={i * 120} className="border-t border-ink/80 pt-7">
               <h3 className="font-display text-[1.45rem] leading-snug font-semibold">{x.t}</h3>
-              <p className="mt-4 text-[15.5px] leading-[1.85] font-light text-sub">{x.d}</p>
+              <p className="mt-4 text-[16px] leading-[1.85] text-sub">{x.d}</p>
             </Reveal>
           ))}
         </div>
@@ -190,28 +198,28 @@ function Statement({ locale }: { locale: Locale }) {
 function Dialog({ locale }: { locale: Locale }) {
   const d = tm(locale);
   return (
-    <section className="grain relative overflow-hidden bg-ink py-28 text-paper sm:py-36">
+    <section className="grain on-dark relative overflow-hidden bg-ink py-28 text-paper sm:py-36">
       <div className={`${wrap} relative grid gap-16 lg:grid-cols-12 lg:items-center`}>
         <Reveal className="lg:col-span-5">
           <Kicker dark>{d.dialog.kicker}</Kicker>
           <H2 dark>{d.dialog.title}</H2>
-          <p className="mt-7 text-[16px] leading-[1.85] font-light text-paper/65">{d.dialog.lead}</p>
+          <p className="mt-7 text-[16px] leading-[1.85] text-paper/80">{d.dialog.lead}</p>
           <dl className="mt-12 border-t border-paper/15">
             <div className="flex items-baseline justify-between gap-6 border-b border-paper/15 py-5">
-              <dt className="text-[13px] text-paper/50">{d.hero.goalLabel}</dt>
+              <dt className="text-[13px] text-paper/75">{d.hero.goalLabel}</dt>
               <dd className="font-display text-right text-[17px] font-medium">{d.hero.goal}</dd>
             </div>
             <div className="border-b border-paper/15 py-5">
-              <div className="flex items-baseline justify-between gap-6 text-[13px] text-paper/50">
+              <div className="flex items-baseline justify-between gap-6 text-[13px] text-paper/75">
                 <span>{d.hero.goalNow}</span>
-                <span className="font-display text-[22px] font-light text-brass">31%</span>
+                <span className="font-display text-[22px] text-brass">31%</span>
               </div>
               <div className="mt-3 h-px w-full bg-paper/15">
                 <div className="h-px w-[31%] bg-brass" />
               </div>
             </div>
             <div className="flex items-baseline justify-between gap-6 border-b border-paper/15 py-5">
-              <dt className="text-[13px] text-paper/50">{d.hero.weekLabel}</dt>
+              <dt className="text-[13px] text-paper/75">{d.hero.weekLabel}</dt>
               <dd className="font-display text-right text-[17px] font-medium">{d.hero.week}</dd>
             </div>
           </dl>
@@ -272,7 +280,7 @@ function Method({ locale }: { locale: Locale }) {
                   <h3 className="font-display text-[1.65rem] leading-snug font-semibold sm:text-[2rem]">{x.t}</h3>
                   <Icon className="mt-2 h-6 w-6 shrink-0 text-brand" />
                 </div>
-                <p className="text-[16px] leading-[1.9] font-light text-sub lg:col-span-5 lg:col-start-8 lg:pt-3">{x.d}</p>
+                <p className="text-[16px] leading-[1.9] text-sub lg:col-span-5 lg:col-start-8 lg:pt-3">{x.d}</p>
               </Reveal>
             );
           })}
@@ -292,7 +300,7 @@ function Week({ locale }: { locale: Locale }) {
             <Kicker>{d.kicker}</Kicker>
             <H2>{d.title}</H2>
           </div>
-          <p className="text-[16px] leading-[1.85] font-light text-sub lg:col-span-4 lg:col-start-9">{d.lead}</p>
+          <p className="text-[16px] leading-[1.85] text-sub lg:col-span-4 lg:col-start-9">{d.lead}</p>
         </Reveal>
         <ol className="mt-16 grid gap-12 sm:grid-cols-2 sm:mt-20 lg:grid-cols-4 lg:gap-10">
           {d.steps.map((s, i) => (
@@ -303,7 +311,7 @@ function Week({ locale }: { locale: Locale }) {
               </div>
               <p className="mt-6 text-[13px] font-medium text-brand">{s.day}</p>
               <h3 className="font-display mt-2 text-[1.35rem] leading-snug font-semibold">{s.t}</h3>
-              <p className="mt-3 text-[15px] leading-[1.85] font-light text-sub">{s.d}</p>
+              <p className="mt-3 text-[15px] leading-[1.85] text-sub">{s.d}</p>
             </Reveal>
           ))}
         </ol>
@@ -320,7 +328,7 @@ function Showcase({ locale }: { locale: Locale }) {
         <Reveal className="lg:col-span-5">
           <Kicker>{d.kicker}</Kicker>
           <H2>{d.title}</H2>
-          <p className="mt-7 text-[16px] leading-[1.85] font-light text-sub">{d.lead}</p>
+          <p className="mt-7 text-[16px] leading-[1.85] text-sub">{d.lead}</p>
           <ul className="mt-10 border-t border-line">
             {d.points.map((p) => (
               <li key={p} className="flex gap-3 border-b border-line py-4 text-[15px]">
@@ -344,7 +352,7 @@ function Showcase({ locale }: { locale: Locale }) {
                     className={`grid gap-1.5 px-6 py-6 sm:grid-cols-[7rem_1fr] sm:gap-6 sm:px-8 ${i > 0 ? "border-t border-line" : ""}`}
                   >
                     <dt className="text-[13px] text-mute">{r.k}</dt>
-                    <dd className="font-display text-[15.5px] leading-[1.75]">{r.v}</dd>
+                    <dd className="font-display text-[16px] leading-[1.75]">{r.v}</dd>
                   </div>
                 ))}
               </dl>
@@ -396,7 +404,7 @@ function Compare({ locale }: { locale: Locale }) {
                         className={`px-5 py-6 text-[15px] ${
                           i === 3
                             ? `border-t border-paper/10 bg-wine text-paper ${ri === d.rows.length - 1 ? "rounded-b-[20px]" : ""}`
-                            : "font-light text-sub"
+                            : "text-sub"
                         }`}
                       >
                         {c}
@@ -417,12 +425,12 @@ function Compare({ locale }: { locale: Locale }) {
 function Principles({ locale }: { locale: Locale }) {
   const d = tm(locale).principles;
   return (
-    <section id="principles" className="grain relative scroll-mt-6 overflow-hidden bg-wine py-28 text-paper sm:py-40">
+    <section id="principles" className="grain on-dark relative scroll-mt-6 overflow-hidden bg-wine py-28 text-paper sm:py-40">
       <div className={`${wrap} relative`}>
         <Reveal className="mx-auto max-w-3xl text-center">
           <Kicker dark center>{d.kicker}</Kicker>
           <H2 dark>{d.title}</H2>
-          <p className="mx-auto mt-7 max-w-2xl text-[16px] leading-[1.85] font-light text-paper/65">{d.lead}</p>
+          <p className="mx-auto mt-7 max-w-2xl text-[16px] leading-[1.85] text-paper/80">{d.lead}</p>
         </Reveal>
         <ol className="mx-auto mt-16 grid max-w-5xl gap-x-14 sm:mt-20 md:grid-cols-2">
           {PRINCIPLES.map((p, i) => (
@@ -430,7 +438,7 @@ function Principles({ locale }: { locale: Locale }) {
               <Link href="/principles" className="group flex items-center gap-6 py-6">
                 <span className="font-display w-7 shrink-0 text-[1.6rem] leading-none font-extralight text-brass">{i + 1}</span>
                 <span className="font-display flex-1 text-[17px] leading-snug font-medium sm:text-[18px]">{p[locale].title}</span>
-                <IconChevron className="h-4 w-4 shrink-0 text-paper/40 transition-transform duration-500 ease-out-quint group-hover:translate-x-1 group-hover:text-paper" />
+                <IconChevron className="h-4 w-4 shrink-0 text-paper/60 transition-transform duration-500 ease-out-quint group-hover:translate-x-1 group-hover:text-paper" />
               </Link>
             </li>
           ))}
@@ -456,15 +464,15 @@ function Pricing({ locale }: { locale: Locale }) {
         <Reveal className="lg:col-span-5">
           <Kicker>{d.kicker}</Kicker>
           <H2>{d.title}</H2>
-          <p className="mt-7 text-[16px] leading-[1.85] font-light text-sub">{d.lead}</p>
+          <p className="mt-7 text-[16px] leading-[1.85] text-sub">{d.lead}</p>
           <div className="mt-12 border-t border-line pt-6">
-            <p className="text-[13px] text-mute">{d.soonTitle}</p>
-            <p className="font-display mt-1.5 text-[17px] font-medium">{d.soon}</p>
+            <p className="text-[13px] font-medium text-brand">{d.voiceTitle}</p>
+            <p className="font-display mt-1.5 text-[17px] font-medium">{d.voice}</p>
           </div>
         </Reveal>
         <Reveal delay={150} className="lg:col-span-6 lg:col-start-7">
           <div className="rounded-[34px] bg-soft p-2 ring-1 ring-line">
-            <div className="grain relative overflow-hidden rounded-[28px] bg-ink p-8 text-paper sm:p-12">
+            <div className="grain on-dark relative overflow-hidden rounded-[28px] bg-ink p-8 text-paper sm:p-12">
               <div className="relative">
                 <div className="flex items-center justify-between gap-4">
                   <Wordmark className="text-[14px] text-brass" />
@@ -472,12 +480,12 @@ function Pricing({ locale }: { locale: Locale }) {
                 </div>
                 <p className="mt-10 flex items-end gap-3">
                   <span className="font-display text-[5rem] leading-[0.9] font-bold tracking-[-0.06em]">${PRO_PLAN.priceUsd}</span>
-                  <span className="mb-2 text-paper/55">{d.perMonth}</span>
+                  <span className="mb-2 text-paper/75">{d.perMonth}</span>
                 </p>
-                <p className="mt-4 text-[13px] text-paper/45">{d.priceNote}</p>
+                <p className="mt-4 text-[13px] text-paper/70">{d.priceNote}</p>
                 <ul className="mt-10 border-t border-paper/15">
                   {d.features.map((f) => (
-                    <li key={f} className="flex gap-3 border-b border-paper/10 py-3.5 text-[15px] font-light text-paper/85">
+                    <li key={f} className="flex gap-3 border-b border-paper/10 py-3.5 text-[15px] text-paper/85">
                       <IconCheck className="mt-0.5 h-5 w-5 shrink-0 text-brass" />
                       {f}
                     </li>
@@ -510,7 +518,7 @@ function Faq({ locale }: { locale: Locale }) {
                 {x.q}
                 <IconPlus className="h-5 w-5 shrink-0 text-brand transition-transform duration-500 ease-out-quint group-open:rotate-45" />
               </summary>
-              <p className="max-w-2xl pb-8 text-[15.5px] leading-[1.9] font-light text-sub">{x.a}</p>
+              <p className="max-w-2xl pb-8 text-[16px] leading-[1.9] text-sub">{x.a}</p>
             </details>
           ))}
         </div>
@@ -522,13 +530,13 @@ function Faq({ locale }: { locale: Locale }) {
 function FinalCta({ locale }: { locale: Locale }) {
   const d = tm(locale).final;
   return (
-    <section className="grain relative isolate overflow-hidden bg-ink pt-32 pb-48 text-paper sm:pt-40 sm:pb-64">
+    <section className="grain on-dark relative isolate overflow-hidden bg-ink pt-32 pb-48 text-paper sm:pt-40 sm:pb-64">
       <Sunrise animate={false} className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[75%] w-full opacity-80" />
       <Reveal className={`${wrap} flex flex-col items-center text-center`}>
         <h2 className="font-display max-w-4xl text-[2.1rem] leading-[1.2] font-bold tracking-[-0.05em] text-balance sm:text-[3.4rem] lg:text-[3.9rem]">
           {d.title}
         </h2>
-        <p className="mt-7 text-[16px] font-light text-paper/65 sm:text-[17px]">{d.lead}</p>
+        <p className="mt-7 text-[16px] text-paper/80 sm:text-[17px]">{d.lead}</p>
         <PillCta href="/login" className="mt-11">
           {d.cta}
         </PillCta>
@@ -540,20 +548,20 @@ function FinalCta({ locale }: { locale: Locale }) {
 function Footer({ locale }: { locale: Locale }) {
   const d = tm(locale).footer;
   return (
-    <footer className="bg-ink text-paper">
+    <footer className="on-dark bg-ink text-paper">
       <div className={`${wrap} border-t border-paper/10 py-14`}>
         <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Wordmark className="text-[22px]" />
-            <p className="font-display mt-3 text-[15px] text-paper/55">{d.tagline}</p>
+            <p className="font-display mt-3 text-[15px] text-paper/75">{d.tagline}</p>
           </div>
-          <div className="flex items-center gap-7 text-[13px] text-paper/55">
+          <div className="flex items-center gap-7 text-[13px] text-paper/75">
             <Link href="/principles" className="hover:text-paper">{d.principles}</Link>
             <Link href="/login" className="hover:text-paper">{d.login}</Link>
             <LocaleSwitch locale={locale} dark />
           </div>
         </div>
-        <p className="mt-12 text-[12px] text-paper/35">© {new Date().getFullYear()} FounderCoach</p>
+        <p className="mt-12 text-[12px] text-paper/60">© {new Date().getFullYear()} FounderCoach</p>
       </div>
     </footer>
   );

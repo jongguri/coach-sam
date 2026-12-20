@@ -5,6 +5,7 @@ import { voiceConfigured } from "@/lib/voice/config";
 import type { Locale } from "@/lib/types";
 import { Wordmark } from "@/components/Wordmark";
 import { HeaderNav } from "@/components/HeaderNav";
+import { HtmlLang } from "@/components/HtmlLang";
 
 /** 앱 안쪽 머리글. 넓은 화면은 한 줄 메뉴, 폰은 전체 화면 메뉴로 보여줘요. */
 export function Header({ locale, signedIn = true }: { locale: Locale; signedIn?: boolean }) {
@@ -20,6 +21,7 @@ export function Header({ locale, signedIn = true }: { locale: Locale; signedIn?:
   ];
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur">
+      <HtmlLang locale={locale} />
       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-5">
         <Link href="/" aria-label="FounderCoach" className="shrink-0">
           <Wordmark className="text-[14px] sm:text-[15px]" />

@@ -1,10 +1,11 @@
-import { PRO_PLAN } from "@/lib/billing/plans";
+import { PRO_PLAN, TRIAL_CALLS, TRIAL_SECONDS } from "@/lib/billing/plans";
 import type { Locale } from "@/lib/types";
 
 /** 공개 소개 페이지와 요금제·결제 화면 문구 (한국어 / English). */
 
 const price = `$${PRO_PLAN.priceUsd}`;
 const trial = PRO_PLAN.trialDays;
+const trialMin = Math.round(TRIAL_SECONDS / 60);
 
 const ko = {
   meta: {
@@ -15,15 +16,18 @@ const ko = {
   nav: { how: "작동 방식", principles: "코칭 원칙", pricing: "요금", faq: "FAQ", login: "로그인", start: "무료로 시작하기" },
   hero: {
     eyebrow: "창업가·대표를 위한 AI 비즈니스 코치",
-    title1: "FounderCoach의 Sam·Jun에게",
+    title1: "Sam·Jun 코치의 AI 분신과",
     title2: "24시간 비즈니스 코칭",
     lead: "매출 정체, 얇은 마진, 다음 단계로의 확장. FounderCoach 유튜브에서 창업가를 코칭하는 두 코치 Sam과 Jun의 코칭 방식으로 만든 AI 분신이, 대표님의 숫자와 목표를 보고 텔레그램과 음성 콜에서 언제든 코칭해요.",
     coachesCaption: "한 명을 골라 코칭받아요",
-    coachesNote: "실제 코치 본인의 동의를 받아 만든 AI 분신이에요. 실제 사람이 실시간으로 답하지는 않아요.",
+    coachesNote: "두 코치 본인의 동의를 받아, 코칭 방식과 목소리로 만든 AI 분신이 답해요. 실제 Sam·Jun이 실시간으로 읽거나 답하지 않아요.",
+    twin: "AI 분신",
+    fromYoutube: "유튜브에서 오셨군요. 영상 속 두 코치를 AI 분신으로 만나요",
     inputLabel: "대표님의 비즈니스 목표는 무엇인가요?",
     inputPh: "예: 2027년 6월까지 월 매출 1억원",
     inputCta: "무료로 코칭 시작하기",
-    inputNote: "7일 무료 체험, 언제든 해지할 수 있어요. 적은 목표는 가입 후 첫 화면에 그대로 이어져요.",
+    inputNote: "가입은 무료이고 결제 정보를 묻지 않아요. 적은 목표는 가입 후 첫 설정 화면에 그대로 이어져요.",
+    inputError: "목표를 한 줄 적어 주세요. 숫자가 정확하지 않아도 괜찮아요.",
     cta: `${trial}일 무료로 시작하기`,
     secondary: "코칭 원칙 보기",
     points: ["국제코칭연맹(ICF) 핵심 역량 기반", "텔레그램에서 바로 코칭", "언제든 해지"],
@@ -151,7 +155,7 @@ const ko = {
   pricing: {
     kicker: "요금",
     title: "가볍게 시작하고, 효과를 확인하세요",
-    lead: `${trial}일 동안 무료로 써보고, 맞지 않으면 체험 기간 안에 해지하면 결제되지 않아요.`,
+    lead: `가입은 무료예요. ${trial}일 무료 체험은 요금제 화면에서 PayPal로 구독할 때 시작되고, 체험 기간 안에 해지하면 결제되지 않아요. 체험이 끝나면 매월 ${price}가 청구돼요.`,
     planName: "Pro",
     perMonth: "/ 월",
     priceNote: "PayPal로 달러(USD) 결제, 세금은 별도일 수 있어요",
@@ -160,17 +164,19 @@ const ko = {
       "최종 목표, 주간 목표, 액션 자동 추적",
       "세션마다 업데이트되는 코칭 요약",
       "월요일 주간 목표 체크인",
-      "코치 스타일 3가지 (공감형·균형형·도전형)",
+      "고른 코치의 AI 분신과 음성 콜",
+      "코치 스타일 4가지 (공감형·균형형·도전형·집중형)",
       "한국어와 영어 지원",
     ],
     cta: `${trial}일 무료 체험 시작`,
-    soonTitle: "준비 중",
-    soon: "음성·영상 아바타 코칭 (프리미엄 플랜)",
+    voiceTitle: "구독 전 음성 콜 체험",
+    voice: `고른 코치의 AI 분신과 ${trialMin}분 음성 콜을 ${TRIAL_CALLS}번까지 무료로 해볼 수 있어요`,
   },
   faq: {
     title: "자주 묻는 질문",
     items: [
-      { q: "사람 코치인가요?", a: "아니요. FounderCoach는 AI 코치이고, 물어보면 언제나 솔직하게 AI라고 답해요. 대신 국제코칭연맹(ICF) 핵심 역량을 바탕으로 한 코칭 원칙에 따라 대화해요." },
+      { q: "Sam·Jun 코치가 직접 답하나요?", a: "아니요. 두 코치 본인의 동의를 받아, 두 사람의 코칭 방식으로 만든 AI 분신이 답해요. 실제 코치가 실시간으로 읽거나 답하지 않고, 물어보면 언제나 AI라고 솔직하게 말해요. 대화는 국제코칭연맹(ICF) 핵심 역량을 바탕으로 한 코칭 원칙을 따라요." },
+      { q: "음성으로도 코칭받을 수 있나요?", a: `네. 웹에서 고른 코치의 AI 분신과 음성 콜을 할 수 있어요. 구독 전에는 ${trialMin}분 콜을 ${TRIAL_CALLS}번까지 체험할 수 있어요. 통화 화면에는 코치 사진이 보이고, 움직이는 영상 아바타는 아직 없어요.` },
       { q: "컨설팅처럼 정답을 알려주나요?", a: "정답을 처방하지 않는 것이 원칙이에요. 대표님의 목표와 숫자에서 출발해 질문으로 선택지를 넓히고, 결정과 액션은 대표님이 정해요. 정보가 필요하면 요청하실 때 관점을 나누기도 해요." },
       { q: "왜 텔레그램인가요?", a: "대표님은 바빠요. 앱을 새로 열 필요 없이 메신저에서 바로 이어 코칭받을 수 있게 했어요. 웹에서는 목표, 액션, 코칭 요약을 확인하고 관리해요." },
       { q: "제 사업 정보는 안전한가요?", a: "대화와 사업 정보는 대표님의 코칭에만 써요. 코치 답변을 만들 때 AI 모델(Anthropic Claude)로 전달되고, 다른 회원과 공유하지 않아요. 코칭 요약은 웹에서 직접 보고 고칠 수 있어요." },
@@ -219,15 +225,18 @@ const en: MarketingDict = {
   nav: { how: "How it works", principles: "Principles", pricing: "Pricing", faq: "FAQ", login: "Log in", start: "Start free" },
   hero: {
     eyebrow: "AI business coach for founders",
-    title1: "Get coached by Sam & Jun.",
-    title2: "Open 24/7.",
+    title1: "Business coaching from",
+    title2: "Sam & Jun's AI twins. 24/7.",
     lead: "Flat revenue, thin margins, the next stage of scale. Sam and Jun coach founders on the FounderCoach YouTube channel. Their AI twins, built on how they coach, look at your numbers and goals and coach you on Telegram and voice calls, any time you ask.",
     coachesCaption: "Pick one to coach you",
-    coachesNote: "AI twins made with each coach's own consent. No real person replies in real time.",
+    coachesNote: "AI twins built with each coach's consent, from how they coach and how they sound. The real Sam and Jun don't read or reply in real time.",
+    twin: "AI twin",
+    fromYoutube: "Welcome from YouTube. Meet the coaches from the videos as AI twins",
     inputLabel: "What's your business goal?",
     inputPh: "e.g. $80k monthly revenue by June 2027",
     inputCta: "Start coaching free",
-    inputNote: "7-day free trial, cancel anytime. Your goal carries straight into your first session setup.",
+    inputNote: "Signing up is free and asks for no payment details. Your goal carries straight into your setup.",
+    inputError: "Write your goal in one line. Rough numbers are fine.",
     cta: `Start your ${trial}-day free trial`,
     secondary: "See our principles",
     points: ["Built on ICF Core Competencies", "Coaching right in Telegram", "Cancel anytime"],
@@ -339,7 +348,7 @@ const en: MarketingDict = {
   pricing: {
     kicker: "Pricing",
     title: "Start light, see the results",
-    lead: `Try it free for ${trial} days. Cancel within the trial and you won't be charged.`,
+    lead: `Signing up is free. The ${trial}-day free trial starts when you subscribe with PayPal on the Plan page. Cancel within the trial and you won't be charged; after it, ${price} is billed monthly.`,
     planName: "Pro",
     perMonth: "/ month",
     priceNote: "Billed in USD via PayPal. Taxes may apply.",
@@ -348,17 +357,19 @@ const en: MarketingDict = {
       "Ultimate goal, weekly goals and actions tracked for you",
       "Coaching summary updated after every session",
       "Monday weekly-goal check-in",
-      "Three coach styles (warm, balanced, challenging)",
+      "Voice calls with your coach's AI twin",
+      "Four coach styles (warm, balanced, challenging, focused)",
       "English and Korean",
     ],
     cta: `Start ${trial}-day free trial`,
-    soonTitle: "Coming soon",
-    soon: "Voice & video avatar coaching (premium)",
+    voiceTitle: "Try voice before subscribing",
+    voice: `Up to ${TRIAL_CALLS} free ${trialMin}-minute voice calls with your coach's AI twin`,
   },
   faq: {
     title: "FAQ",
     items: [
-      { q: "Is this a human coach?", a: "No. FounderCoach is an AI coach and will always tell you so if you ask. It follows coaching principles built on the ICF Core Competencies." },
+      { q: "Do Sam and Jun reply themselves?", a: "No. AI twins built with each coach's consent, from how they coach, do the coaching. The real coaches don't read or reply in real time, and the AI always says it's an AI if you ask. Conversations follow coaching principles built on the ICF Core Competencies." },
+      { q: "Can I get coached by voice?", a: `Yes. You can call your coach's AI twin from the web. Before subscribing you can try up to ${TRIAL_CALLS} calls of ${trialMin} minutes. The call screen shows the coach's photo; there's no moving video avatar yet.` },
       { q: "Will it tell me what to do, like a consultant?", a: "Not prescribing answers is a core principle. It starts from your goal and your numbers, widens your options with questions, and leaves the decisions and actions to you. If you ask for input, it can share perspectives." },
       { q: "Why Telegram?", a: "Founders are busy. You can pick up coaching right in your messenger without opening another app. The web is where you see and manage goals, actions and your coaching summary." },
       { q: "Is my business information safe?", a: "Your conversations and business details are used only for your coaching. They are sent to an AI model (Anthropic Claude) to generate replies and are never shared with other members. You can view and edit your coaching summary on the web." },

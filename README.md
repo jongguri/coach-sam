@@ -32,6 +32,13 @@ Coach Sam은 답을 주지 않습니다. GROW 모델(Goal · Reality · Options 
 - DB 변경: `supabase/migrations/0006_subscriptions.sql`
 - 설정 순서: PayPal 비즈니스 계정 → developer.paypal.com 에서 앱 생성 → Vercel 에 `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV=sandbox` → 재배포 → `/admin/billing` 에서 "PayPal 설정 만들기" → 샌드박스 계정으로 결제 테스트 → live 키로 바꾸고 다시 설정
 
+## 유튜브 설명란 링크 (언어 고정)
+
+- 영어 채널: `https://coach-sam.vercel.app/en?utm_source=youtube`
+- 한국어 채널: `https://coach-sam.vercel.app/ko?utm_source=youtube`
+- `/en`, `/ko` (또는 어느 주소든 `?lang=en|ko`)로 들어오면 `src/proxy.ts` 가 언어 쿠키를 저장하고 깨끗한 주소로 보내요. 브라우저 언어와 상관없이 그 언어로 소개 페이지를 보고, 가입하면 프로필 언어로도 저장돼 온보딩·코칭·텔레그램이 같은 언어로 이어져요.
+- `utm_source=youtube`(또는 `from=youtube`)가 붙으면 첫 화면 머리말이 유튜브 시청자용 안내로 바뀌어요.
+
 ## 음성 코칭 (베타, 1단계 프로토타입)
 
 웹 `/call` 에서 통화하듯 말로 코칭받아요. 끼어들기·맞장구 구분·턴 감지를 지원하고, 코칭 원칙·목표·장기 기억은 텔레그램과 같은 엔진과 Supabase 를 써요.

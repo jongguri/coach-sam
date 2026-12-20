@@ -20,6 +20,8 @@ const ko = {
     note: "답은 대표님 안에 있어요. 코치는 그 답을 함께 찾고, 길은 언제든 바꿀 수 있어요.",
     tracks: { growth: "매출 성장", profit: "수익성", customer: "고객·제품", systems: "시스템·팀" } as Record<Track, string>,
     skip: "나중에 고를게요",
+    skipToCoach: "질문은 건너뛰고 코치 고르기",
+    errorLead: "목표는 저장됐어요. 질문 없이도 코치와 바로 시작할 수 있어요.",
   },
   coach: {
     kicker: "고른 코치",
@@ -80,6 +82,8 @@ const en: OnboardDict = {
     note: "The answers are yours. Your coach helps you find them, and you can switch paths anytime.",
     tracks: { growth: "Revenue growth", profit: "Profitability", customer: "Customers & product", systems: "Systems & team" },
     skip: "I'll pick later",
+    skipToCoach: "Skip and pick a coach",
+    errorLead: "Your goals are saved. You can start with a coach without picking a question.",
   },
   coach: {
     kicker: "Your coach",

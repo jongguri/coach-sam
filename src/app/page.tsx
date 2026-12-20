@@ -15,24 +15,36 @@ import { loadGoalLadder } from "@/lib/goals";
 import { telegramConfigured } from "@/lib/telegram/api";
 import { Landing } from "@/components/landing/Landing";
 import { voiceConfigured } from "@/lib/voice/config";
-import type { ActionItem, ClientSummary, CoachingSession, Goal, Profile } from "@/lib/types";
+import type { ActionItem, ClientSummary, CoachingSession, Goal, Locale, Profile } from "@/lib/types";
+import Image from "next/image";
+import { coachVoice, findCoach } from "@/lib/coaches";
+import { isPlan } from "@/lib/plans";
 
 function daysAgo(d: Date) {
   return Math.floor((new Date().getTime() - d.getTime()) / 86400000);
 }
 
-export default function Home() {
+type SP = Promise<Record<string, string | string[] | undefined>>;
+
+export default function Home({ searchParams }: { searchParams: SP }) {
   return (
     <Suspense fallback={<Loading />}>
-      <Dashboard />
+      <Dashboard searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Dashboard() {
+/** 유튜브 설명란 링크(?utm_source=youtube 또는 ?from=youtube)로 들어온 방문자인지 */
+function cameFromYoutube(sp: Record<string, string | string[] | undefined>) {
+  return [sp.utm_source, sp.from, sp.ref]
+    .flat()
+    .some((v) => typeof v === "string" && /^(yt|youtube)([_-].*)?$|youtube\.com$/i.test(v.trim()));
+}
+
+async function Dashboard({ searchParams }: { searchParams: SP }) {
   const { supabase, user } = await getUser();
   // 로그인하지 않은 방문자에게는 공개 소개 페이지를 보여줘요.
-  if (!user) return <Landing locale={await requestLocale()} />;
+  if (!user) return <Landing locale={await requestLocale()} fromYoutube={cameFromYoutube(await searchParams)} />;
 
   const [profileRes, goalsRes, sessionsRes, actionsRes, summaryRes, ladder] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
@@ -80,15 +92,7 @@ async function Dashboard() {
           </p>
         </section>
 
-        {voiceConfigured() && (
-          <section className="card flex items-center justify-between gap-3">
-            <div>
-              <h2 className="font-bold">{d.call.dashTitle}</h2>
-              <p className="mt-1 text-sm text-sub">{d.call.dashLead}</p>
-            </div>
-            <Link href="/call" className="btn-primary shrink-0">{d.call.start}</Link>
-          </section>
-        )}
+        <CoachPanel profile={profile} locale={locale} />
 
         {!linked && (
           <section className="card space-y-3 border-2 border-brand/30">
@@ -178,5 +182,52 @@ async function Dashboard() {
         </section>
       </main>
     </>
+  );
+}
+
+/** 대시보드 맨 위: 고른 코치(AI 분신)와 바로 할 수 있는 다음 행동. 코치를 아직 안 골랐으면 고르게 해요. */
+function CoachPanel({ profile, locale }: { profile: Profile | null; locale: Locale }) {
+  const d = t(locale);
+  const coach = findCoach(profile?.coach_id);
+  if (!coach) {
+    return (
+      <section className="card flex flex-col gap-4 border-brand/30 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold">{d.home.pickCoach}</h2>
+          <p className="mt-1 text-sm text-sub">{d.home.pickCoachLead}</p>
+        </div>
+        <Link href="/coach" className="btn-primary shrink-0">{d.home.pickCoachCta}</Link>
+      </section>
+    );
+  }
+  const name = coach.name[locale];
+  const canCall = voiceConfigured() && Boolean(coachVoice(coach, locale));
+  const plan = isPlan(profile?.plan) ? profile.plan : null;
+  return (
+    <section className="card space-y-5">
+      <div className="flex items-center gap-4">
+        <Image src={coach.photo} alt="" width={112} height={112} className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-brass/60" />
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow">{d.home.coachKicker}</p>
+          <p className="font-display mt-1 text-lg font-bold">{d.home.coachLine(name)}</p>
+        </div>
+        <Link href="/coach" className="link shrink-0 text-sm">{d.home.coachPage}</Link>
+      </div>
+      {plan && (
+        <div className="rounded-2xl bg-soft px-4 py-3.5">
+          <p className="text-[13px] font-medium text-sub">{d.home.firstQuestion}</p>
+          <p className="font-display mt-1 text-[1.05rem] leading-snug font-semibold">{plan.question}</p>
+        </div>
+      )}
+      {canCall && (
+        <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-bold">{d.call.dashTitle}</h2>
+            <p className="mt-0.5 text-sm text-sub">{d.call.dashLead}</p>
+          </div>
+          <Link href="/call" className="btn-primary shrink-0">{d.call.start}</Link>
+        </div>
+      )}
+    </section>
   );
 }

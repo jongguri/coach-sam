@@ -52,9 +52,13 @@ export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; i
 
   if (!plans) {
     return (
-      <div className="card mt-8 space-y-4">
-        <p className="text-sub">{d.error}</p>
-        <button className="btn-primary" onClick={() => load(getOrCreatePlans)}>{d.retry}</button>
+      <div className="card mt-8 space-y-4" role="alert">
+        <p className="font-semibold text-ink">{d.error}</p>
+        <p className="text-sm text-sub">{d.errorLead}</p>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button className="btn-primary" onClick={() => load(getOrCreatePlans)}>{d.retry}</button>
+          <Link href="/coach" className="btn-ghost">{d.skipToCoach}</Link>
+        </div>
       </div>
     );
   }
@@ -114,10 +118,10 @@ export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; i
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <button className="text-sub underline-offset-4 hover:text-ink hover:underline" onClick={() => load(regeneratePlans)}>
+        <button className="min-h-11 cursor-pointer text-sub underline-offset-4 hover:text-ink hover:underline" onClick={() => load(regeneratePlans)}>
           {d.regenerate}
         </button>
-        <Link href="/" className="text-sub underline-offset-4 hover:text-ink hover:underline">{d.skip}</Link>
+        <Link href="/coach" className="text-sub underline-offset-4 hover:text-ink hover:underline">{d.skip}</Link>
       </div>
       <p className="mt-4 text-xs text-mute">{d.note}</p>
     </div>

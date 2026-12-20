@@ -20,6 +20,8 @@ export type Coach = {
   career: Record<Locale, string[]>;
   /** 한 줄 소개 (사실만, 코치 본인이 정한 스타일이 오면 바꿔요) */
   styleLine: L;
+  /** 사진 아래 붙는 아주 짧은 소개 (styleLine·career 의 사실만 줄여서) */
+  headline: L;
   /** 코칭 대화의 말투·강도 (src/lib/coach/styles.ts). 비워 두면 대표가 고른 스타일을 그대로 써요 */
   style?: CoachStyle;
   /** 음성 콜 목소리: 언어별 ElevenLabs voice_id (코치 본인 목소리로 만든 클론). 없는 언어는 콜을 열지 않아요 */
@@ -53,6 +55,7 @@ export const COACHES: Coach[] = [
       ko: "다양한 초기 회사를 직간접적으로 겪은 창업자 출신 그로스 코치",
       en: "A founder turned growth coach who has worked in and alongside many early-stage companies",
     },
+    headline: { ko: "창업자 출신 · 그로스 코치", en: "Founder turned growth coach" },
     // 2026-12-12 대표님(Sam)이 만든 ElevenLabs 클론 (ko·en)
     voiceId: { ko: "00gZEU1JVikwNgOoENf6", en: "euOa7854LTrM0jQ4jFKq" },
   },
@@ -76,6 +79,7 @@ export const COACHES: Coach[] = [
       ko: "창업자·CTO 출신으로 스타트업 리더를 500시간 이상 코칭한 코치",
       en: "A co-founder and former CTO who has coached startup leaders for 500+ hours",
     },
+    headline: { ko: "CTO 출신 · 코칭 500시간+", en: "Former CTO · 500+ hrs coaching" },
     // ElevenLabs 클론 "FounderCoach Jun (en)" (영어 녹음으로 만듦). 한국어 콜도 같은 목소리로 말해요.
     voiceId: { ko: "Kp1MPhPOsOUzo293Ur3O", en: "Kp1MPhPOsOUzo293Ur3O" },
   },

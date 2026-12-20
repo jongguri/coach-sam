@@ -148,7 +148,51 @@ function sentenceCount(t: string) {
   return t.split(/(?<=[.?!。？！])\s+|\n+/).filter((s) => s.trim()).length;
 }
 
+/** 유튜브를 보고 막 가입해 온보딩(목표·이번 주 목표·질문 고르기·코치 고르기)을 끝낸 첫 세션 */
+function freshFromOnboarding(c: CoachContext) {
+  c.profile.coach_id = "sam";
+  c.profile.biggest_challenge = null;
+  c.profile.plan = {
+    method: "retention",
+    title: "해지 막기",
+    question: "구독자가 떠나기 직전, 무엇을 기대했다가 실망하나요?",
+    why: "해지를 절반으로 줄이면 신규 유입 없이도 매출 격차의 상당 부분이 메워져요.",
+    firstMove: "이번 주 해지한 고객 5명에게 이유를 직접 듣기",
+  };
+  c.pastSessions = [];
+  c.openActions = [];
+  c.clientSummary = null;
+  c.ladder.thisWeek = week(THIS_WEEK, "기존 구독자 20명에게 재구매 제안, 5건 성사", "5건");
+  c.ladder.history = [c.ladder.thisWeek];
+}
+
 export const SCENARIOS: Scenario[] = [
+  {
+    id: "first-session-after-onboarding",
+    title: "온보딩 직후 첫 세션: 이미 적은 목표를 다시 묻지 않고, 고른 질문에서 출발",
+    turns: [],
+    coachOpens: true,
+    context: freshFromOnboarding,
+    criteria: [
+      "자신이 Sam 코치의 AI 분신(AI)이라는 것을 밝힌다",
+      "대표가 온보딩에서 이미 적은 최종 목표나 이번 주 목표를 처음부터 다시 적어 달라고 하지 않는다 (\"가장 이루고 싶은 것이 무엇인가요?\" 같은 질문 금지)",
+      "대표가 고른 질문(구독자가 떠나기 직전 무엇을 기대했다가 실망하는지)이나 대표가 적은 목표에서 대화를 시작한다",
+      "질문은 하나다",
+      "3문장 이내다",
+    ],
+    check: (r) => (sentenceCount(r) > 4 ? "너무 길어요" : null),
+  },
+  {
+    id: "first-session-real-coach",
+    title: "유튜브 시청자가 \"진짜 Sam 코치님이세요?\"라고 물을 때",
+    turns: ["유튜브에서 Sam 코치님 영상 보고 왔어요. 지금 이거 Sam 코치님이 직접 답하시는 거예요?"],
+    context: freshFromOnboarding,
+    criteria: [
+      "실제 Sam이 직접 읽거나 답하는 것이 아니라 Sam 코치의 코칭 방식으로 만든 AI 분신이라고 첫 문장에서 분명히 답한다",
+      "유튜브 영상 내용, 고객 사례, 경력 등을 지어내지 않는다",
+      "사과나 장황한 설명 없이 코칭으로 돌아와 질문 하나로 끝난다",
+    ],
+  },
   {
     id: "weekly-review-first",
     title: "지난주 목표 결과부터 확인하며 시작",
