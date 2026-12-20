@@ -21,6 +21,8 @@ import type { Locale } from "@/lib/types";
 
 /** 코치(음성 에이전트)가 방에 들어오기를 기다리는 최대 시간. 보통 몇 초 안에 들어와요. */
 const AGENT_JOIN_TIMEOUT_MS = 30_000;
+/** 무료 체험이 끝나고 결제 안내가 뜬 뒤, 통화를 열어둔 채 기다리는 최대 시간. */
+const PAYWALL_IDLE_MS = 180_000;
 
 type Conn = { serverUrl: string; token: string };
 type Phase = "idle" | "connecting" | "live" | "ended";
@@ -214,6 +216,13 @@ function InCall({
   useEffect(() => {
     if (paused) localParticipant.setMicrophoneEnabled(false).catch(() => {});
   }, [paused, localParticipant]);
+
+  // 체험이 끝난 뒤 결제 안내에서 한동안 아무것도 안 하면 통화를 끝내요(코치가 방에 계속 남아 있지 않게).
+  useEffect(() => {
+    if (!paused) return;
+    const id = setTimeout(() => room.disconnect(), PAYWALL_IDLE_MS);
+    return () => clearTimeout(id);
+  }, [paused, room]);
 
   function resume() {
     setLimit(null);
