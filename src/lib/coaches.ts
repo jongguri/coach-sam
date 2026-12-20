@@ -43,12 +43,13 @@ export const COACHES: Coach[] = [
       ko: [
         "PO, 토스 · CPO, 닥터나우 · CGO, 두어스",
         "CEO & Founder, 부스터즈컴퍼니 · Growth Coach, Bass Ventures",
-        "CPCC(Certified Professional Co-Active Coach) 인증 코치",
+        // foundercoach.kr 에 "인증 코치"와 "과정 수료"가 함께 있어서(2026-12-21 확인), 두 문구가 모두 뒷받침하는 "과정 수료"만 써요. 인증이 확인되면 바꿔요.
+        "CPCC(Co-Active 코칭) 과정 수료",
       ],
       en: [
         "PO at Toss · CPO at Doctornow · CGO at Doers",
         "CEO & Founder of Boosters Company · Growth Coach at Bass Ventures",
-        "CPCC (Certified Professional Co-Active Coach) certified",
+        "Completed the CPCC (Co-Active coaching) program",
       ],
     },
     styleLine: {

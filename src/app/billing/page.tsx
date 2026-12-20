@@ -83,6 +83,7 @@ async function Billing() {
 
           {live ? (
             <div className="space-y-3 border-t border-line pt-5">
+              {sandbox && <p role="note" className="rounded-2xl border border-brand/25 bg-brand-soft p-4 text-sm leading-relaxed text-ink">{b.testSub}</p>}
               {sub?.next_billing_time && status === "ACTIVE" && (
                 <p className="text-sm text-sub">{b.nextBilling(formatDay(sub.next_billing_time, locale))}</p>
               )}
