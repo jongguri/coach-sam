@@ -39,7 +39,8 @@ load_dotenv()
 logger = logging.getLogger("coach-sam-voice")
 
 # Next.js 의 VOICE_AGENT_NAME(src/lib/voice/config.ts)과 같아야 해요.
-AGENT_NAME = "coach-sam"
+# 직접 돌릴 때(LiveKit Cloud 배포가 아닌 맥·서버)는 AGENT_NAME 환경변수로 다른 이름을 써요.
+AGENT_NAME = os.environ.get("AGENT_NAME", "coach-sam")
 
 SITE_URL = os.environ.get("COACH_SAM_URL", "https://coach-sam.vercel.app").rstrip("/")
 AGENT_SECRET = os.environ.get("VOICE_AGENT_SECRET", "")
