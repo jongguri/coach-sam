@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { findBusiness, saveGoalLadder, signOut } from "@/app/actions";
 import { Wordmark } from "@/components/Wordmark";
+import { useBottomScrollPadding } from "@/lib/use-scroll-padding";
 import type { Dict } from "@/lib/i18n";
 import type { BusinessAnalysis } from "@/lib/business-lookup";
 import type { Locale } from "@/lib/types";
@@ -57,6 +58,8 @@ export function GoalWizard({
   const [error, setError] = useState("");
   const [looking, startLookup] = useTransition();
   const stage = useRef<HTMLDivElement>(null);
+  // 아래 "다음" 버튼 영역 높이만큼: 입력칸에 포커스하면 그 위로 보이게 해요.
+  useBottomScrollPadding("calc(8.5rem + env(safe-area-inset-bottom))");
   const id = STEPS[step];
   const last = step === STEPS.length - 1;
   const stepLabel = w.stepOf.replace("{n}", String(step + 1)).replace("{t}", String(STEPS.length)).replace("{s}", w.steps[step]);
@@ -154,7 +157,7 @@ export function GoalWizard({
       onSubmit={(e) => {
         if (!valid()) e.preventDefault();
       }}
-      className="flex min-h-[100dvh] flex-col overflow-x-clip bg-paper text-ink lg:pr-[min(40vw,520px)]"
+      className="wz-form flex min-h-[100dvh] flex-col overflow-x-clip bg-paper text-ink lg:pr-[min(40vw,520px)]"
     >
       <input type="hidden" name="welcome" value="1" />
       {fromGoalId && <input type="hidden" name="from_goal_id" value={fromGoalId} />}
@@ -167,12 +170,12 @@ export function GoalWizard({
       <div className="sticky top-0 z-10 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-xl items-center justify-between px-5">
           {step > 0 ? (
-            <button type="button" onClick={() => go(step - 1)} disabled={looking} className="-ml-2 flex h-10 items-center gap-1 rounded-full px-2 text-sm text-sub transition hover:text-ink disabled:opacity-40">
+            <button type="button" onClick={() => go(step - 1)} disabled={looking} className="-ml-2 flex h-11 items-center gap-1 rounded-full px-2 text-sm text-sub transition hover:text-ink disabled:opacity-40">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {w.back}
             </button>
           ) : hasGoal ? (
-            <Link href="/" className="-ml-2 flex h-10 items-center gap-1 rounded-full px-2 text-sm text-sub transition hover:text-ink">
+            <Link href="/" className="-ml-2 flex h-11 items-center gap-1 rounded-full px-2 text-sm text-sub transition hover:text-ink">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {w.home}
             </Link>
@@ -186,7 +189,7 @@ export function GoalWizard({
               {String(step + 1).padStart(2, "0")} / {String(STEPS.length).padStart(2, "0")}
             </span>
             {step === 0 && !hasGoal && (
-              <button type="submit" formAction={signOut} formNoValidate className="h-10 rounded-full px-1 text-sm text-sub transition hover:text-ink">
+              <button type="submit" formAction={signOut} formNoValidate className="h-11 rounded-full px-1 text-sm text-sub transition hover:text-ink">
                 {w.exit}
               </button>
             )}
@@ -209,7 +212,7 @@ export function GoalWizard({
       </div>
 
       {/* 가운데: 질문 하나 */}
-      <div ref={stage} key={looking ? "looking" : id} className={`mx-auto w-full max-w-xl flex-1 px-6 pt-[6vh] pb-6 sm:pt-[14vh] ${dir === "next" ? "step-next" : "step-prev"}`}>
+      <div ref={stage} key={looking ? "looking" : id} className={`mx-auto w-full max-w-xl flex-1 px-6 pt-[6vh] pb-10 sm:pt-[14vh] ${dir === "next" ? "step-next" : "step-prev"}`}>
         {looking ? (
           <Looking label={w.finding} query={query} />
         ) : (
@@ -289,7 +292,7 @@ export function GoalWizard({
       <Preview v={v} step={id} w={w} locale={locale} />
 
       {/* 아래: 다음 버튼 */}
-      <div className="sticky bottom-0 bg-gradient-to-t from-paper via-paper to-paper/0 pt-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-10 border-t border-line/80 bg-paper/95 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
         <div className="mx-auto w-full max-w-xl space-y-2 px-6">
           {last ? (
             <Submit label={g.submitFirst} pending={savingLabel} />
@@ -299,10 +302,10 @@ export function GoalWizard({
             </button>
           )}
           {id === "biz" && !looking && (
-            <button type="button" onClick={manual} className="block w-full py-2 text-sm text-sub hover:text-ink">{w.manual}</button>
+            <button type="button" onClick={manual} className="block min-h-11 w-full text-sm text-sub hover:text-ink">{w.manual}</button>
           )}
           {id === "numbers" && (
-            <button type="button" onClick={() => go(step + 1)} className="block w-full py-2 text-sm text-sub hover:text-ink">{w.skip}</button>
+            <button type="button" onClick={() => go(step + 1)} className="block min-h-11 w-full text-sm text-sub hover:text-ink">{w.skip}</button>
           )}
         </div>
       </div>
@@ -417,7 +420,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`rounded-full border px-4 py-2 text-[0.95rem] transition-colors ${on ? "border-ink bg-ink text-paper" : "border-line bg-white/60 text-ink hover:border-ink"}`}
+      className={`min-h-11 rounded-full border px-4 py-2 text-[0.95rem] transition-colors [-webkit-tap-highlight-color:transparent] ${on ? "border-ink bg-ink text-paper" : "border-line bg-white/60 text-ink hover:border-ink"}`}
     >
       {children}
     </button>

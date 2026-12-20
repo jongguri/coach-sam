@@ -8,6 +8,7 @@ import { to } from "@/lib/i18n-onboard";
 import { methodName } from "@/lib/methods";
 import type { PlanSet } from "@/lib/plans";
 import type { Locale } from "@/lib/types";
+import { useBottomScrollPadding } from "@/lib/use-scroll-padding";
 
 export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; initial: PlanSet | null; chosenIndex: number }) {
   const d = to(locale).plan;
@@ -15,6 +16,7 @@ export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; i
   const [failed, setFailed] = useState(false);
   const [picked, setPicked] = useState(chosenIndex);
   const [pending, start] = useTransition();
+  useBottomScrollPadding("calc(6rem + env(safe-area-inset-bottom))");
 
   function load(fn: () => Promise<PlanSet | null>) {
     setFailed(false);
@@ -119,7 +121,7 @@ export function PlanPicker({ locale, initial, chosenIndex }: { locale: Locale; i
         </div>
       ) : null}
 
-      <div className="sticky bottom-4 z-10 mt-5">
+      <div className="plan-cta sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 mt-5">
         {sel ? (
           <form action={choosePlan}>
             <input type="hidden" name="index" value={picked} />
