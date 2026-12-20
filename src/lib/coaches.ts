@@ -33,7 +33,7 @@ export type Coach = {
 /** FounderCoach 유튜브 채널 주소. 대표님이 알려주면 넣어요(추측해서 넣지 않아요). 비어 있으면 링크를 숨겨요. */
 export const CHANNEL_URL: string | null = null;
 
-/** 코치 정보 출처: https://foundercoach.kr (2026-12-15 확인, 대표님이 사용 허락) */
+/** 코치 정보 출처: https://foundercoach.kr (2026-12-15 확인, 2026-12-21 재확인, 대표님이 사용 허락) */
 export const COACHES: Coach[] = [
   {
     id: "sam",
@@ -55,7 +55,7 @@ export const COACHES: Coach[] = [
       ko: "다양한 초기 회사를 직간접적으로 겪은 창업자 출신 그로스 코치",
       en: "A founder turned growth coach who has worked in and alongside many early-stage companies",
     },
-    headline: { ko: "창업자 출신 · 그로스 코치", en: "Founder turned growth coach" },
+    headline: { ko: "창업자 · 그로스 코치", en: "Founder · Growth coach" },
     // 2026-12-12 대표님(Sam)이 만든 ElevenLabs 클론 (ko·en)
     voiceId: { ko: "00gZEU1JVikwNgOoENf6", en: "euOa7854LTrM0jQ4jFKq" },
   },
@@ -77,9 +77,9 @@ export const COACHES: Coach[] = [
     },
     styleLine: {
       ko: "창업자·CTO 출신으로 스타트업 리더를 500시간 이상 코칭한 코치",
-      en: "A co-founder and former CTO who has coached startup leaders for 500+ hours",
+      en: "A co-founder and CTO by background who has coached startup leaders for 500+ hours",
     },
-    headline: { ko: "CTO 출신 · 코칭 500시간+", en: "Former CTO · 500+ hrs coaching" },
+    headline: { ko: "공동창업자·CTO 경력 · 코칭 500시간+", en: "Co-founder & CTO · 500+ hrs coaching" },
     // ElevenLabs 클론 "FounderCoach Jun (en)" (영어 녹음으로 만듦). 한국어 콜도 같은 목소리로 말해요.
     voiceId: { ko: "Kp1MPhPOsOUzo293Ur3O", en: "Kp1MPhPOsOUzo293Ur3O" },
   },

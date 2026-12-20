@@ -18,9 +18,9 @@ const ko = {
     eyebrow: "창업가·대표를 위한 AI 비즈니스 코치",
     title1: "Sam·Jun 코치의 AI 분신과",
     title2: "24시간 비즈니스 코칭",
-    lead: "매출 정체, 얇은 마진, 다음 단계로의 확장. FounderCoach 유튜브에서 창업가를 코칭하는 두 코치 Sam과 Jun의 코칭 방식으로 만든 AI 분신이, 대표님의 숫자와 목표를 보고 텔레그램과 음성 콜에서 언제든 코칭해요.",
+    lead: "매출 정체, 얇은 마진, 다음 단계로의 확장. FounderCoach 유튜브에서 창업가를 코칭하는 두 코치 Sam과 Jun의 AI 분신이, 대표님의 숫자와 목표를 보고 텔레그램과 음성 콜에서 언제든 코칭해요.",
     coachesCaption: "한 명을 골라 코칭받아요",
-    coachesNote: "두 코치 본인의 동의를 받아, 코칭 방식과 목소리로 만든 AI 분신이 답해요. 실제 Sam·Jun이 실시간으로 읽거나 답하지 않아요.",
+    coachesNote: "Sam·Jun 코치의 사진·경력·목소리를 쓰는 AI 분신이 답해요. 실제 Sam·Jun이 실시간으로 읽거나 답하지 않아요.",
     twin: "AI 분신",
     fromYoutube: "유튜브에서 오셨군요. 영상 속 두 코치를 AI 분신으로 만나요",
     inputLabel: "대표님의 비즈니스 목표는 무엇인가요?",
@@ -175,7 +175,7 @@ const ko = {
   faq: {
     title: "자주 묻는 질문",
     items: [
-      { q: "Sam·Jun 코치가 직접 답하나요?", a: "아니요. 두 코치 본인의 동의를 받아, 두 사람의 코칭 방식으로 만든 AI 분신이 답해요. 실제 코치가 실시간으로 읽거나 답하지 않고, 물어보면 언제나 AI라고 솔직하게 말해요. 대화는 국제코칭연맹(ICF) 핵심 역량을 바탕으로 한 코칭 원칙을 따라요." },
+      { q: "Sam·Jun 코치가 직접 답하나요?", a: "아니요. Sam·Jun 코치의 사진·경력·목소리를 쓰는 AI 분신이 답해요. 실제 코치가 실시간으로 읽거나 답하지 않고, 물어보면 언제나 AI라고 솔직하게 말해요. 대화는 국제코칭연맹(ICF) 핵심 역량을 바탕으로 한 코칭 원칙을 따라요." },
       { q: "음성으로도 코칭받을 수 있나요?", a: `네. 웹에서 고른 코치의 AI 분신과 음성 콜을 할 수 있어요. 구독 전에는 ${trialMin}분 콜을 ${TRIAL_CALLS}번까지 체험할 수 있어요. 통화 화면에는 코치 사진이 보이고, 움직이는 영상 아바타는 아직 없어요.` },
       { q: "컨설팅처럼 정답을 알려주나요?", a: "정답을 처방하지 않는 것이 원칙이에요. 대표님의 목표와 숫자에서 출발해 질문으로 선택지를 넓히고, 결정과 액션은 대표님이 정해요. 정보가 필요하면 요청하실 때 관점을 나누기도 해요." },
       { q: "왜 텔레그램인가요?", a: "대표님은 바빠요. 앱을 새로 열 필요 없이 메신저에서 바로 이어 코칭받을 수 있게 했어요. 웹에서는 목표, 액션, 코칭 요약을 확인하고 관리해요." },
@@ -227,9 +227,9 @@ const en: MarketingDict = {
     eyebrow: "AI business coach for founders",
     title1: "Business coaching from",
     title2: "Sam & Jun's AI twins. 24/7.",
-    lead: "Flat revenue, thin margins, the next stage of scale. Sam and Jun coach founders on the FounderCoach YouTube channel. Their AI twins, built on how they coach, look at your numbers and goals and coach you on Telegram and voice calls, any time you ask.",
+    lead: "Flat revenue, thin margins, the next stage of scale. Sam and Jun coach founders on the FounderCoach YouTube channel. Their AI twins look at your numbers and goals and coach you on Telegram and voice calls, any time you ask.",
     coachesCaption: "Pick one to coach you",
-    coachesNote: "AI twins built with each coach's consent, from how they coach and how they sound. The real Sam and Jun don't read or reply in real time.",
+    coachesNote: "AI twins that use Sam's and Jun's photos, backgrounds and voices. The real Sam and Jun don't read or reply in real time.",
     twin: "AI twin",
     fromYoutube: "Welcome from YouTube. Meet the coaches from the videos as AI twins",
     inputLabel: "What's your business goal?",
@@ -368,7 +368,7 @@ const en: MarketingDict = {
   faq: {
     title: "FAQ",
     items: [
-      { q: "Do Sam and Jun reply themselves?", a: "No. AI twins built with each coach's consent, from how they coach, do the coaching. The real coaches don't read or reply in real time, and the AI always says it's an AI if you ask. Conversations follow coaching principles built on the ICF Core Competencies." },
+      { q: "Do Sam and Jun reply themselves?", a: "No. AI twins that use the coaches' photos, backgrounds and voices do the coaching. The real coaches don't read or reply in real time, and the AI always says it's an AI if you ask. Conversations follow coaching principles built on the ICF Core Competencies." },
       { q: "Can I get coached by voice?", a: `Yes. You can call your coach's AI twin from the web. Before subscribing you can try up to ${TRIAL_CALLS} calls of ${trialMin} minutes. The call screen shows the coach's photo; there's no moving video avatar yet.` },
       { q: "Will it tell me what to do, like a consultant?", a: "Not prescribing answers is a core principle. It starts from your goal and your numbers, widens your options with questions, and leaves the decisions and actions to you. If you ask for input, it can share perspectives." },
       { q: "Why Telegram?", a: "Founders are busy. You can pick up coaching right in your messenger without opening another app. The web is where you see and manage goals, actions and your coaching summary." },
